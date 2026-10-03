@@ -1,6 +1,26 @@
-= EFX expression syntax
+= EFX 2 expression syntax
 
-EFX expressions are used to navigate, read and manipulate data inside eForms notice XML documents. Arguably, one does not need any language other than XPath in order to achieve the same goal. To understand why we had to move away from XPath xref:efx:index.adoc[follow this link]. EFX expression syntax is, however, inspired by XPath and tries to simplify things and focus expressions on the specific domain of eForms. 
+EFX expressions are used to navigate, read and manipulate data inside eForms notice XML documents. While XPath could achieve the same goal, EFX expression syntax is inspired by XPath but simplified and focused on the specific domain of eForms. To understand why we developed EFX, xref:efx:index.adoc[follow this link]. 
+
+== Operators and Functions
+
+EFX supports the following main operators:
+
+* Arithmetic: `+`, `-`, `*`, `/`, `%`
+* Comparison: `==`, `!=`, `>`, `>=`, `<`, `<=`
+* Logical: `and`, `or`, `not`
+* Membership: `in`, `not in`
+* Pattern matching: `like`, `not like`
+* Presence/emptiness: `is present`, `is not present`, `is empty`, `is not empty`
+
+Common built-in functions include:
+
+* String: `substring`, `concat`, `string-length`, `upper-case`, `lower-case`, `format-number`, `string-join`, `contains`, `starts-with`, `ends-with`
+* Numeric: `sum`, `count`, `number`
+* Sequence: `distinct-values`, `value-union`, `value-intersect`, `value-except`, `sequence-equal`
+* Date/Time: `date`, `time`, `add-measure`, `subtract-measure`, `day-time-duration`, `year-month-duration`
+
+See xref:efx:efx-functions.adoc[the full EFX functions reference] for a complete list and usage details.
 
 == Data types & literals
 
@@ -47,9 +67,9 @@ Variable: '$' IdentifierPart;
 ----
 
 == Referencing eForms fields and nodes
-You can reference an eForms field in EFX by using its identifier. The same for referencing an eForms node. 
+Fields and nodes can be referenced in EFX using their identifiers.
 
-This makes expressions simpler to read and write and also prevents us from having to change existing expressions if the schema changes in the future.
+This makes expressions simpler to read and write and also prevents expressions from breaking when the schema changes in the future.
 
 Just like in XPath, these references actually represent an `XML node set`.
 
@@ -316,3 +336,21 @@ sequenceFunction
 *See also:*
 
 * xref:efx:template-syntax.adoc[EFX template syntax]
+
+== Type Casting
+
+Type casting allows explicit type specification for an expression to avoid late binding. This is typically not needed, as the EFX preprocessor determines types automatically. However, in cases where explicit type specification is required, EFX 2 uses a parenthesized syntax:
+
+[source,efx]
+----
+(text) $myVariable
+(number) BT-01-notice
+(indicator) $condition
+(date) $myDate
+(time) $myTime
+(measure) $myDuration
+----
+
+IMPORTANT: The type casting syntax has changed between EFX 1 and EFX 2. This is one of the few breaking changes, meaning EFX 2 expressions are mostly—but not fully—backwards compatible with EFX 1.
+
+For more details on type casting, see xref:efx:core-concepts.adoc#_type_casting[Core Concepts - Type casting].

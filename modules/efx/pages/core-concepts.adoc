@@ -1,0 +1,82 @@
+= Core Concepts
+
+EFX is built around a few fundamental concepts that form the foundation of the language.
+
+eForms notices are XML documents that contain public procurement data structured according to the eForms standard. EFX operates on these XML documents to extract, validate, and present the data they contain.
+
+== The EFX expression language
+
+EFX expressions are the base language on top of which templates and rules are built. An EFX expression can be processed in several ways:
+
+* Transpiled to another language for execution (e.g., XPath, JavaScript)
+* Interpreted and executed directly
+* Embedded in template files for notice visualisation
+* Embedded in rules files for validation logic
+
+== EFX file types
+
+EFX expressions are used in two types of files:
+
+EFX Templates:: Template files (`.efx` extension) define the visual structure of a notice. Templates combine static text with dynamic content extracted from the notice XML using EFX expressions.
+
+EFX Rules:: Rules files (`.efx` extension) define validation logic using EFX expressions. Rules are organised by validation stage, context, target field or node, and target notice subtype. Different validation engines can process rules in the order they require—for example, Schematron uses phases, patterns, and assertions, while a browser-based JavaScript engine might process all rules associated with a specific field.
+
+== Context
+
+Every EFX expression is evaluated relative to a context. The context determines the starting point in the notice data tree from which fields and nodes are selected. We adopted this context-based approach in EFX because it is essential for processing XML data, and eForms notices are exchanged in XML format.
+
+In single expressions, the context is defined at the start of the expression enclosed in curly brackets. In templates and rules, context is set using the `WITH` clause. If the `WITH` clause is omitted in a template, the context defaults to the root node (`ND-Root`). In templates, the template line will be rendered once for each XML element that matches the declared context. In rules, the `WITH` clause sets the context for the validation rules that follow. Like in templates, each rule will be evaluated for each XML element that matches the declared context.
+
+== Variables
+
+Variables store values for reuse across templates or rules. Variables are declared with a type prefix and can be used throughout their declared scope.
+
+Variables can be declared in three places:
+
+* Globally (at the file level, accessible throughout the file)
+* At the validation stage level (accessible to all rules within the stage)
+* In the `WITH` clause, before and/or after the context declaration (accessible to all nested templates or rules within that `WITH` clause).
+
+== Field and node references
+
+EFX uses the identifiers defined in the eForms SDK to reference fields and nodes. This makes expressions more readable and shields them from changes in the XML schema structure.
+
+Fields:: Reference a data element (e.g., `BT-01-notice`)
+Nodes:: Reference a structural element (e.g., `ND-Organization`)
+
+== Strong typing
+
+EFX is strongly typed to reduce errors when writing code. Only variables need explicit type specification at declaration. The types of fields and referenced variables are determined automatically at compile time by the EFX preprocessor.
+
+This approach minimizes the burden of type checking on developers while maintaining type safety throughout the code.
+
+== Data types
+
+EFX supports the following data types:
+
+Text:: Strings (e.g., `'hello'`)
+Number:: Integers and decimals (e.g., `42`, `3.14`)
+Indicator:: Boolean values (`TRUE`, `FALSE`)
+Date:: Dates with timezone (e.g., `2024-01-15+01:00`)
+Time:: Times with timezone (e.g., `14:30:00+01:00`)
+Measure:: Value-unit pairs (e.g., durations like `P3D` for 3 days, `P2Y` for 2 years). The handling of measure types is being streamlined in EFX 2.
+
+== Type casting
+
+Type casting allows us to specify the type of an expression explicitly to avoid late binding. This is typically not needed, as the preprocessor determines types automatically. However, in cases where explicit type specification is required, EFX 2 uses a parenthesized syntax:
+
+[source,efx]
+----
+(text) $myVariable
+(number) BT-01-notice
+(indicator) $condition
+----
+
+IMPORTANT: The type casting syntax has changed between EFX 1 and EFX 2. This is one of the few breaking changes, meaning EFX 2 expressions are mostly—but not fully—backwards compatible with EFX 1.
+
+'''
+*See also:*
+
+* xref:efx:expression-syntax.adoc[EFX expression syntax]
+* xref:efx:template-syntax.adoc[EFX template syntax]
+* xref:efx:rules/index.adoc[EFX rules files]

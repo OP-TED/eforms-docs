@@ -5,13 +5,20 @@ The eForms Expression Language (EFX) is a domain specific language used to forma
 == Needs covered by EFX
 Every business rule is associated with a logical condition that determines whether the rule is applicable or not in a certain situation. Moreover, every business rule involves an additional logical operation to determine whether the rule is respected or not. While some of these logical operations are simple enough to be defined indirectly, many of them require a formal language that allows for ad hoc calculations as well as logical operations. EFX is used therefore to express non-trivial logical operations necessary for notice validation.
 
-Additionally, EFX is used to define templates for notice visualisation. The visual structure of a notice is not the same as the physical structure of the XML file. Moreover, in many cases, combining values of several fields is necessary to visualise a particular piece of information. The templating features of EFX allow us to overcome these difficulties in defining and maintaining correct and reusable notice visualisation templates. 
+Additionally, EFX is used to define templates for notice visualisation. The visual structure of a notice is not the same as the physical structure of the XML file. Moreover, in many cases, combining values of several fields is necessary to visualise a particular piece of information. The templating features of EFX allow us to overcome these difficulties in defining and maintaining correct and reusable notice visualisation templates.
+
+== EFX 2
+EFX 2 extends the language with additional capabilities while maintaining backward compatibility with existing EFX expressions and templates. A small number of breaking changes exist, most notably in type casting syntax and codelist referencing.
+
+EFX 2 introduces *EFX Rules files*, a new file type specifically designed for defining validation rules. Rules files use a declarative syntax to express validation logic that can be transpiled to Schematron, Javascript, and other validation engines. Validation rules are organised by validation stage, validation context, target field or node, and target notice subtype.
+
+EFX 2 also enhances notice visualisation templates with support for *callable templates* that can be reused throughout a template file, *conditional rendering* to display different content based on conditions, and *dictionaries* for efficient key-value lookups. Global variables and functions can now be declared at the file level, making it easier to share logic across templates and rules. 
 
 == Why create a DSL
 We decided to develop a domain specific language (DSL) to cover these needs, as it would allow us to use a language that was simple to read and write, as well as unambiguous in our domain, while being expressive enough to cover all our present and future needs. At the same time a DSL allows the Publications Office as well as the diverse ecosystem of eSenders, to create parsers and translators targeting several different development and runtime environments.
 
 == Features of EFX
-* First and foremost, EFX supports the definition of expressions that involve references to eForms fields, nodes and codelists. In EFX you reference a field using its identifier.
+* First and foremost, EFX supports the definition of expressions that involve references to eForms fields, nodes and codelists. Fields and nodes are referenced using their identifiers as defined in the eForms SDK.
 * EFX supports all the data types used in eForms and provides operators and functions to manipulate them.
 * Crucially, EFX is also context sensitive and manages implicit context changes as necessary allowing for simpler expressions.
 * The syntax of EFX expressions is inspired by XPath; however, it is simpler to read, write and translate. 
@@ -46,3 +53,4 @@ To demonstrate how an EFX template translator can be created and used, we have d
 * xref:efx-toolkit:index.adoc[EFX Toolkit for Java]
 * xref:efx:expression-syntax.adoc[EFX expression syntax]
 * xref:efx:template-syntax.adoc[EFX template syntax]
+* xref:efx:rules/index.adoc[EFX rules files]
