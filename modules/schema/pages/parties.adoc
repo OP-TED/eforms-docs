@@ -806,9 +806,9 @@ requirement per role is summarized in the following table; as a
 consequence the Touchpoint or Company the role/subrole points to shall
 have the appropriate information.
 
-In the following tables, for procedures where the roles/subroles
-followed by the *(#)* sign may exist, the corresponding organizations
-have to be identified.
+In the following tables, for contexts and procedures where the roles/subroles
+followed by the *(#)* are allowed, the corresponding roles/subroles have to be 
+included and their associated organisations identified.
 
 [[informationRequirementPerRoleTable]]
 .Information requirement per role
@@ -868,12 +868,6 @@ Person*
 
 | <|Review Requester |M |M |O |EM |M |CM |CM |M |O |M |M |O |EM |CM |0
 
-| <|Not-Tenderer Review Requester |M |*M* |O |EM |M |CM |CM |M |O |O |O
-|O |O |O |O
-
-| <|Non-contractant review requester |*M* |*M* |*O* |*O* |*O* |*O* |*O*
-|*O* |*O* |*O* |*O* |*O* |*O* |*O* |*O*
-
 | <|*eSender (#)* |M |*M* |O |EM |M |CM |CM |M |O |O |O |O |O |O |O
 
 17+|*SUBROLES* 
@@ -906,6 +900,9 @@ Person*
 | <|Financing Organization |O |O |O |O |O |O |O |O |O |O |O |O |O |O |O
 
 | <|Paying Organization |O |O |O |O |O |O |O |O |O |O |O |O |O |O |O
+
+17+|(+++#+++) roles/subroles followed by *(#)* must be included and their associated 
+organisations identified everywhere the Procedure and Context allow it.
 |===
 
 The table shall be read per row. For a given row (i.e. a given role or
@@ -972,6 +969,9 @@ Organization*
 <|*Review Requester* | | | | | | | | | |
 
 <|*eSender (#)* | | | | | | | | | |
+
+12+|(+++#+++) roles/subroles followed by *(#)* must be included and their associated 
+organisations identified everywhere the Procedure and Context allow it.
 |===
 
 In eForms some roles and subroles have been identified and described
@@ -1105,12 +1105,6 @@ _And_
 /*/cac:ProcurementProjectLot{zwsp}/cac:TenderingTerms{zwsp}/cac:EmploymentLegislationDocumentReference{zwsp}/cac:IssuerParty
 ----
 
-|*Review Requester* <|Organization that requested a review request.
-a|[source,xpath,subs=attributes]
-----
-/ContractAwardNotice{zwsp}/ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:AppealsInformation{zwsp}/efac:AppealStatus{zwsp}/efac:AppealingParty
-----
-
 |*Beneficial owner* <|Beneficial Owner of the winning organization
 a|[source,xpath,subs=attributes]
 ----
@@ -1121,6 +1115,9 @@ contracts we identify the tenders associated and from there we get the tendering
 party(-ies). Example provided for Lot 1.
 3+|(+++**+++) For a given lot result, we look for tenders listed; from these tenders 
 we identify the tendering Party. Example provided for Lot 1.
+
+3+|(+++#+++) roles/subroles followed by *(#)* must be included and their associated 
+organisations identified everywhere the Procedure and Context allow it.
 |===
 
 
@@ -1168,6 +1165,9 @@ a|[source,xpath,subs=attributes]
 ----
 set
 to "ted-esen"
+
+3+|(+++#+++) roles/subroles followed by *(#)* must be included and their associated 
+organisations identified everywhere the Procedure and Context allow it.
 |===
 
 
@@ -1602,14 +1602,6 @@ general* 3+|*PIN CFC social* |*QS* 4+|*CN general* 2+|*CN social*
 |Tenderer |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |--
 |-- |-- |-- |M |M |M |M |M |M |M |M |M |M |M |M |M |M |M |M
 
-|Not-Tenderer Review Requester |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |--
-|-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |O |O |O |O |O |O |O |O |O |O |O |O |O |O
-|O |O
-
-|Non-contractant review requester |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |--
-|-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |O |O |O |O |O |O |O |O |O |O |O |O |O
-|O |O |O
-
 |*eSender (#)* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M*
 |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M*
 |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M* |*M*
@@ -1661,10 +1653,24 @@ general* 3+|*PIN CFC social* |*QS* 4+|*CN general* 2+|*CN social*
 
 |Paying Organization |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |--
 |-- |-- |-- |-- |-- |-- |-- |O |O |O |O |O |O |O |O |O |O |O |O |O |O |O |O
+
+41+|(+++#+++) roles/subroles followed by *(#)* must be included and their associated 
+organisations identified everywhere the Procedure and Context allow it.
 |===
 
 [[linkingRolesSubrolesToOrganizationsSection]]
 == Linking roles/subroles to organizations
+
+For the eForms technical implementation, it has been decided to keep the normalized approach for 
+organisations to prevent unnecessary repetitions and their associated inconsistency risks.
+The denormalized approach of the UBL Standard has been kept and reduced to its minimum (i.e. use 
+of references to the organisation or touchpoint involved) as it is associated to a context which 
+helps differentiate various roles/subroles.
+The references to the organisation or its touchpoint is performed  using OPT-300-xxx or 
+OPT-301-xxxx fields. As a rule of thumb, OPT-300-xxxx is associated to an organisation (i.e. 
+identifier of the form ORG-XXXX) while OPT-301-xxxx is associated to an organisation or a touchoint 
+(i.e. identifier of the form ORG-XXXX and TPO-XXXX respectively). Please note that exceptions may 
+occur with business rules clarifications while the field has already been defined.
 
 === Buyer
 
@@ -1732,6 +1738,10 @@ Different stakeholders associated to the buyer share the same
 
 * the eSender.
 
+Any Contracting Party must contain one and only one reference to an organisation acting 
+as Buyer (OPT-300-Procedure-Buyer). When multiple buyers must explicitly be identified, 
+then multiple "_cac:ContractingParty_" elements must be used.
+
 A mark-up sample with:
 
 * a procurement service provider, and
@@ -1755,7 +1765,7 @@ is provided here:
     </cac:ContractingActivity>
     <cac:Party>
         <cac:PartyIdentification>
-            <!-- Reference (Technical ID) to the legal organization acting as a Buyer. -->
+            <!-- OPT-300-Procedure-Buyer: Reference (Technical ID) to the legal organization acting as a Buyer. -->
             <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
         </cac:PartyIdentification>
         <cac:ServiceProviderParty>
@@ -1763,7 +1773,7 @@ is provided here:
             <cbc:ServiceTypeCode listName="organisation-role">serv-prov</cbc:ServiceTypeCode>
             <cac:Party>
                 <cac:PartyIdentification>
-                    <!-- Reference (Technical ID) to the legal organization acting as a PSP. -->
+                    <!-- OPT-300-Procedure-SProvider: Reference (Technical ID) to the legal organization acting as a PSP. -->
                     <cbc:ID schemeName="organization">ORG-0005</cbc:ID>
                 </cac:PartyIdentification>
             </cac:Party>
@@ -1798,9 +1808,11 @@ done in the "Organizations" section.
     <efbc:ListedOnRegulatedMarketIndicator>false</efbc:ListedOnRegulatedMarketIndicator>
     <efbc:NaturalPersonIndicator>false</efbc:NaturalPersonIndicator>
     <efac:UltimateBeneficialOwner>
+        <!-- OPT-302-Organization: Reference (Technical ID) to the Utimate Beneficial Owner. -->
         <cbc:ID schemeName="ubo">UBO-0001</cbc:ID>
     </efac:UltimateBeneficialOwner>
     <efac:UltimateBeneficialOwner>
+        <!-- OPT-302-Organization: Reference (Technical ID) to the Utimate Beneficial Owner. -->
         <cbc:ID schemeName="ubo">UBO-0002</cbc:ID>
     </efac:UltimateBeneficialOwner>
     <efac:Company>
@@ -1887,11 +1899,14 @@ associated subcontractor (ORG-0005):
 <efac:TenderingParty>
     <cbc:ID schemeName="tendering-party">TPA-0001</cbc:ID>
     <efac:Tenderer>
+        <!-- OPT-300-Tenderer -->
         <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
     </efac:Tenderer>
     <efac:SubContractor>
+        <!-- OPT-301-Tenderer-SubCont -->
         <cbc:ID schemeName="organization">ORG-0005</cbc:ID>
         <efac:MainContractor>
+            <!-- OPT-301-Tenderer-MainCont -->
             <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
         </efac:MainContractor>
     </efac:SubContractor>
@@ -1919,7 +1934,7 @@ The associated Tender is reported hereafter:
     <cbc:RankCode>1</cbc:RankCode>
     <!-- Interrupted Mark-Up -->
     <efac:TenderingParty>
-        <!-- Reference to the tendering Party -->
+        <!-- OPT-310-Tender: Reference to the tendering Party -->
         <cbc:ID schemeName="tendering-party">TPA-0001</cbc:ID>
     </efac:TenderingParty>
     <efac:TenderLot>
@@ -1993,7 +2008,7 @@ the Buyer side.
     <cbc:ID schemeName="contract">CON-0001</cbc:ID>
     <!-- Interrupted Mark-Up -->
     <cac:SignatoryParty>
-        <!-- Reference to the Organization signing the contract -->
+        <!-- OPT-300-Contract-Signatory: Reference to the Organization signing the contract -->
         <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
     </cac:SignatoryParty>
     <!-- Interrupted Mark-Up -->
@@ -2013,13 +2028,13 @@ element. References shall be made to the legal person assuming the role:
 <efac:LotResult>
     <!-- Interrupted Mark-Up -->
     <cac:FinancingParty>
-        <!-- Reference to the organization financing the project -->
+        <!-- OPT-301-LotResult-Financing: Reference to the organization financing the project -->
         <cac:PartyIdentification>
             <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
         </cac:PartyIdentification>
     </cac:FinancingParty>
     <cac:PayerParty>
-        <!-- Reference to the organization performing payments -->
+        <!-- OPT-301-LotResult-Paying: Reference to the organization performing payments -->
         <cac:PartyIdentification>
             <cbc:ID schemeName="organization">ORG-0001</cbc:ID>
         </cac:PartyIdentification>
@@ -2063,7 +2078,7 @@ These roles are to be found at the Lot level:
                 </cac:ExternalReference>
             </cac:Attachment>
             <cac:IssuerParty>
-                <!-- Reference to the legal person -->
+                <!-- OPT-301-Lot-FiscalLegis: Reference to the legal person -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="organization">ORG-0007</cbc:ID>
                 </cac:PartyIdentification>
@@ -2079,7 +2094,7 @@ These roles are to be found at the Lot level:
                 </cac:ExternalReference>
             </cac:Attachment>
             <cac:IssuerParty>
-                <!-- Reference to the legal person -->
+                <!-- OPT-301-Lot-EnvironLegis: Reference to the legal person -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="organization">ORG-0007</cbc:ID>
                 </cac:PartyIdentification>
@@ -2095,7 +2110,7 @@ These roles are to be found at the Lot level:
                 </cac:ExternalReference>
             </cac:Attachment>
             <cac:IssuerParty>
-                <!-- Reference to the legal person -->
+                <!-- OPT-301-Lot-EmployLegis: Reference to the legal person -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="organization">ORG-0007</cbc:ID>
                 </cac:PartyIdentification>
@@ -2120,27 +2135,25 @@ illustration purpose:
     <cac:TenderingTerms>
         <!-- Interrupted Mark-Up -->
         <cac:AdditionalInformationParty>
-            <!-- "Organization providing additional information on procurement procedure" -->
+            <!-- OPT-301-Lot-AddInfo: "Organization providing additional information on procurement procedure" -->
             <cac:PartyIdentification>
                 <cbc:ID schemeName="touchpoint">TPO-0001</cbc:ID>
             </cac:PartyIdentification>
         </cac:AdditionalInformationParty>
         <cac:DocumentProviderParty>
-            <!-- "Organization providing offline access to procurement documents" -->
+            <!-- OPT-301-Lot-DocProvider: "Organization providing offline access to procurement documents" -->
             <cac:PartyIdentification>
                 <cbc:ID schemeName="touchpoint">TPO-0001</cbc:ID>
             </cac:PartyIdentification>
         </cac:DocumentProviderParty>
         <cac:TenderRecipientParty>
-            <!-- "Organization Receiving Requests to participate" -->
-            <!-- "Organization Receiving Tenders" -->
+            <!-- OPT-301-Lot-TenderReceipt: "Organization Receiving Requests to participate" or "Organization Receiving Tenders" -->
             <cac:PartyIdentification>
                 <cbc:ID schemeName="touchpoint">TPO-0001</cbc:ID>
             </cac:PartyIdentification>
         </cac:TenderRecipientParty>
         <cac:TenderEvaluationParty>
-            <!-- "Organization evaluating Requests to participate" -->
-            <!-- "Organization evaluating Tenders" -->
+            <!-- OPT-301-Lot-TenderEval: "Organization evaluating Requests to participate" or "Organization evaluating Tenders" -->
             <cac:PartyIdentification>
                 <cbc:ID schemeName="touchpoint">TPO-0001</cbc:ID>
             </cac:PartyIdentification>
@@ -2149,19 +2162,19 @@ illustration purpose:
         <cac:AppealTerms>
             <!-- Interrupted Mark-Up -->
             <cac:AppealInformationParty>
-                <!-- Reference to the Organization or TouchPoint for further info on review -->
+                <!-- OPT-301-Lot-ReviewInfo: Reference to the Organization or TouchPoint for further info on review -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="touchpoint">TPO-0001</cbc:ID>
                 </cac:PartyIdentification>
             </cac:AppealInformationParty>
             <cac:AppealReceiverParty>
-                <!-- Reference to the Organization or TouchPoint for reviews -->
+                <!-- OPT-301-Lot-ReviewOrg: Reference to the Organization or TouchPoint for reviews -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="touchpoint">TPO-0003</cbc:ID>
                 </cac:PartyIdentification>
             </cac:AppealReceiverParty>
             <cac:MediationParty>
-                <!-- Reference to the Organization or TouchPoint for mediation -->
+                <!-- OPT-301-Lot-Mediator: Reference to the Organization or TouchPoint for mediation -->
                 <cac:PartyIdentification>
                     <cbc:ID schemeName="touchpoint">TPO-0005</cbc:ID>
                 </cac:PartyIdentification>

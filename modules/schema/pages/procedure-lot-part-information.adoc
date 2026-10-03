@@ -241,7 +241,7 @@ grounds, reserved participation/execution.
 eForms Business Terms that have a corresponding component in the
 "_cac:TenderingTerms_" element, along with a short description,
 indicative cardinalitiesfootnote:[For readability and quick access, 
-the number of columns has been reduced and cardinalities synthetized. 
+the number of columns has been reduced and cardinalities synthesized. 
 While further details may be provided in the explanations after the 
 table, the Annexes of the Regulation will remain the reference.]
 and the relative XPATH to the node(s) used to mark it.
@@ -275,7 +275,7 @@ s|-- |_Not allowed (0)_ a|(+++*+++) +
 a|
 [source,xpath,subs=attributes]
 ----
-ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:STrategicProcurement{zwsp}/efbc:ApplicableLegalBasis
+ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:StrategicProcurement{zwsp}/efbc:ApplicableLegalBasis{zwsp}[@listName='cvd-scope']
 ----
 
 |*CVD Contract Type (BT-735)* |xref:CVDDirectiveLotSection[xrefstyle=short] |-- |-- h|* |-- |-- h|* |-- h|* 
@@ -285,6 +285,30 @@ a|
 ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efbc:ProcurementCategoryCode
 ----
 
+11+^|*Energy Efficiency Directive (++*++)* 
+
+|*EED Applicable (BT-810)* |xref:EEDDirectiveLotSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |*?* 
+a|
+[source,xpath,subs=attributes]
+----
+ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:StrategicProcurement{zwsp}/efbc:ApplicableLegalBasis{zwsp}[@listName='eed-scope']
+----
+
+|*EED List (BT-811)* |xref:EEDDirectiveLotSection[xrefstyle=short] |-- |-- h|* |-- |-- h|* |-- h|* 
+a|
+[source,xpath,subs=attributes]
+----
+ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efbc:AssetCategoryCode
+----
+
+11+^|*International Procurement Instrument (++*++)* 
+
+|*IPI Measures are Applicable (BT-684)* |xref:IPIMeasureLotSection[xrefstyle=short] |-- |-- |-- |-- |-- |-- |-- |*?* 
+a|
+[source,xpath,subs=attributes]
+----
+ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:StrategicProcurement{zwsp}/efbc:ApplicableLegalBasis{zwsp}[@listName='ipi-scope']
+----
 
 11+^|*EU Funds Information (++*++)* 
 
@@ -312,32 +336,18 @@ ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:
 
 11+^|*Selection Criteria (++*++)* 
 
-|*Selection Criteria Type (BT-747)* |xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
+|*Selection Criterion (BT-809)* |xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
 a|
 [source,xpath,subs=attributes]
 ----
-ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:SelectionCriteria{zwsp}/cbc:CriterionTypeCode
+ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:SelectionCriteria{zwsp}/cbc:TendererRequirementTypeCode
 ----
 
-|*Selection Criteria Name (BT-749)* |xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
-a|
-[source,xpath,subs=attributes]
-----
-ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:SelectionCriteria{zwsp}/cbc:Name
-----
-
-|*Selection Criteria Description (BT-750)* |xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
+|*Selection Criterion Description (BT-750)* |xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
 a|
 [source,xpath,subs=attributes]
 ----
 ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:SelectionCriteria{zwsp}/cbc:Description
-----
-
-|*Selection Criteria Used (BT-748)* | xref:selectionCriteriaSection[xrefstyle=short] |-- |-- |*?* |-- |-- |*?* |-- |-- 
-a|
-[source,xpath,subs=attributes]
-----
-ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:SelectionCriteria{zwsp}/cbc:CalculationExpressionCode
 ----
 
 
@@ -441,29 +451,24 @@ cac:RequiredFinancialGuarantee{zwsp}/cbc:Description
 
 11+^|*Procurement documents (+++**+++)*
 
-|*Documents Restricted Justification (BT-707)* | xref:procurementDocsSection[xrefstyle=short] |-- |-- h|? h|? |-- h|? |-- |--
-a|
-[source,xpath,subs=attributes]
-----
-cac:CallForTendersDocumentReference{zwsp}[cbc:DocumentType/text()='restricted-document']{zwsp}/cbc:DocumentTypeCode{zwsp}[@listName='communication-justification']
-----
-
 
 |*Documents Official Language (BT-708)* | xref:procurementDocsSection[xrefstyle=short] |-- |-- h|? h|? |-- h|? |-- |-- a|
 [source,xpath,subs=attributes]
 ----
-cac:CallForTendersDocumentReference{zwsp}/cbc:LanguageID
+cac:CallForTendersDocumentReference{zwsp}/ext:UBLExtensions​{zwsp}/ext:UBLExtension{zwsp}​/ext:ExtensionContent{zwsp}​/efext:EformsExtension{zwsp}​/efac:OfficialLanguages{zwsp}​/cac:Language{zwsp}​/cbc:ID
 ----
 
 |*Documents Unofficial Language (BT-737)* | xref:procurementDocsSection[xrefstyle=short] |-- |-- h|? h|? |-- h|? |-- |-- a|
 [source,xpath,subs=attributes]
 ----
-cac:CallForTendersDocumentReference{zwsp}/cbc:LanguageID
+cac:CallForTendersDocumentReference{zwsp}/ext:UBLExtensions​{zwsp}/ext:UBLExtension{zwsp}​/ext:ExtensionContent{zwsp}​/efext:EformsExtension{zwsp}​/efac:NonOfficialLanguages{zwsp}​/cac:Language{zwsp}​/cbc:ID
 ----
-AND
+
+|*Documents Restricted Justification (BT-707)* | xref:procurementDocsSection[xrefstyle=short] |-- |-- h|? h|? |-- h|? |-- |--
+a|
 [source,xpath,subs=attributes]
 ----
-cbc:DocumentStatusCode with value "non-official"
+cac:CallForTendersDocumentReference{zwsp}[cbc:DocumentType/text()='restricted-document']{zwsp}/cbc:DocumentTypeCode{zwsp}[@listName='communication-justification']
 ----
 
 |*Documents Restricted (BT-14)* | xref:procurementDocsSection[xrefstyle=short] |-- |-- h|? h|? |-- h|? |-- |--
@@ -507,25 +512,33 @@ a|
 cac:ProcurementLegislationDocumentReference{zwsp}/cbc:DocumentDescription
 ----
 
-|*Legal Basis (BT-01) -- Local - Code* | xref:otherLegalBasisSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |-- a|
+|*Other Legal Basis (BT-01) -- Local - Code* | xref:otherLegalBasisSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
 cac:ProcurementLegislationDocumentReference{zwsp}/cbc:ID
 ----
 
-|*Legal Basis (BT-01) -- Local - Text* | xref:otherLegalBasisSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |--
+|*Other Legal Basis (BT-01) -- Local - Text* | xref:otherLegalBasisSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |--
 a|
 [source,xpath,subs=attributes]
 ----
 cac:ProcurementLegislationDocumentReference{zwsp}/cbc:DocumentDescription
 ----
 
-|*Exclusion Grounds (BT-67)* | xref:exclusionGrounds[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
+|*Exclusion Grounds Source (BT-806)* | xref:exclusionGrounds[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |--
+a|
+[source,xpath,subs=attributes]
+----
+cac:TendererQualificationRequest{zwsp}/cac:SpecificTendererRequirement{zwsp}/cbc:TendererRequirementTypeCode{zwsp}[@listName='exclusion-grounds-source']
+----
+
+|*Exclusion Ground Code (BT-67(a))* | xref:exclusionGrounds[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
 cac:TendererQualificationRequest{zwsp}/cac:SpecificTendererRequirement{zwsp}/cbc:TendererRequirementTypeCode{zwsp}[@listName='exclusion-ground']
 ----
-AND
+
+|*Exclusion Ground Description (BT-67(b))* | xref:exclusionGrounds[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
 cac:TendererQualificationRequest{zwsp}/cac:SpecificTendererRequirement{zwsp}/cbc:Description
@@ -569,7 +582,7 @@ cac:TendererQualificationRequest{zwsp}/cac:SpecificTendererRequirement{zwsp}/cbc
 ----
 
 
-11+^|*Subcontracting obligations (Dir. 81 only) (+++**+++)*
+11+^|*Subcontracting Indication and obligations (Dir. 81 only) (+++**+++)*
 
 |*Subcontracting Tender Indication (BT-651)* | xref:subcontractingObligationSection[xrefstyle=short] |-- |-- h|* |-- |-- h|+ |-- |--
 a|
@@ -579,7 +592,7 @@ ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:
 ----
 
 
-|*Subcontracting Obligation (BT-65)* | xref:subcontractingObligationSection[xrefstyle=short] |-- |-- h|? |-- |-- h|? |-- |--
+|*Subcontracting Obligation (BT-65)* | xref:subcontractingObligationSection[xrefstyle=short] |-- |-- h|* |-- |-- h|* |-- |--
 a|
 [source,xpath,subs=attributes]
 ----
@@ -630,6 +643,14 @@ a|
 [source,xpath,subs=attributes]
 ----
 cac:ContractExecutionRequirement{zwsp}[cbc:ExecutionRequirementCode{zwsp}/@listName='nda']/cbc:Description
+----
+
+
+|*Foreign Subsidies Regulation (BT-681)* | xref:foreignSubsidiesRegulationSection[xrefstyle=short] |-- |-- |-- |-- |-- h|? |-- h|? 
+a|
+[source,xpath,subs=attributes]
+----
+cac:ContractExecutionRequirement/cbc:ExecutionRequirementCode[@listName='fsr']
 ----
 
 
@@ -912,7 +933,7 @@ cac:LotDistribution{zwsp}/cbc:MaximumLotsSubmittedNumeric
 |*Group Identifier (BT-330)* | xref:maxLotsSection[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
-cac:LotDistribution{zwsp}/cac:LotsGroup{zwsp}/cbc:ID
+cac:LotDistribution{zwsp}/cac:LotsGroup{zwsp}/cbc:LotsGroupID
 ----
 
 |*Group Lot Identifier (BT-1375)* | xref:maxLotsSection[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- 
@@ -1024,6 +1045,68 @@ This information is also possible at Lot level for Result notices, especially
 if the Lot is listed but not awarded.
 
 
+[[EEDDirectiveLotSection]]
+=== EED information at Lot level
+
+At Lot level, only the following information is expected:
+
+* EED Applicable (BT-810, field BT-810-Lot), 
+
+* EED List (item) (BT-811, field BT-811(b)-Lot) when EED is applicable, and optionally
+
+* EED List (basis) (BT-811, field BT-811(a)-Lot), for each item, when known at Competition time.
+
+The Energy Efficiency Directive (EED) Applicable Business Term is used to specify whether this 
+directive applies or not. When used, it should contain either of the two 
+values "true" or "false".
+When BT-810 exists and has its value set to "true", the EED List (item) (BT-811) 
+must also be specified, at least once, using one of the values of the https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/energy-efficiency-item[Energy Efficiency Item] 
+codelist. This BT is repeatable.
+
+A sample mark-up is provided below for a case where the directive applies 
+and procurement concerns "Dishwashers" as well as "Light sources and control gears" (the structure occurs in the extensions of the TenderingTerms of 
+the given Lot):
+
+[source,xml]
+----
+<efac:StrategicProcurement>
+    <efbc:ApplicableLegalBasis listName="eed-scope">true</efbc:ApplicableLegalBasis>
+    <efac:StrategicProcurementInformation>
+        <efac:ProcurementDetails>
+            <efbc:AssetCategoryCode listName="energy-efficiency-item">dishwas</efbc:AssetCategoryCode>
+            <efbc:LegalFrameworkCode listName="energy-efficiency-basis">enrg-lab</efbc:LegalFrameworkCode>
+        </efac:ProcurementDetails>
+    </efac:StrategicProcurementInformation>
+    <efac:StrategicProcurementInformation>
+        <efac:ProcurementDetails>
+            <efbc:AssetCategoryCode listName="energy-efficiency-item">ligh-gea</efbc:AssetCategoryCode>
+        </efac:ProcurementDetails>
+    </efac:StrategicProcurementInformation>
+</efac:StrategicProcurement>
+----
+
+This information can also be indicated at Lot level for Result notices.
+
+[[IPIMeasureLotSection]]
+=== International Procurement Instrument (IPI) information at Lot level
+
+At Lot level, for a Result notice, the following information is allowed:
+
+* IPI Measures are Applicable (BT-684, field BT-684-Lot)
+
+The "IPI Measures are Applicable" Business Term is used to specify whether some measures may apply or not. 
+When used, it should contain either of the two values "true" or "false".
+When set to "true" and the competition is over, further details have to be provided in the LotResult for the corresponding lot.
+
+A sample mark-up is provided below for a case where measures apply:
+
+[source,xml]
+----
+<efac:StrategicProcurement>
+    <efbc:ApplicableLegalBasis listName="ipi-scope">true</efbc:ApplicableLegalBasis>
+</efac:StrategicProcurement>
+----
+
 [[EUFundsSection]]
 === EU Funds (BG-61)
 
@@ -1070,7 +1153,7 @@ each BG-614.
     </efac:Funding>
     <efac:Funding>
         <efbc:FinancingIdentifier>CAS-LEO/2022/PDM</efbc:FinancingIdentifier>
-        <cbc:FundingProgramCode listName="eu-proramme">ERDF_2021</cbc:FundingProgramCode>
+        <cbc:FundingProgramCode listName="eu-programme">ERDF_2021</cbc:FundingProgramCode>
         <cbc:Description languageID="ENG">This local project ...</cbc:Description>
         <cbc:Description languageID="FRA">Ce projet local ...</cbc:Description>
     </efac:Funding>
@@ -1080,37 +1163,27 @@ each BG-614.
 === Selection criteria
 
 Selection criteria apply at "_Lot_" level.
-There are different types of selection criteria (BT-747), and the main
-ones are "Technical", "Financial" and "Professional". Each of these
-categories is respectively encoded with the "tp-abil", "ef-stand" and
-"sui-act" value of the
-https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/selection-criterion[selection-criterion] codelistfootnote:[For criteria that would not fit into any of the three previous categories, the value "other" is also available.].
-This information is marked using the "_cbc:CriterionTypeCode_" element.
-Multiple instances of Selection Criteria using the same type may be used.
+There are different selection criteria (BT-809) which are identified using a value of the
+https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/selection-criterion[selection-criterion] 
+codelist.
+This information is marked using the "_cbc:TendererRequirementTypeCode_" element, child of the "_efac:SelectionCriteria_" aggregate element.
 
-A name (BT-749) may be given to a single selection criterion (or to a
-group of them). When specified, the name, of type text, must be provided
-in all linguistic versions identified as official languages for the
-notice. Information is marked with the "_cbc:Name_" element.
+The information source for Selection Criteria (BT-821-Lot) may be:
 
-The Selection Criteria Used (BT-748) indicates whether the selection criteria
-are "used", "not used" or "not yet known". This is marked using the 
-"_cbc:CalculationExpressionCode_" element. Codes are from the 
-https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/usage[usage]
-codelist. The "nyk" value to express that the use of the criteria/criterion is 
-"not yet known", is only allowed for "PIN time limit" and "PIN CFC" notices.
+* the Procurement Documents (epo-procurement-document), 
+* the Notice (epo-notice), 
+* the ESPD (epo-sub-espd). 
 
-If the "used" value is used for BT-748, Selection Criteria Description 
-(BT-750) shall be provided in the "_cbc:Description_" element. This includes:
+Multiple sources may be specified, each in a dedicated "cac:SpecificTendererRequirement" element.
 
-* minimum requirements,
+When the Notice itself is identified as one of the sources for Selection Criteria (i.e. BT-821-Lot 
+is set to 'epo-notice'), then Selection Criterion code (BT-809-Lot) and Selection Criterion Description 
+(BT-750-Lot) are mandatory. Multiple codes and their associated description may be provided.
 
-* required information (e.g. self-declaration, documentation)
-and
+When the notice is not identified as a Source for Selection Criteria, then Selection Criterion code 
+(BT-809-Lot) and Selection Criterion Description (BT-750-Lot) are forbidden.
 
-* criteria usage for selection of candidates to be invited for
-the second stage of the procedure (if a maximum number of candidates was
-set).
+Selection Criteria Second Stage Invite (BT-40) is only allowed when BT-809-Lot exists.
 
 The indication that the criteria/criterion is used for 
 selection of candidates for a second stage is given by the presence of the 
@@ -1121,22 +1194,26 @@ is set to 'true', then details about the criteria/criterion associated numbers
 may be provided (BT-7531, BT-7532, BT-752).
 
 These details are reported in the "_efac:CriterionParameter_" element. The 
-type of criterion is indicated by the "_efbc:ParameterCode_" element, with 
-BT-7531 Selection Criteria Second Stage Invite Number Weight using one 
-of the values from the 
+type of criterion parameter is indicated by the "_efbc:ParameterCode_" element, with:
+
+* BT-7531 Selection Criteria Second Stage Invite Number Weight using one of the values from the 
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/number-weight[number-weight]
-codelist, and BT-7532 Selection Criteria Second Stage Invite Number 
-Threshold using one of the values from the 
+codelist, or
+
+* BT-7532 Selection Criteria Second Stage Invite Number Threshold using one of the values from the 
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/number-threshold[number-threshold]
-codelist. The "_efbc:ParameterNumeric_" element shall hold the value 
-associated with the criterion. 
+codelist.
+
+The "_efbc:ParameterNumeric_" element holds the value associated with the type of criterion parameter. 
 
 When shall second stage information be reported?
 
 1. When this is applicable, also information is mandatory for CN
 General under Directive 24
 
-2. If Procedure Type (BT-105) isfootnote:[Possible Procedure codes are from the https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/procurement-procedure-type[Procurement Procedure Type] codelist: "open", "oth-single", "neg-wo-call", "restricted", "neg-w-call", "comp-dial", "innovation", "oth-mult".]:
+2. If Procedure Type (BT-105) isfootnote:[Possible Procedure codes are from the 
+https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/procurement-procedure-type[Procurement Procedure Type] 
+codelist: "open", "oth-single", "neg-wo-call", "restricted", "neg-w-call", "comp-dial", "innovation", "oth-mult".]:
 
 * _"open"_, _"other single stage procedure"_ or _"negotiated without
 prior call for competition"_, then the 2^nd^ stage information is not
@@ -1148,32 +1225,43 @@ information may/shall be reported.
 
 [source,xml]
 ----
-<efac:SelectionCriteria>
-        <cbc:CriterionTypeCode listName="selection-criterion">ef-stand</cbc:CriterionTypeCode>
-        <cbc:Name languageID="ENG">Minimum Turnover</cbc:Name>
-        <cbc:Name languageID="FRA">Chiffre d'affaire (HT) minimal</cbc:Name>
-        <cbc:Description languageID="ENG">Turnover over contract value rate</cbc:Description>
-        <cbc:Description languageID="FRA">Rapport Chiffre d'affaire sur valeur du contrat.</cbc:Description>
-        <cbc:CalculationExpressionCode listName="usage">used</cbc:CalculationExpressionCode>
+ 	<efac:SelectionCriteria>
+        <!-- Selection Criteria (BT-809) -->
+		<cbc:TendererRequirementTypeCode listName="selection-criterion">slc-suit-reg-prof</cbc:TendererRequirementTypeCode>
+        <!-- Selection Criteria Description (BT-750) -->
+		<cbc:Description languageID="ENG">Bidders will be required to state if any of the exclusion grounds as ...</cbc:Description>
+		<cbc:Description languageID="FRA">Les soumissionaires devront indiquer toute ...</cbc:Description>
+        <!--  Selection Criteria Second Stage Invite (BT-40) -->
         <efbc:SecondStageIndicator>true</efbc:SecondStageIndicator>
         <efac:CriterionParameter>
+            <!-- Selection Criteria Second Stage Invite Number Threshold (BT-7532) -->
             <efbc:ParameterCode listName="number-threshold">min-score</efbc:ParameterCode>
+            <!--  Selection Criteria Second Stage Invite Number (BT-752)-->
             <efbc:ParameterNumeric>2</efbc:ParameterNumeric>
         </efac:CriterionParameter>
     </efac:SelectionCriteria>
-    <efac:SelectionCriteria>
-        <cbc:CriterionTypeCode listName="selection-criterion">tp-abil</cbc:CriterionTypeCode>
-        <cbc:Name languageID="ENG">Experience with similar projects</cbc:Name>
-        <cbc:Name languageID="FRA">Expérience avec des projets similaires</cbc:Name>
-        <cbc:Description languageID="ENG">Minimum number of years of experience on similar projects</cbc:Description>
-        <cbc:Description languageID="FRA">Nombre minimal d'années d'expérience avec des projets similaires</cbc:Description>
-        <cbc:CalculationExpressionCode listName="usage">used</cbc:CalculationExpressionCode>
+	<efac:SelectionCriteria>
+		<cbc:TendererRequirementTypeCode listName="selection-criterion">slc-abil-staff-tech-work</cbc:TendererRequirementTypeCode>
+		<cbc:Description languageID="ENG">Bidders will be required to provide examples that demonstrate that they have the relevant experience ...</cbc:Description>
+        <cbc:Description languageID="FRA">Les soumissionaires devront fournir des exemples qui démontrent ...</cbc:Description>
         <efbc:SecondStageIndicator>true</efbc:SecondStageIndicator>
         <efac:CriterionParameter>
             <efbc:ParameterCode listName="number-threshold">min-score</efbc:ParameterCode>
             <efbc:ParameterNumeric>5</efbc:ParameterNumeric>
         </efac:CriterionParameter>
-    </efac:SelectionCriteria>
+	</efac:SelectionCriteria>
+    
+    <!-- interrupted mark-up -->
+
+    <cac:TendererQualificationRequest>
+        <!-- Selection Criteria Source (BT-821) -->
+        <cac:SpecificTendererRequirement>
+            <cbc:TendererRequirementTypeCode listName="selection-criteria-source">epo-procurement-document</cbc:TendererRequirementTypeCode>
+        </cac:SpecificTendererRequirement>
+        <cac:SpecificTendererRequirement>
+            <cbc:TendererRequirementTypeCode listName="selection-criteria-source">epo-notice</cbc:TendererRequirementTypeCode>
+        </cac:SpecificTendererRequirement>
+    </cac:TendererQualificationRequest>
 ----
 
 [[variantsSection]]
@@ -1281,7 +1369,7 @@ also be provided:
 The URL to procurement documents BT-15 (or to information on documents with
 controlled accesses BT-615) is marked using the "_cbc:URI_" element.
 
-The identifier "_cbc:ID_" is mandatory and shall not be empty. There is
+The identifier "_cbc:ID_" (OPT-140) is mandatory and shall not be empty. There is
 no predefined structure or list and any relevant value may be used so
 long it does not exceed the string length limitation.
 
@@ -1295,25 +1383,39 @@ codelist. When access is not restricted, _cbc:DocumentType_ shall have
 the "non-restricted-document" value and the element
 _cbc:DocumentTypeCode_ shall not be used.
 
-When there is a need to specify the linguistic version (BT-708 or BT-737), 
-then the "_cbc:LanguageID_" element has to be used with values from the
+When there is a need to specify the language(s) in which the documents are available (BT-708 or BT-737), 
+this has to be specified with values from the
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/language[language]
-codelist. This element is not repeatable and when multiple linguistic
-versions have to be referenced, the whole block
-"_cac:CallForTendersDocumentReference_" has to be repeated.
+codelist.
 
-The status of a given linguistic version may also be specified using the
-"_cbc:DocumentStatusCode_" element with either of the two values: "official"
-(for BT-708) or "non-official" (for BT-737).
 
 [source,xml]
 ----
 <cac:CallForTendersDocumentReference>
+    <ext:UBLExtensions>
+        <ext:UBLExtension>
+            <ext:ExtensionContent>
+                <efext:EformsExtension>
+                    <efac:NonOfficialLanguages>
+                        <cac:Language>
+                            <cbc:ID>FRA</cbc:ID>
+                        </cac:Language>
+                        <cac:Language>
+                            <cbc:ID>DEU</cbc:ID>
+                        </cac:Language>
+                    </efac:NonOfficialLanguages>
+                    <efac:OfficialLanguages>
+                        <cac:Language>
+                            <cbc:ID>ENG</cbc:ID>
+                        </cac:Language>
+                    </efac:OfficialLanguages>
+                </efext:EformsExtension>
+            </ext:ExtensionContent>
+        </ext:UBLExtension>
+    </ext:UBLExtensions>
     <cbc:ID>20210521/CTFD/ENG/7654-02</cbc:ID>
     <cbc:DocumentTypeCode listName="communication-justification">ipr-iss</cbc:DocumentTypeCode>
     <cbc:DocumentType>restricted-document</cbc:DocumentType>
-    <cbc:LanguageID>ENG</cbc:LanguageID>
-    <cbc:DocumentStatusCode listName="linguistic-status">official</cbc:DocumentStatusCode>
     <cac:Attachment>
         <cac:ExternalReference>
             <cbc:URI>https://mywebsite.com/proc/2019024/accessinfo</cbc:URI>
@@ -1356,24 +1458,27 @@ information about the legislation reported in the
 ----
 
 [[otherLegalBasisSection]]
-=== Legal Basis (BT-01)
+=== Other Legal Basis (BT-01)
 
-Local legal basis shall be marked the same way as Cross Border Law:
+Local legal basis that apply to the procurement may also be specified.
+It shall be marked the same way as Cross Border Law:
 
-* Specifying the European Legislation Identifier (ELI) in the
-"_cbc:ID_" element with the appropriate schemeName:
+* when an identifier exists, specifying the Identifier (e.g. ELI, celex) in the _BT-01(c)-Procedure_ field 
+("_cbc:ID_" element) in addition to the legislation description in the _BT-01(d)-Procedure_ field 
+("_cbc:DocumentDescription_" element):
 
 [source,xml]
 ----
 <cac:ProcurementLegislationDocumentReference>
-    <cbc:ID schemeName="ELI">http://data.europa.eu/eli/dir/2014/24/oj</cbc:ID>
+    <cbc:ID>http://data.europa.eu/eli/dir/2014/24/oj</cbc:ID>
     <cbc:DocumentDescription languageID="ENG">Directive XYZ applies ...</cbc:DocumentDescription>
     <cbc:DocumentDescription languageID="FRA">La directive XYZ ...</cbc:DocumentDescription>
 </cac:ProcurementLegislationDocumentReference>
 ----
 
-* Or, when ELI is not available, the identifier
-"_LocalLegalBasis_" and a short text (description) of applicable law(s):
+* Or, when no identifier is available, specifying the predefined text "_LocalLegalBasis_" in 
+the _BT-01(e)-Procedure_ field  ("_cbc:ID_" element) in addition to a short description 
+of applicable law(s) in the _BT-01(f)-Procedure_ field ("_cbc:DocumentDescription_" element): :
 
 [source,xml]
 ----
@@ -1385,27 +1490,51 @@ Local legal basis shall be marked the same way as Cross Border Law:
 ----
 
 [[exclusionGrounds]]
-=== Exclusion Grounds (BT-67)
+=== Exclusion Grounds (BT-67(a)-Procedure, BT-67(b)-Procedure, BT-806-Procedure)
 
-Exclusion Grounds (BT-67) refer to criteria that, not met and justified
+The information source for Exclusion Grounds (BT-806-Procedure) may be:
+
+* the Procurement Documents (epo-procurement-document), 
+* the Notice (epo-notice), 
+* the ESPD (epo-sub-espd). 
+
+Multiple sources may be specified, each in a dedicated "cac:SpecificTendererRequirement" element.
+
+When the Notice itself is identified as one of the sources for Exclusion Grounds (i.e. BT-806-Procedure 
+is set to 'epo-notice'), then Exclusion Ground code (BT-67(a)-Procedure) is mandatory and Exclusion Ground Description 
+(BT-67(b)-Procedure) may additionally be specified. Multiple codes and their associated description may be provided.
+
+When the notice is not identified as a Source for Exclusion Grounds, then Exclusion Ground code 
+(BT-67(a)-Procedure) and Exclusion Ground Description (BT-67(b)-Procedure) are forbidden.
+
+Exclusion Ground Code (BT-67(a)-Procedure) refers to criterion that, not met and justified
 (even with self-declaration), lead to the tenderer exclusion. This
-information is expected as a code from the technical codelist
-"exclusion-ground" tailored from the https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/criterion[criterion] codelist. More than one exclusion
-ground may be used, each in a dedicated
+information is expected as a code from the "exclusion-ground" codelist. 
+More than one exclusion ground may be used, each in a dedicated
 "_cac:SpecificTendererRequirement_" element, a given code may however be
-used only once. Additionally to the code, a text ("cbc:Description") may
+used only once. Additionally to the code, a text ("cbc:Description", BT-67(b)-Procedure) may
 be used.
 
 [source,xml]
 ----
 <cac:TendererQualificationRequest>
+    <!-- Exclusion Grounds Source (BT-806) -->
     <cac:SpecificTendererRequirement>
-        <cbc:TendererRequirementTypeCode listName="exclusion-ground">crime-org</cbc:TendererRequirementTypeCode>
+        <cbc:TendererRequirementTypeCode listName="exclusion-grounds-source">epo-procurement-document</cbc:TendererRequirementTypeCode>
+    </cac:SpecificTendererRequirement>
+    <cac:SpecificTendererRequirement>
+        <cbc:TendererRequirementTypeCode listName="exclusion-grounds-source">epo-notice</cbc:TendererRequirementTypeCode>
+    </cac:SpecificTendererRequirement>
+</cac:TendererQualificationRequest>
+
+<cac:TendererQualificationRequest>
+    <cac:SpecificTendererRequirement>
+        <cbc:TendererRequirementTypeCode listName="exclusion-ground">exg-crim-part</cbc:TendererRequirementTypeCode>
         <cbc:Description languageID="ENG">Applicants not satisfying ...</cbc:Description>
         <cbc:Description languageID="FRA">Les candidats ne satisfaisant pas ...</cbc:Description>
     </cac:SpecificTendererRequirement>
     <cac:SpecificTendererRequirement>
-        <cbc:TendererRequirementTypeCode listName="exclusion-ground">fraud</cbc:TendererRequirementTypeCode>
+        <cbc:TendererRequirementTypeCode listName="exclusion-ground">exg-crim-fraud</cbc:TendererRequirementTypeCode>
         <cbc:Description languageID="ENG">Applicants not satisfying ...</cbc:Description>
         <cbc:Description languageID="FRA">Les candidats ne satisfaisant pas ...</cbc:Description>
     </cac:SpecificTendererRequirement>
@@ -1582,6 +1711,25 @@ and either the 'true' or 'false' value. When the value is set to 'true', further
 <cac:ContractExecutionRequirement>
     <cbc:ExecutionRequirementCode listName="nda">true</cbc:ExecutionRequirementCode>
     <cbc:Description languageID="ENG">A Non Disclosure Agreement will need to ...</cbc:Description>
+</cac:ContractExecutionRequirement>
+----
+
+[[foreignSubsidiesRegulationSection]]
+=== Foreign Subsidies Regulation indicator (BT-681)
+
+The field Foreign Subsidies Regulation (BT-681-Lot) is an indicator that helps identify whether the 
+procedure for that lot falls under the Foreign Subsidies Regulation (EU) 2022/2560 in line with Article 
+28 thereof.
+
+BT-681-Lot may have any of the two codes of the "_fsr_" codelist: "_true_" or "_false_". When the value 
+is set to "_false_", Foreign Subsidies Measures (BT-682-Tender) may not exist for any tender for that Lot; 
+when the value is set to "_true_", Foreign Subsidies Measures (BT-682-Tender) must exist and shall be 
+specified for any tender for that Lot.
+
+[source,xml]
+----
+<cac:ContractExecutionRequirement>
+    <cbc:ExecutionRequirementCode listName="fsr">true</cbc:ExecutionRequirementCode>
 </cac:ContractExecutionRequirement>
 ----
 
@@ -2360,19 +2508,19 @@ a|
 cac:ProcessJustification{zwsp}/cbc:ProcessReason
 ----
 
-|*Direct Award Justification Previous Procedure Identifier (BT-1252)* |xref:directAwardSection[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
+|*Direct Award Justification Previous Procedure Identifier (BT-1252)* |xref:directAwardSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
-cbc:Description
+cac:ProcessJustification{zwsp}/cbc:Description
 ----
 
-|*Direct Award Justification (BT-136) {zwsp}/ Code* |xref:directAwardSection[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
+|*Direct Award Justification (BT-136) {zwsp}/ Code* |xref:directAwardSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
 cac:ProcessJustification{zwsp}/cbc:ProcessReasonCode
 ----
 
-|*Direct Award Justification (BT-135) {zwsp}/ Text* |xref:directAwardSection[xrefstyle=short] h|? |-- |-- |-- |-- |-- |-- |-- a|
+|*Direct Award Justification (BT-135) {zwsp}/ Text* |xref:directAwardSection[xrefstyle=short] h|* |-- |-- |-- |-- |-- |-- |-- a|
 [source,xpath,subs=attributes]
 ----
 cac:ProcessJustification{zwsp}/cbc:ProcessReason
@@ -2526,9 +2674,11 @@ the process will be restarted.
 The "_efbc:ProcedureRelaunchIndicator_" element shall only be used when
 "true"; when it applies to the whole procurement, it shall appear in the
 "_cac:TenderingProcess_" of the notice (i.e. at notice level) only.
-When applied to a Lot, all the individual Lots included in a Group of
-Lots with that same Lot shall be marked as such, and Group of Lots
-containing the Lot, shall not exist anymore.
+
+When applied to a Lot that is included in a Group of Lots defined in 
+preceding notices of the same procedure, all the individual Lots included 
+in that Group of Lots shall be marked as such, and that Group of Lots 
+shall not exist in the current notice.
 
 [source,xml]
 ----
@@ -2635,11 +2785,97 @@ reported in the
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/procurement-procedure-type[procurement-procedure-type]
 codelist.
 
-For procedures types codified with the "oth-mult" or "oth-single" values
-(i.e. PIN CFC social & CN social), the procedure features (BT-88) must
+The following tables provide the list of possible Procedure Type values for a given Notice subtype (X: allowed code; --: forbidden 
+code; A: allowed code and procedure may additionally be accelerated) :
+
+[[procedureTypePerNoticeSubtypeTablePlanningForms]]
+.Procedure Type per Notice Subtype Table - Planning forms
+[cols=">.^18%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%,^.^7%",]
+[%noheader]
+|===
+|eForms subtype |E1 |1 |2 |3 |4 |5 |6 |E2 |7 |8 |9 
+|Legal basis |ANY |D24 |D25 |D81 |D24 |D25 |D81 |OT |D24 |D25 |D81 
+|Forbidden - Optional - Mandatory |F |F |F |F |F |F |F |F |O |O |O 
+|open |-- |-- |-- |-- |-- |-- |-- |-- |X |X |-- 
+|restricted |-- |-- |-- |-- |-- |-- |-- |-- |X |-- |X 
+|neg-w-call |-- |-- |-- |-- |-- |-- |-- |-- |X |X |X 
+|neg-wo-call |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|comp-dial |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|innovation |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|oth-single |-- |-- |-- |-- |-- |-- |-- |-- |X |X |-- 
+|oth-mult |-- |-- |-- |-- |-- |-- |-- |-- |X |X |-- 
+|comp-tend |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|exp-int-rail |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|===
+
+
+[[procedureTypePerNoticeSubtypeTableCompetitionForms]]
+.Procedure Type per Notice Subtype Table - Competition forms
+[cols=">.^10%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%,^.^6%",]
+[%noheader]
+|===
+|eForms subtype |10 |11 |12 |13 |14 |15 |16 |17 |18 |19 |E3 |20 |21 |22 |23 |24 
+|Legal basis |D24 |D25 |D24 |D25 |D23 |D25 |D24 |D25 |D81 |D23 |OT |D24 |D25 |D81 |D24 |D25 
+|Forbidden - Optional - Mandatory |M |M |O |O |O |O |M |M |M |O |O |O |O |O |M |M 
+|open |-- |-- |-- |-- |-- |-- |A |A |-- |X |X |X |X |-- |X |X 
+|restricted |X |X |X |X |X |X |A |A |A |X |X |X |X |X |X |X 
+|neg-w-call |X |X |X |X |X |X |A |A |A |X |X |X |X |X |-- |-- 
+|neg-wo-call |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|comp-dial |X |X |X |X |X |X |X |A |X |X |X |X |X |X |-- |-- 
+|innovation |X |X |X |X |X |X |X |A |-- |X |X |X |X |-- |-- |-- 
+|oth-single |-- |-- |-- |-- |-- |-- |X |X |X |X |X |X |X |X |X |X 
+|oth-mult |X |X |X |X |X |X |X |X |X |X |X |X |X |X |X |X 
+|comp-tend |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|exp-int-rail |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|===
+
+
+[[procedureTypePerNoticeSubtypeTableResultForms]]
+.Procedure Type per Notice Subtype Table - DAP, Result and Contract Modification forms
+[cols=">.^15%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%,^.^5%",]
+[%noheader]
+|===
+|eForms subtype |25 |26 |27 |28 |29 |30 |31 |32 |E4 |33 |34 |35 |36 |37 |38 |39 |E6 |40 |E5 
+|Legal basis |D24 |D25 |D81 |D23 |D24 |D25 |D81 |D23 |OT |D24 |D25 |D23 |D24 |D25 |D24 |D25 |OT |D23 |ANY 
+|Forbidden - Optional - Mandatory |M |M |M |M |M |M |M |O |O |O |O |O |M |M |F |F |F |F |O 
+|open |-- |-- |-- |-- |A  |A  |-- |X |X |X |X |X |X |X |-- |-- |-- |-- |X 
+|restricted |-- |-- |-- |-- |A |A |A |X |X |X |X |X |X |X |-- |-- |-- |-- |X 
+|neg-w-call |-- |-- |-- |-- |A |A |A |X |X |X |X |X |-- |-- |-- |-- |-- |-- |X 
+|neg-wo-call |X |X |X |X |X |X |X |X |X |X |X |X |-- |-- |-- |-- |-- |-- |X 
+|comp-dial |-- |-- |-- |-- |X |A |X |X |X |X |X |X |-- |-- |-- |-- |-- |-- |X 
+|innovation |-- |-- |-- |-- |X |A |-- |X |X |X |X |X |-- |-- |-- |-- |-- |-- |X 
+|oth-single |X |X |X |X |X |X |X |X |X |X |X |X |X |X |-- |-- |-- |-- |X 
+|oth-mult |X |X |X |X |X |X |X |X |X |X |X |X |X |X |-- |-- |-- |-- |X 
+|comp-tend |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|exp-int-rail |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- |-- 
+|===
+
+
+[[procedureTypePerNoticeSubtypeTableAtypicalForms]]
+.Procedure Type per Notice Subtype Table - Atypical and small forms
+[cols=">.^25%,^.^15%,^.^15%,^.^15%,^.^15%,^.^15%",]
+[%noheader]
+|===
+|eForms subtype |CEI |T01 |T02 |X01 |X02
+|Legal basis |R1046 |R1370 |R1370 |R2157 R1435 |R2137
+|Forbidden - Optional - Mandatory |F |M |M |F |F
+|open |-- |-- |-- |-- |-- 
+|restricted |-- |-- |-- |-- |-- 
+|neg-w-call |-- |-- |-- |-- |-- 
+|neg-wo-call |-- |X |X |-- |-- 
+|comp-dial |-- |-- |-- |-- |-- 
+|innovation |-- |-- |-- |-- |-- 
+|oth-single |-- |-- |-- |-- |-- 
+|oth-mult |-- |-- |-- |-- |-- 
+|comp-tend |-- |X |X |-- |-- 
+|exp-int-rail |-- |X |X |-- |-- 
+|===
+
+
+For PIN CFC social & CN social notices with procedure type "oth-mult" or "oth-single", the procedure features (BT-88) must
 also be specified.
 
-For a competitive dialog, the Procedure Type shall be marked:
+As an example of the XML markup, for a competitive dialogue, the Procedure Type is marked:
 
 [source,xml]
 ----
@@ -2823,8 +3059,8 @@ additional information is encoded as follows:
 [[previousNoticeSection]]
 === Previous Notice (OPP-090)
 
-Previous Notice (OPP-090) may be used to associate a notice to one or 
-more immediately preceding notices. It is not intended to replace:
+Previous Notice (OPP-090) may be used to associate a notice to one or more 
+immediately preceding TEDXML notices. It is also not intended to replace:
 
 * Change Notice Version Identifier (BT-758),
 
@@ -2832,29 +3068,29 @@ more immediately preceding notices. It is not intended to replace:
 
 * Previous Planning Identifier (BT-125), or
 
-* Framework Notice Identifier (OPT-100).
+* Framework Notice Identifier (OPT-100),
 
-It is only foreseen for cases where no other option to refer to a previous notice exists. 
-It may be useful when some notices for a Procedure have been published in TEDXML, 
-and it is desired to publish following notices of the Procedure in eForms. This 
-Business Term allows the notices to be associated despite the absence of Procedure ID in TEDXML.
+which should still be used even when referring to a TEDXML notice.
 
-A notice is referred to using either of the two identifiers:
+Previous Notice (OPP-090) is only foreseen for cases where no other option 
+to refer to a previous notice exists. It may be useful when some notices 
+for a Procedure have been published in TEDXML (format which does not have 
+a Procedure ID), and it is desired to publish following notices of the 
+Procedure in eForms. This Business Term allows the notices to be associated 
+despite the absence of Procedure ID in TEDXML.
 
-* its notice identifier (UUID) concatenated with its version identifier (e.g. <UUID>-<vv>), or 
+A TEDXML notice is referred to using its Notice Publication ID (XXXXXX-YYYY).
 
-* its Notice Publication ID (XXXXXX-YYYY).
-
-Previous Notice (OPP-090) applies to the whole notice, and not just a single lot.
-It may also be repeated to point to multiple previous notices when needed.
+Previous Notice (OPP-090) applies to the whole notice, and not just a single 
+lot. It may also be repeated to point to multiple previous notices when needed.
 
 [source,xml]
 ----
 <cac:NoticeDocumentReference>
-    <cbc:ID schemeName="notice-id-ref">123e4567-e89b-12d3-a456-426614174000-06</cbc:ID>
+    <cbc:ID schemeName="ojs-notice-id">1624-2023</cbc:ID>
 </cac:NoticeDocumentReference>
 <cac:NoticeDocumentReference>
-    <cbc:ID schemeName="notice-id-ref">33b03807-58ce-4eb2-aac2-25702d0ad624-06</cbc:ID>
+    <cbc:ID schemeName="ojs-notice-id">38976-2022</cbc:ID>
 </cac:NoticeDocumentReference>
 ----
 
@@ -2944,13 +3180,13 @@ justification is encoded with the "_ProcessReason_" element:
 ----
 
 [[directAwardSection]]
-=== Direct Award Justification (BT-135, BT-136, BT-1252) 
-
+==== Direct Award Justification (BT-135, BT-136, BT-1252) 
 When the Procedure Type is a Direct Award, then the justification is
 encoded with the "_cbc:ProcessReasonCode_" element. The
 "_cbc:ProcessReason_" element may be used to provide further information
 as text when required and "_cbc:Description_" may be used to refer to the previous
-procedure (using its UUID) that justified the Direct Award:
+procedure (using its UUID for an eForms notice) or to the Result or Change notice 
+(using its ojs-notice-id for a TEDXML notice) that justified the Direct Award:
 
 [source,xml]
 ----
@@ -3017,24 +3253,27 @@ of which the use of codes is context dependent as shown in <<directAwardJustific
 |===
 
 [[maxCandidatesSection]]
-=== Maximum Candidates Indicator (BT-661), Maximum & Minimum Candidates (Procedure) (BT-50)
+=== Maximum Candidates Indicator (BT-661), Maximum & Minimum Candidates (Procedure) (BT-51, BT-50)
 
 Respectively:
 
-* the existence of a maximum number of candidates,
+* the existence of a maximum number of candidates (BT-661),
 
-* this maximum number of candidates, and
+* this maximum number of candidates (BT-51), and
 
 * the minimum number of candidates to be invited for the second
-stage,
+stage (BT-50),
 
 are marked as follows:
 
 [source,xml]
 ----
 <cac:EconomicOperatorShortList>
+    <!-- Maximum Candidates Indicator (BT-661) -->
     <cbc:LimitationDescription>true</cbc:LimitationDescription>
+    <!-- Maximum Candidates Number (BT-51) -->
     <cbc:MaximumQuantity>10</cbc:MaximumQuantity>
+    <!-- Minimum Candidates (BT-50) -->
     <cbc:MinimumQuantity>3</cbc:MinimumQuantity>
 </cac:EconomicOperatorShortList>
 ----
@@ -3940,6 +4179,36 @@ Multiple exclusive ways exist to report the Procurement duration:
 * using start & end dates,
 
 and the most suitable one shall be adopted.
+
+Also some flexibility is given with the possibility to combine some elements for further precision 
+without contradicting the previous requirement. All the possible cases are reported in the table 
+below where X indicates that an element is used and (X) that an element may be used under some condition 
+only:
+
+[[variousPlannedPeriodPossibleCombinationsTable]]
+.List of various possible combinations for Planned Period
+[cols="^.^20%,^.^20%,^.^20%,^.^20%,^.^20%",]
+|===
+|*Case* |*Duration Start Date (BT-536)* |*Duration End Date (BT-537)* |*Duration Period (BT-36)* 
+|*Duration Other (BT-538)* 
+
+|#1 |X |X | |
+
+|#2 | | |X |
+
+|#3 | | | |X
+
+|#4 |X | |X |
+
+|#5 | |X |X |
+
+|#6 |X | | |X
+
+|#7 | |(X) | |X
+
+|===
+
+(X): only possible when duration other differs from "unlimited"
 
 * **+++Duration is "unlimited" or "unknown"+++** _(Duration
 Other BT-538)_
