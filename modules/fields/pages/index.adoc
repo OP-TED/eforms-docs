@@ -24,7 +24,26 @@ For the example above, the fields defined for BT-27 are:
 * BT-27-Procedure : estimated value of the procedure
 * BT-27-Lot : estimated value of a lot
 * BT-27-Part : estimated value of a part
-* BT-27-LotsGroup : estimated value of a group of lots 
+* BT-27-LotsGroup : estimated value of a group of lots
+
+=== Fields other than "BT-*"
+
+In addition to the above, some fields do not correspond to a business term in the eForms Regulation. They are needed because of the specific structure of the XML notices, or to fulfil a specific requirement.
+
+The identifiers for those fields all start with "OP" (the abbreviation for "Publications Office"), followed by a letter indicating the nature of the field:
+
+`OPT`:: Technical field, needed because of a technical design choice or constraint.
++
+For example, "OPT-300-Procedure-Buyer" corresponds to the reference to the identifier of the organisation for the buyer.
+
+`OPP`:: "Production" field, needed for the production and publication processes, or for forms that are not defined in the eForms Regulation.
++
+For example, "OPP-012-notice" corresponds to the date of publication of the notice in the Official Journal of the EU.
+
+`OPA`:: "Alias" field, needed to get the numerical value of a regular field that also has a unit (duration, monetary amount, etc.). Those fields can be ignored when generating the XML notice, as the regular field has the numerical value and unit.
++
+For example, "OPA-36-Lot-Number" corresponds to the numerical value of "BT-36-Lot", which is the estimated duration of the contract.
+
 
 [#field-repository]
 == The field repository
@@ -72,6 +91,10 @@ The field repository is mainly an array of fields, preceded by some version info
 <3> Version number and date of the data used to create this file.
 <4> General structure of XML notices. See the xref:xml-structure.adoc[] page.
 <5> List of fields.
+
+NOTE: The properties `ublVersion`, `sdkVersion`, and `metadataDatabase` are deprecated.
+The values in those properties may not be updated if the file is not modified, for example in a patch version, so they might differ from the exact version of the SDK.
+You should use the version of the SDK package, or the content of the VERSION file in the top-level folder of the SDK.
 
 == Field properties
 
@@ -202,6 +225,9 @@ The properties that are assigned with static values are listed below:
 `xpathRelative`:: The XPath of the field relative to its parent `node`. See `parentNodeId`.
 [#xsdSequenceOrder]`xsdSequenceOrder`:: This indicates, for each XML element that is part of `xpathRelative`, the position that this element should have relative to its siblings in order to have an XML instance valid against the XML Schema. This information is extracted from the definition of the corresponding complex type in the XSD files.
 `type`:: The data type of the field. xref:#data-types[See Field data types].
+`attributeOf`:: If the field represents an XML attribute this indicates the identifier of the field representing the XML element which has the attribute.
+`attributeName`:: The name of the XML attribute represented by the field.
+`attributes`:: An array of one or more identifiers of the fields representing the XML attributes the XML element represented by the field can have.
 `presetValue`:: The value used to pre-fill a field. This property is always a string, but the value should be converted to the same type as the field. The value "\{NOW\}" corresponds to the current date or time.
 `legalType`:: The data type of the Business Term associated with the field as defined by the eForms Regulation.
 `maxLength`:: The maximum number of characters that the field can hold.
@@ -331,6 +357,22 @@ The `pattern` property indicates that the value of the field must match a specif
 +
 In the regular expression, the backslash character "\" is escaped as "\\".
 
+`numericRange`::
+The `numericRange` property indicates that the numerical value of the field must be in a specific range.
++
+[source,json]
+----
+"numericRange" : {
+  "value" : {
+    "minNumber" : 0, // <1>
+    "maxNumber" : 9999 // <2>
+  },
+  "severity" : "ERROR"
+}
+----
+<1> The value of this field must be greater than or equal to the indicated value. If omitted there is no lower limit to the range.
+<2> The value of this field must be lower than or equal to the indicated value. If omitted there is no upper limit to the range.
+
 `assert`::
 The `assert` property gives an assertion, as a boolean EFX expression, that is expected to evaluate to "true". This is used to specify rules on the field value, and those rules can depend on other fields.
 +
@@ -452,7 +494,7 @@ The possible technical values for a field type are:
 `integer`:: whole-valued positive number
 `number`:: numerical value, with optional decimal places.
 `amount`:: monetary amount, comprised of a numerical value and a currency
-`measure`:: numerical value associated with a measurement unit
+`measure`:: duration expressed using a numerical value and a unit
 `code`:: string representing a concept in a code list
 `date`:: date, always with time zone
 `time`:: time, always with time zone

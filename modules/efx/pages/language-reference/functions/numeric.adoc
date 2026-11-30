@@ -1,0 +1,318 @@
+= Numeric functions
+:page-toclevels: 1
+
+Numeric functions compute numbers: the absolute value and the rounding of a number (`absolute`, `round`,
+`round-down`, `round-up`), and the total, smallest, largest and average value of a sequence of numbers (`sum`, `min`,
+`max`, `average`).
+
+Other functions also return a number. You find them with the values that they work on:
+
+* sequences: xref:efx:language-reference/functions/sequence.adoc#fn-count[count],
+  xref:efx:language-reference/functions/sequence.adoc#fn-count-duplicates[count-duplicates] and
+  xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of];
+* texts: xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length] and
+  xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring];
+* dates, times and durations: xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year],
+  xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[hours],
+  xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days] and the other functions that take a
+  part of a date, a time or a duration;
+* conversion: xref:efx:language-reference/functions/conversion.adoc#fn-number[number].
+
+You write arithmetic with operators (see
+xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators[Arithmetic operators]).
+
+If the argument of `absolute`, `round`, `round-down` or `round-up` has no value, the result has no value. If the
+argument is NaN ("not a number", the result of a conversion that failed), the result is NaN.
+
+[[fn-absolute]]
+== absolute
+
+Returns the absolute value of a number.
+
+.Syntax
+----
+absolute(<number>) → number
+----
+
+<number>:: number. The number whose absolute value you want.
+
+The result is the number without its sign: `absolute(-5)` and `absolute(5)` both give `5`.
+
+*Examples*
+
+[source,efx]
+----
+absolute(-5)
+----
+
+[source,efx]
+----
+absolute(BT-00-Number - BT-12-Number) <= 10
+----
+Checks that two numbers differ by at most 10, in either direction.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators[Arithmetic operators]
+
+[[fn-round]]
+== round
+
+Rounds a number to the nearest whole number.
+
+.Syntax
+----
+round(<number>) → number
+----
+
+<number>:: number. The number to round.
+
+`round` rounds a number exactly halfway between two whole numbers up, towards positive infinity: `2.5` gives `3`,
+and `-2.5` gives `-2`. You cannot give a number of decimal places. To round to two decimal places, multiply and
+divide: `+round(<number> * 100) / 100+`.
+
+*Examples*
+
+[source,efx]
+----
+round(2.5)
+----
+Gives `3`.
+
+[source,efx]
+----
+round(BT-00-Number * 100) / 100
+----
+Rounds to two decimal places.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-round-down[round-down],
+xref:efx:language-reference/functions/numeric.adoc#fn-round-up[round-up],
+xref:efx:language-reference/functions/template-only.adoc#fn-format-number[format-number]
+
+[[fn-round-down]]
+== round-down
+
+Rounds a number down to a whole number.
+
+.Syntax
+----
+round-down(<number>) → number
+----
+
+<number>:: number. The number to round.
+
+The result is the largest whole number that is not greater than `<number>`: `2.7` gives `2`, and `-2.5` gives `-3`.
+
+*Examples*
+
+[source,efx]
+----
+round-down(2.7)
+----
+Gives `2`.
+
+[source,efx]
+----
+round-down(BT-00-Number / 12)
+----
+The number of whole dozens in a number.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-round[round],
+xref:efx:language-reference/functions/numeric.adoc#fn-round-up[round-up]
+
+[[fn-round-up]]
+== round-up
+
+Rounds a number up to a whole number.
+
+.Syntax
+----
+round-up(<number>) → number
+----
+
+<number>:: number. The number to round.
+
+The result is the smallest whole number that is not less than `<number>`: `2.1` gives `3`, and `-2.5` gives `-2`.
+
+*Examples*
+
+[source,efx]
+----
+round-up(2.1)
+----
+Gives `3`.
+
+[source,efx]
+----
+round-up(BT-00-Number / 12)
+----
+The number of dozens needed to hold a number of items.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-round[round],
+xref:efx:language-reference/functions/numeric.adoc#fn-round-down[round-down]
+
+[[fn-sum]]
+== sum
+
+Returns the total of a sequence of numbers.
+
+.Syntax
+----
+sum(<sequence>) → number
+----
+
+<sequence>:: sequence of numbers. The numbers to add.
+
+The result is the sum of all the numbers in the sequence. If the sequence is empty, the result is `0`. If one of the
+numbers is NaN, the result is NaN.
+
+*Restrictions*
+
+* The sequence must contain numbers. A sequence of another type is an error.
+
+*Examples*
+
+[source,efx]
+----
+sum(BT-13-Number)
+----
+The total of the values of the repeatable field `BT-13-Number`.
+
+[source,efx]
+----
+sum(BT-13-Number) <= BT-00-Number
+----
+
+[source,efx]
+----
+sum(for context:$n in ND-RepeatableNode return count($n::BT-00-Text-In-Repeatable-Node))
+----
+Adds up a number computed for each occurrence of a repeatable node.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-average[average],
+xref:efx:language-reference/functions/sequence.adoc#fn-count[count],
+xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]
+
+[[fn-min]]
+== min
+
+Returns the smallest number of a sequence.
+
+.Syntax
+----
+min(<sequence>) → number
+----
+
+<sequence>:: sequence of numbers. The numbers to compare.
+
+If the sequence is empty, the result has no value. If one of the numbers is NaN, the result is NaN.
+
+*Restrictions*
+
+* The sequence must contain numbers. To find the earliest date, sort the dates and take the first one:
+  `sort(<dates>)[at 1]` (see xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]).
+
+*Examples*
+
+[source,efx]
+----
+min(BT-13-Number)
+----
+
+[source,efx]
+----
+min(BT-13-Number) >= 0
+----
+Checks that no value of the repeatable field is negative.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-max[max],
+xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]
+
+[[fn-max]]
+== max
+
+Returns the largest number of a sequence.
+
+.Syntax
+----
+max(<sequence>) → number
+----
+
+<sequence>:: sequence of numbers. The numbers to compare.
+
+If the sequence is empty, the result has no value. If one of the numbers is NaN, the result is NaN.
+
+*Restrictions*
+
+* The sequence must contain numbers. To find the latest date, sort the dates and take the last one:
+  `reverse(sort(<dates>))[at 1]` (see xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]).
+
+*Examples*
+
+[source,efx]
+----
+max(BT-13-Number)
+----
+
+[source,efx]
+----
+max(BT-13-Number) <= BT-00-Number
+----
+Checks that no value of the repeatable field is greater than a maximum given in another field.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-min[min],
+xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]
+
+[[fn-average]]
+== average
+
+Returns the arithmetic mean of a sequence of numbers.
+
+.Syntax
+----
+average(<sequence>) → number
+----
+
+<sequence>:: sequence of numbers. The numbers to average.
+
+The result is the sum of the numbers divided by the number of values. If the sequence is empty, the result has no
+value. If one of the numbers is NaN, the result is NaN.
+
+*Restrictions*
+
+* The sequence must contain numbers. A sequence of another type is an error.
+
+*Examples*
+
+[source,efx]
+----
+average([1, 2, 6])
+----
+Gives `3`.
+
+[source,efx]
+----
+average(BT-13-Number) > 1000
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/numeric.adoc#fn-sum[sum],
+xref:efx:language-reference/functions/sequence.adoc#fn-count[count]

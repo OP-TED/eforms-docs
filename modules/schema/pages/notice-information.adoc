@@ -7,8 +7,7 @@ concern the information listed in <<noticeRelatedInformationTable>>. This table 
 Business Terms, a shortened description, its cardinality and the XML
 elements used to mark the information. The specified cardinality is
 more restrictive than the one in the schema; it is used to express
-requirements stated in https://ec.europa.eu/docsroom/documents/52697[the 2022
-Regulation Annex].
+requirements stated in the https://eur-lex.europa.eu/eli/reg_impl/2023/2884/oj[Implementing Regulation (EU) 2023/2884].
 
 [[noticeRelatedInformationTable]]
 .Notice related information
@@ -71,19 +70,6 @@ _(Buyer, CPB, Service Provider ...)_
 |  xref:organizationsSection[xrefstyle=short] |*1..n* |cac:ContractingParty and child elements
 |===
 
-[[dispatchDateEsender]]
-== Notice Dispatch Date eSender (BT-803)
-
-The Notice Dispatch Date eSender (BT-803) represents the date and time the notice was transmitted 
-electronically by the eSender to the Publications Office of the European Union. It may be indicated 
-in the extensions at Root by specifying its two components (date & time):
-
-[source, xml]
-----
-    <efbc:TransmissionDate>2022-11-17+01:00</efbc:TransmissionDate>
-    <efbc:TransmissionTime>08:30:03+01:00</efbc:TransmissionTime>
-----
-
 [[pubInfoSection]]
 == Notice Publication information
 
@@ -97,6 +83,8 @@ The Notice Publication information (Date, OJEU and OJS Notice IDs) shall be mark
         <efbc:PublicationDate>2023-03-14+01:00</efbc:PublicationDate>
    </efac:Publication>
 ----
+
+This information is added by the Publications Office of the European Union just before the notice gets published.
 
 [[UBLversionSection]]
 == UBL version ID
@@ -175,12 +163,31 @@ sequence and content of notices will be carefully checked).
 
 This information does not exist for notices of "_Planning_" form type.
 
+[[dispatchDateEsender]]
+== Notice Dispatch Date eSender (BT-803)
+
+The Notice Dispatch Date eSender (BT-803) represents the date and time the notice was transmitted 
+electronically by the eSender to the Publications Office of the European Union. It may be indicated 
+in the extensions at Root by specifying its two components (date & time):
+
+[source, xml]
+----
+    <efbc:TransmissionDate>2022-11-17+01:00</efbc:TransmissionDate>
+    <efbc:TransmissionTime>08:30:03+01:00</efbc:TransmissionTime>
+----
+
+When it comes to validation and date controls, the Notice Dispatch Date eSender (BT-803), when specified, 
+is used instead of the Notice Dispatch Date (BT-05), see below.
+
 [[dispatchDateSection]]
 == Notice Dispatch Date
 
-The *+++date and time+++* of the notice receipt by OP. This date will be
+The *+++date and time+++* of the notice submission by the buyer. This date will be
 added before its submission to OP and its trustworthiness evaluated
-based on the actual receipt time and a range of acceptable variationsfootnote:[To be defined by Business].
+based on the actual receipt time and a range of acceptable variationsfootnote:[CVS checks the value against the current date. The rule is currently permissive, allowing for "Notice Dispatch Date (BT-05), or Notice Dispatch Date eSender (BT-803) if provided, to be 1 day before or after the current date." Rule will get tightened to 24 hours before the current date as of SDK 2.].
+
+When the processing by the eSender introduces a significant delay after the submission by the buyer, 
+to avoid falling outside of the acceptable range, the Notice Dispatch Date eSender (BT-803) can also be used.
 
 A notice sent on November 26^th^, 2019 at 1:38:54 PM CET (i.e. UTC +1)
 to OP shall be marked:
@@ -228,9 +235,10 @@ applies to the procurement.
 The value is the corresponding CELEX number (e.g. "_32014L0024_" for
 Directive 2014/24). Only some values of the
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/legal-basis[dedicated
-codelist] may be used in the context of the eProcurement. The "other"
-value shall exclusively be used for below threshold notices. Further
-needed Legal Basis may be specified as specified in xref:procedure-lot-part-information.adoc#crossBorderLawSection[Cross Border Law (Procedure) (BT-09)].
+codelist] may be used in the context of the eProcurement. National and other local 
+Legal Bases should be expressed as specified in https://docs.ted.europa.eu/eforms/latest/schema/procedure-lot-part-information.html#otherLegalBasisSection[Legal Basis (BT-01)].
+
+Cross Border legislation may be indicated as specified in https://docs.ted.europa.eu/eforms/latest/schema/procedure-lot-part-information.html#crossBorderLawSection[Cross Border Law (Procedure) (BT-09)].
 
 A notice for a procedure under Directive 2014/24 shall have its legal
 basis information identified using:
@@ -323,7 +331,7 @@ be the same for all notices.
 [[organizationsSection]]
 == Organizations
 
-Organizations informations are grouped into a dedicated element in an extension and referred to in the rest of the XML instance as explained in xref:eforms:schema:parties.adoc[] where details on information mark-up may be found.
+Organizations information is grouped into a dedicated element in an extension and referred to in the rest of the XML instance as explained in xref:eforms:schema:parties.adoc[] where details on information mark-up may be found.
 
 The "_cac:ContractingParty_" element allows for encoding of the parties
 involved in the procurement procedure, like "buyer" (including

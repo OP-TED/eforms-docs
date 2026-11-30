@@ -1,32 +1,53 @@
 = Notice Validation
 
-Before an eForms notice can be accepted for publication, it is always validated against a set of business rules by the TED Central Validation Service (TED CVS). 
+Before an eForms notice can be accepted for publication, the TED Central Validation Service (TED CVS) always
+validates it against a set of business rules.
 
-NOTE: TED CVS checks the information submitted in the notice for correctness, consistency and completeness as a measure for improving the quality of the data collected and shared through public procurement notifications. 
+NOTE: TED CVS checks the information submitted in the notice for correctness, consistency and completeness, to improve
+the quality of the data collected and shared through public procurement notices.
 
-The ultimate goal of your application is to submit a notice for publication. Submitting a valid notice is therefore essential for your notice to be accepted for publication.
+Your application submits notices for publication, and only valid notices are accepted. This page describes the ways
+in which your application can validate a notice before it submits it.
 
 == Using the Central Validation Service
 
-An obvious choice that is available to everyone, is to rely on the Validation API for validating your notices. The API will provide you with a validation report in SVRL (Schematron Validation Report Language) which you can use to pass validation messages on to your end-users.
+One option, available to everyone, is to validate your notices with the
+xref:api::validate.adoc[TED Validation API]. Its page describes the endpoint and how to send a
+request. The API returns a validation report in SVRL (Schematron Validation Report Language), which you can use to
+show validation messages to your users.
 
-The report contains a list of all validation rules that were executed. Any assertions that failed will be indicated with `svrl:failed-assert` elements providing you with additional information on the severity of the failure (in the `@role` attribute), the `@location` (XPath) of the issue, and the `@test` (XPath) that was performed.
+The report lists all the validation rules that ran. Each assertion that failed has an element
+`svrl:failed-assert`. Its attribute `@role` gives the severity of the failure, `@location` gives the place of the
+problem as an XPath, and `@test` gives the XPath of the test.
 
-The  validation message intended for display to your end-user is provided in the `svrl:text` element, in the language you indicated in your request. If the message is not available yet in this language, the identifier of the label is given instead.
+The validation message to show to the user is in the element `svrl:text`, in the language that your request asked
+for. If the message is not yet available in this language, the report gives the identifier of its label instead.
 
-For certain types of rules, the value in the `@location` attribute does not indicate the exact element that caused the problem. For example, for a rule that checks that a mandatory element is present, `@location` will point to the XML element that is supposed to contain this mandatory element. In this case, the XPath of the missing element is given in the `svrl:diagnostic-reference` element, relative to the XPath indicated in `@location`.
+For some rules, `@location` does not give the exact element that caused the problem. For example, for a rule that
+checks that a mandatory element is present, `@location` gives the element that should contain the missing one. The
+element `svrl:diagnostic-reference` then gives the XPath of the missing element, relative to `@location`.
 
 == Reusing the Schematron rules
 
-If you want to avoid the round-trip to the TED Validation API, or you want to combine the validation rules provided in the eForms SDK with additional Schematron validation rules of your own, you may consider setting up your own validation service, local to your information system.
+You can also validate notices with a validation service of your own, inside your information system. In this way,
+you save a request to the TED Validation API for each notice, and you can add Schematron rules of your own to those
+of the SDK.
 
-== Notice validation inside your app
+Schematron is a language for writing rules about XML documents, and a Schematron validator checks a notice against
+them. The SDK provides its validation rules as Schematron files, which you can run with such a validator (see
+xref:schematrons:index.adoc[Schematron files]).
 
-The validation rules provided in the `schematrons` folder are meant to validate fully formed XML files. If you want to provide validation inside your application while the user is still filling in their form, then this set of rules is not suitable for the job.
+== Notice validation inside your application
 
-To allow applications to performed so-called "live validation" (a.k.a. "client-side validation"), we have included a set of suitable validation rules as constraints attached to every field in `/fields/fields.json`.
+The Schematron rules in the folder `schematrons` validate complete XML notices. They are not suitable for
+validating a form while the user is still filling it in.
 
-These constraints are provided as EFX expressions. To reuse them you will need to translate them to a language that is suitable for execution in your application (i.e. JavaScript). 
+For this validation while the user fills in the form, also called client-side validation, the SDK provides suitable
+rules, as constraints attached to each field in `fields/fields.json`.
 
-TIP: To learn more on how to create an EFX transpiler xref:eforms:efx:transpiling-efx.adoc[follow this link]. + 
-To learn more on the semantics of the constraints provided in `fields/fields.json` xref:eforms:fields:index.adoc[follow this link].
+These constraints are written as EFX expressions. To use them, you translate them into a language that your
+application can run, such as JavaScript.
+
+TIP: To learn how to translate EFX, see xref:efx:efx-grammar.adoc[EFX grammar] and the
+xref:efx-toolkit:index.adoc[EFX Toolkit]. +
+To learn what the constraints in `fields/fields.json` mean, see xref:eforms:fields:index.adoc[Field metadata].

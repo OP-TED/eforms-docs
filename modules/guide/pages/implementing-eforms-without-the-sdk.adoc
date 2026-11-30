@@ -1,181 +1,284 @@
 = Implementing eForms without the eForms SDK
 
-This page provides guidance and resources for developers that may decide to implement eForms in a traditional application that does not rely on the eForms SDK.
+This page gives guidance and resources for developers who decide to implement eForms in a traditional application,
+which does not rely on the eForms SDK.
 
-Important clarification:: You are using the eForms SDK *if and only if* you are creating a *metadata-driven application* that drives itself with the metadata provided in the SDK. If not, the you are developing a "traditional application".
+An important clarification:: You use the eForms SDK *if and only if* you create an *application driven by metadata*,
+that is, an application that the metadata of the SDK drives. If not, you are developing a "traditional application".
 
-
-You will notice that in many of the topics we cover in this page, we mostly focus on discussing the  challenges, rather than suggesting specific solutions for traditional application developers. Our suggested approach for taking-on all these issues, is based on the idea of using a metadata-driven architecture that allows the propagation of changes declaratively. Having rejected this idea, by definition, you chose to design your own solutions for these issues.
+On many of the topics of this page, the focus is on the difficulties, rather than on specific solutions for
+developers of traditional applications. The approach that the Publications Office proposes for all these difficulties
+is an architecture driven by metadata, which passes changes on as updates of metadata. If you have decided against
+this approach, you have, by definition, chosen to design your own solutions to these difficulties.
 
 [NOTE]
-==== 
-If you are still considering a metadata-driven approach, but facing specific difficulties with the SDK, then consider suggesting to us (through link:https://github.com/OP-TED/eForms-SDK/discussions/categories/ideas[GitHub discussions]) any improvements in the SDK that will allow you to base your implementation on it. 
+====
+If you are still considering an approach driven by metadata, but have specific difficulties with the SDK, you can
+propose improvements of the SDK (through link:https://github.com/OP-TED/eForms-SDK/discussions/categories/ideas[GitHub discussions])
+that would let you base your implementation on it.
 ====
 
-== Least impact
-Although you decided not to use the SDK as the basis of developing your applications, there is one thing closely tied to the SDK which you cannot avoid: *#the SDK version number#*. 
+== The least impact
 
-.Why is the SDK version number so important? 
+Even if you decide not to base your applications on the SDK, there is one thing closely tied to the SDK that you
+cannot avoid: *#the SDK version number#*.
+
+.Why is the SDK version number so important?
 ****
-Your goal is to create and submit valid notices. Notice validation is done by the TED Central Validation Service (TED CVS). To validate a given notice, TED CVS, reads the value of the `CustomizationID` element from the notice XML, and uses it to identify the appropriate set of validation rules for validating the specific notice. 
+Your aim is to create and submit valid notices. The TED Central Validation Service (TED CVS) validates notices. To
+validate a notice, TED CVS reads the value of the element `CustomizationID` in the XML of the notice. With this value,
+it finds the right set of validation rules for that notice.
 
-This is necessary because, as our business domain evolves, the business rules, as well as the schema and other related elements like authority tables, will inevitably change over time. The exact combination of validation rules, schema, and codelists that define what a valid notice should look like, is always bundled in a release of the eForms SDK and it is identified by the xref:eforms::versioning.adoc[version number] of that release.
+This is necessary because, as the business domain evolves, the business rules, the schema, and other related parts
+such as the authority tables will change over time. A release of the eForms SDK always brings together the exact
+combination of validation rules, schema and codelists that define what a valid notice looks like. The
+xref:eforms::versioning.adoc[version number] of that release identifies this combination.
 ****
 
-Your application always needs to be aware of the `CustomizationID` it uses, (as well as the the exact specification that it represents), in order to be able to create a notice that will successfully pass TED CVS validation. 
+Your application always needs to know the `CustomizationID` that it uses, and the exact specification that this
+`CustomizationID` stands for. Only then can it create a notice that passes TED CVS validation.
 
-CAUTION: Keep in mind that this is crucial for creating a valid notice. 
+CAUTION: This is essential to create a valid notice.
 
-In other words, whatever you do, you will need to have a way of figuring out which versions of the XML schema, business rules, and controlled vocabularies, need to be combined in order to put together a notice XML that can be accepted for publication by TED CVS. 
+So you need a way to find out which versions of the XML schema, of the business rules and of the controlled
+vocabularies belong together. With that combination, you can produce a notice XML that TED CVS accepts for
+publication.
 
-TIP: The easiest way of doing this, is by obtaining these elements directly from the eForms SDK. 
+TIP: The easiest way to do this is to take these parts directly from the eForms SDK.
 
 == Where to start
-Start by studying the xref:schema:index.adoc[eForms Specification]. You will find definitions and descriptions of all the concepts used in the eForms schemas and eForms implementation of the Publications Office. You can find a consolidated version of the schema in the eForms SDK. Further information on link:https://docs.oasis-open.org/ubl/UBL-2.3.html[UBL 2.3] is available by OASIS Open.
 
-The most fundamental problems that you will have to find solutions for, include:
+Start by studying the xref:schema:index.adoc[eForms Specification]. You find there the definitions and descriptions
+of all the concepts used in the eForms schemas and in the implementation of eForms by the Publications Office. The
+eForms SDK contains a consolidated version of the schema. OASIS Open gives more information on
+link:https://docs.oasis-open.org/ubl/UBL-2.3.html[UBL 2.3].
 
-* How to create a form for collecting notice data
-* How to validate a notice, especially during data entry
-* How to save the notice in a valid UBL/XML file.
+The most basic problems for which you must find solutions include:
 
-Other, less common, but equally challenging topics that may interest you are:
+* how to create a form that collects the data of a notice;
+* how to validate a notice, above all while the user enters the data;
+* how to save the notice in a valid UBL/XML file.
 
-* How to edit an notice created with an older version of the eForms Specification.
-* How to visualise a notice.
+Other topics, less common but just as difficult, can also interest you:
 
-Guidelines on how you can approach these issues without relying on the eForms SDK, follow in the subsequent sections of this page.
+* how to edit a notice created with an older version of the eForms specification;
+* how to visualise a notice.
 
-== Business Rules
-You can find all the Business Rules used to validate eForms notices, in plain english, in the xref:reference:index.adoc[eForms Metadata Reference] section. As there are thousands of Business Rules listed there, you will find the task challenging. Attacking the problem of coding all the business rules using brute force is impractical, and therefore, you will have to resort to a combination of  compromises and workarounds. 
+The following sections give guidelines on how to approach these problems without relying on the eForms SDK.
 
-Coding and maintaining thousands of business rules manually is quite a challenge by itself, however, you will find that there is an even bigger challenge hiding behind the scenes for developers that do not use the eForms SDK or a similar concept. For more on this see the section on "<<Coping with change in eForms specifications>>" below.
+== Business rules
 
-NOTE: The Business Rules are also formally expressed in EFX (the eForms Expression Language). However, since you are not using the SDK, you will not find this formal definition very helpful.
+You find all the business rules that validate eForms notices, in plain English, in the
+xref:reference:index.adoc[eForms Metadata Reference] section. It lists thousands of business rules, so the task is
+difficult. Programming every business rule by hand is not practical, so you will have to accept a mix of compromises
+and workarounds.
 
-TIP: If you want to find out how we address these issues in the eForms SDK follow this link.
+Programming and maintaining thousands of business rules by hand is difficult in itself. However, developers who do
+not use the eForms SDK, or a similar approach, also have to keep their implementation up to date as the eForms
+specification changes, which is even more difficult. For more on this, see the
+section <<Coping with change in eForms specifications>> below.
 
-== Creating a form to fill-in a notice
-There is no suggested solution to this problem for eSenders that do not use the SDK. You will need to make your own decisions on how to code this functionality of your application by studying the xref:schema:index.adoc[eForms Specification] and the eForms schemas.
+NOTE: The business rules are also written formally in EFX, the eForms Expression Language. However, since you do not
+use the SDK, this formal definition will not help you much.
 
-NOTE: In the Publications Office, we use the xref:eforms:notice-types:index.adoc[notice type definitions] provided in the eForms SDK to define the different forms that end-users can fill in our eNotices2 application. The notice type definitions however, depend on other metadata included the SDK, and therefore cannot be reused independently. 
+== Creating a form to fill in a notice
 
-TIP: If you want to find out how we address these issues in the SDK xref::notice-forms.adoc[follow this link].
+There is no proposed solution to this problem for eSenders that do not use the SDK. You need to decide yourself how
+to program this function of your application, by studying the xref:schema:index.adoc[eForms Specification] and the
+eForms schemas.
+
+NOTE: The Publications Office uses the xref:eforms:notice-types:index.adoc[notice type definitions] of the eForms SDK
+to define the forms that users fill in, in its application eNotices2. However, the notice type definitions depend on
+other metadata of the SDK, so you cannot reuse them on their own.
+
+TIP: To find out how the SDK deals with these problems, see xref::notice-forms.adoc[Creating notice forms].
 
 == Creating a notice XML file
-For creating a notice XML file your best friend is again the xref:schema:index.adoc[eForms Specification] as well as the eForms schema. You will find there all the information you need to create a valid notice XML.
 
-NOTE: In the Publications Office, we use a conceptual model of a notice which is encoded in the xref:eforms:fields:index.adoc[field metadata] provided with the eForms SDK. This abstracts away from our application the specifics the eForms/UBL XSDs and allows it to keep creating valid notices even if the schemas or business rules change.
+To create a notice XML file, your main source of information is again the
+xref:schema:index.adoc[eForms Specification], together with the eForms schema. You find there all the information
+that you need to create a valid notice XML.
 
-TIP: If you want to find out how we address these issues in the eForms SDK xref::xml-generation.adoc[follow this link].
+NOTE: The Publications Office uses a conceptual model of a notice, which the xref:eforms:fields:index.adoc[field
+metadata] of the eForms SDK describes. With this model, its application does not depend on the details of the
+eForms/UBL XSDs, and keeps creating valid notices even when the schemas or the business rules change.
 
-== Validating Notices
-There are two main reasons why validation is important:
+TIP: To find out how the eForms SDK deals with these problems, see xref::xml-generation.adoc[Saving a notice in XML].
 
-* One obvious reason is of course to make sure that a notice which is about to be submitted, will not be rejected by the TED Central Validation Service.
-* Even more importantly, you want to help the end-user fill-in the notice. 
+== Validating notices
 
-Guiding the user, (by pointing out which fields they need to fill-in and what prevents their notice from being validated), is especially important in eForms as the notice forms are often big and complicated.
+Validation is important for two main reasons:
 
-Obviously, providing client-side validation is the most user friendly solution that you would want to consider. However, client-side validation is application specific and will definitely require considerable effort to be developed especially if the entire validation logic provided in the SDK has to be manually recoded instead of being directly reused. 
+* The first is to make sure that the TED Central Validation Service will not reject a notice that is about to be
+  submitted.
+* The second, even more important, is to help the user fill in the notice.
 
-=== Server-side validation
-The best solution for validating notices would be to validate them through the xref:api::endpoints/cvs-ted-europa-eu.adoc[TED Validation API]. 
+Guiding the user, by showing which fields they need to fill in and what prevents their notice from being valid, is
+especially important in eForms, because the notice forms are often large and complex.
 
-This will allow you to verify the validity of notices as you create them without having to code and maintain thousands of business rules manually. There are several drawbacks of course to this approach: 
+Validation in the application of the user, while the user fills in the form, is the most user-friendly solution.
+However, this validation depends on the application, and takes much effort to develop, especially if you must
+program again by hand all the validation logic that the SDK provides.
 
- * you will need to do a round-trip to the TED Validation API endpoint every time you need to validate the notice. 
- * your application will not be able to validate notices when it is offline. 
- * you need to send a full notice to TED API in order to perform validation.
- * matching the validation report returned by TED API to individual controls in your form will not be straight forward since you are not using the SDK. You may find it more feasible to resort in displaying the entire validation report to your end-user and letting them figure out validation issues as best they can.
+=== Validation on the server
 
-You can also consider using the Schematron validation rules that are included in the eForms SDK. However, apart from saving a round-trip to the TED API, this will not solve any of the other issues mentioned above.
+The best solution for validating notices is to validate them through the
+xref:api::validate.adoc[TED Validation API].
 
-NOTE: In the Publications Office we use this type of validation only at the point when a notice is to be submitted for publication. We rely on client-side validation to help the user while filling-in the form.
+In this way, you can check the validity of notices as you create them, without programming and maintaining thousands
+of business rules by hand. This approach has some disadvantages, however:
 
-=== Client-side (a.k.a. live) validation
-There is no suggested solution for client-side validation for developers that do not use the SDK.
+* you need to send a request to the TED Validation API each time that you need to validate the notice;
+* your application cannot validate notices without a connection to the internet;
+* you need to send a complete notice to the TED API to validate it;
+* without the SDK, it is not easy to match the validation report of the TED API with the controls of your form. It
+  may be more practical to show the whole validation report to your user, and let them work out the problems
+  themselves.
 
-NOTE: Business rules, formally expressed in EFX (a platform independent language) are attached as constraints to the field metadata included in the SDK. However, without using the SDK in a metadata-driven application you will be unable to reuse this encoding.
+You can also consider the Schematron validation rules of the eForms SDK. However, apart from saving a request to the
+TED API, this does not solve the other problems listed above.
 
+NOTE: The Publications Office uses this type of validation only when a notice is about to be submitted for
+publication. To help the user while they fill in the form, it relies on validation in the application.
 
-TIP: At the Publications Office, we use a custom EFX interpreter to translate the Business Rules from EFX to Java. We then use a round-trip to the backend of our web application to perform live validation. + 
- + 
-You could use the EFX Toolkit to kick-start a similar solution that works for your target language (Javascript, PHP etc.). However, without the SDK, you will need to implement your own solution for this or possibly even abandon the idea of client-side validation. 
+=== Validation in the application, while the user fills in the form
+
+There is no proposed solution for validation in the application for developers who do not use the SDK.
+
+NOTE: The field metadata of the SDK contains the business rules as constraints, written formally in EFX, a language
+that does not depend on any platform. However, without the SDK, in an application that is not driven by metadata,
+you cannot reuse these constraints.
+
+TIP: The Publications Office uses its own EFX translator to translate the business rules from EFX into Java. It then
+sends a request to the server of its web application to validate the form while the user fills it in. +
+ +
+You could start a similar solution for your target language, such as JavaScript or PHP, with the EFX Toolkit.
+However, without the SDK, you will need to build your own solution for this, or perhaps give up validation in the
+application.
 
 == Visualising notices
-For visualising notices you can use the xref:api::endpoints/viewer-ted-europa-eu.adoc[TED Visualisation API]. This will render the notice as HTML or PDF for you. 
 
-An obvious drawback for this solution is  that it is not available when your application is offline. However, this is not a concern for applications that do not have a requirement to "work offline".
+To visualise notices, you can use the xref:api::visualise.adoc[TED Visualisation API], which
+presents the notice in HTML or in PDF for you.
 
-Other compromises associated with this solution are associated with latency (because of the necessary round-trip to the TED API), as well as with the limitation in the available visualisation options (only PDF and HTML are provided).
+An obvious disadvantage of this solution is that it does not work without a connection to the internet. However,
+this does not matter for applications that do not need to work without a connection.
 
-TIP: If you want better integration with your application xref:eforms:guide:visualisation.adoc#_creating_your_own_viewer[follow this link] to see how you can reuse the EFX templates provided in the SDK and create your own notice viewer.
+The other compromises of this solution are the delay of each request to the TED API, and the limited choice of
+formats: only PDF and HTML.
 
-== Internationalisation
-In the eForms SDK we provide translations of all procurement labels. Using these translations in metadata-driven applications is very straight forward. For other applications however, it really depends on how you design them. You may be able to use the labels of fields for example. However, will your application even have the notion of fields? It all depends on you and your design choices.
+TIP: For a better integration with your application, see
+xref:eforms:guide:visualisation.adoc#_creating_your_own_viewer[Creating your own viewer], which shows how you can reuse
+the EFX templates of the SDK to create your own notice viewer.
 
-Certainly you can use the translations for validation messages as the label identifiers for these messages are contained in the validation report returned by TED CVS.
+== Translations into other languages
+
+The eForms SDK provides translations of all procurement labels. Applications driven by metadata can use these
+translations directly, through the label identifiers of the SDK. Other applications can reuse them if their design
+has concepts that match those of the SDK, such as fields.
+
+You can certainly use the translations of the validation messages, because the validation report of TED CVS contains
+the label identifiers of these messages.
 
 == Authority tables
-Authority tables (codelists) play an important role in the validity of an eForms notice as they control the possible values that certain XML elements are allowed to take.
 
-Authority tables, however, are shared among several standards across business domains. That is their "raison d'être" after all. They have therefore a lifecycle of their own and, inevitably, each one of them controls its own evolution. As the eForms specification evolves in parallel with the evolution of controlled vocabularies, developers are faced with the challenge of using the appropriate version of each codelist for each notice (depending of the version of the eForms specification that was used to create the notice).
+Authority tables (codelists) play an important role in the validity of an eForms notice, because they control the
+values that certain XML elements can take.
 
-There is nothing wrong with managing the controlled vocabularies yourself. Typically you can retrieve them from link:https://op.europa.eu/en/web/eu-vocabularies/authority-tables[EU vocabularies] where all their versions are available in several different file formats. However, if you prefer to use this approach, you will also need to find a way of figuring out which version of each codelist contains the appropriate set of codes that are valid from the perspective of a specific version of eForms.  
+However, several standards in different business domains share the authority tables, which is why they exist in the
+first place. So they have a life cycle of their own, and each of them evolves at its own pace. The eForms
+specification evolves alongside the controlled vocabularies. So developers must use the right version of each
+codelist for each notice, according to the version of the eForms specification with which the notice was created.
 
-NOTE: The eForms SDK addresses this problem by bundling the correct version of each codelist together with all the other elements that define a specific version of eForms. Developers using the SDK can simply take the correct codelist directly from the SDK without worrying about its version and contents.
+You can manage the controlled vocabularies yourself. You usually find them in
+link:https://op.europa.eu/en/web/eu-vocabularies/authority-tables[EU Vocabularies], where all their versions are
+available in several file formats. However, with this approach, you also need a way to find out which version of each
+codelist contains the codes that are valid for a specific version of eForms.
+
+NOTE: The eForms SDK solves this problem: it brings together the right version of each codelist with all the other
+parts that define a specific version of eForms. Developers who use the SDK simply take the codelist from the SDK,
+without having to check its version and content.
 
 == Coping with change in eForms specifications
-The main reason we advocate in favour of creating metadata-driven applications using the SDK, is to mitigate the risks and moderate the effort associated with change. This is because we recognise that change is inevitable. 
 
-Causes of change can include:
+The main reason why the Publications Office recommends applications driven by metadata, based on the SDK, is to
+reduce the risks and the effort that come with change, because change is certain to happen.
 
-* changes in the eForms regulation
-* the need to fix mistakes 
-* the need to address security or privacy concerns
-* general evolution of existing information systems
-* general evolution of our business domain
+Changes can come from:
 
-The types of change that will concern you, are all types of change that will affect your application's code. With the eForms SDK we are trying to minimise and manage the types of change that can affect our applications. The idea is that although we cannot control the amount of changes that will occur over a period of time, we can certainly control the types of changes that can affect our applications and consequently control the overall impact of these changes.
+* changes in the eForms regulation;
+* the need to correct mistakes;
+* the need to deal with security or privacy concerns;
+* the general evolution of existing information systems;
+* the general evolution of the business domain.
 
-Without using the SDK, it is clear that you cannot benefit from this approach. You will however have to face the same amount of changes as anyone else in our business domain (including of course the Publications Office itself). This section tries to address certain types of changes that you will have to cope with now that you decided not to use the SDK as the basis of your implementation of eForms.
+The changes that concern you are all the changes that affect the code of your application. With the eForms SDK, the
+Publications Office tries to reduce and manage the kinds of change that can affect applications. It cannot control
+how many changes will happen over a period of time, but it can control which kinds of change can affect applications,
+and so control the overall impact of these changes.
 
-=== What may change
-First, let's look at the main components that can change:
+Without the SDK, you cannot benefit from this approach. However, you will face the same changes as everyone else in
+the business domain, including the Publications Office itself. This section deals with some kinds of change that you
+will have to cope with, if you decide not to base your implementation of eForms on the SDK.
 
-The eForms schema:: New XML elements maybe added, or old elements may be removed. The type or cardinality of XML elements may change.
+=== What can change
 
-The business rules:: Old rules may be removed while new rules may be added or existing rules may be modified. Changes in the rules may also be needed as a result of changes in the schema. 
+First, these are the main parts that can change:
 
-The authority tables:: Codelists may be added or removed or their content (codes) may change. 
+The eForms schema:: New XML elements can be added, or old elements removed. The type of an XML element, or the
+number of times that it can occur, can change.
 
-=== Affected functionalities
-Now, let's look at application functionalities that are sensitive to these changes:
+The business rules:: Old rules can be removed, new rules added, and existing rules changed. Changes in the schema can
+also lead to changes in the rules.
 
-Filling-in a new notice:: If a new XML element is added in the eForms schema, one or more forms will have to change to accommodate the new element. The removal of an XML element will also have a similar impact. Likewise, the revision of one or more forms will also be required, if the cardinality or type of an XML element is modified in the schema. +  
+The authority tables:: Codelists can be added or removed, or their content (the codes) can change.
+
+=== Functions affected
+
+Next, these are the functions of an application that these changes affect:
+
+Filling in a new notice:: If the eForms schema gains a new XML element, one or more forms must change to include the
+new element. The removal of an XML element has a similar impact. In the same way, you need to revise one or more
+forms if the schema changes the type of an XML element, or the number of times that it can occur. +
  +
-If we assume that your application only creates new notices that comply with the latest implemented eForms specification at any given time, then this type of impact can be acceptable for any application that is not metadata-driven.
+If your application only creates new notices that comply with the latest eForms specification that it implements,
+this type of impact can be acceptable for an application that is not driven by metadata.
 
-Editing an existing notice::  If your application allows the user to edit an existing notice, then a problem that you will have to address is that the notice may have been created with an older version of eForms and may require fields that may have been deleted in later versions. Likewise, some fields that may have been added later should not be present a notice complying with a previous version of the eForms specification. +
+Editing an existing notice:: If your application lets the user edit an existing notice, the notice may have been
+created with an older version of eForms. It may then require fields that later versions deleted. In the same way, a
+notice that complies with a previous version of the eForms specification should not contain fields that later
+versions added. +
  +
-Regardless of how good and detailed the documentation we provide is, it will be challenging for you to maintain several versions of each form in an application that is not metadata-driven. You may be faced with the dilemma of either giving up on the editing functionality for older notices, or finding a way to convert older notices to the latest specification (to the extent of course this is possible). + 
-+ 
-TIP: If you need to edit existing notices reconsider your approach and go for a xref:eforms::metadata-driven-applications.adoc[metadata-driven application that uses the eForms SDK].
+However good and detailed the documentation of the Publications Office is, an application that is not driven by
+metadata will find it difficult to maintain several versions of each form. You may have to choose between giving up
+the editing of older notices, and finding a way to convert older notices to the latest specification, as far as this
+is possible. +
++
+TIP: If you need to edit existing notices, reconsider your approach, and choose an
+xref:eforms::metadata-driven-applications.adoc[application driven by metadata that uses the eForms SDK].
 
-Validating a notice:: Validation can be impacted not only by changes in the business rules but also by changes in the schema. If you are trying to edit an existing notice then you also need to validate it against the set of rules and the schema to which it should comply.  +  
-+  
-So, an additional challenge for an application that is not metadata-driven will be to maintain the proper "versions" of the business rules and schema to perform validation for different versions of the eForms specifications. + 
-+  
-TIP: To minimize the impact of this type of change on your traditional application, use the xref:api::endpoints/cvs-ted-europa-eu.adoc[TED Validation API] to validate notices.
+Validating a notice:: Changes in the business rules can affect validation, but so can changes in the schema. If you
+edit an existing notice, you also need to validate it against the rules and the schema that it should comply
+with. +
++
+So an application that is not driven by metadata must also maintain the right "versions" of the business rules and
+of the schema, to validate the different versions of the eForms specification. +
++
+TIP: To reduce the impact of this type of change on your traditional application, validate notices with the
+xref:api::validate.adoc[TED Validation API].
 
-Saving a notice XML:: The same challenges mentioned in the previous two cases, also extend to this functionality of your application. In practice an application that is not metadata-driven will not be able to cope with several versions of the eForms specification in parallel. +
- + 
-Maybe the only mitigation for all these issues for traditional applications is to give up on any functionality that requires multiple "versions" of the  eForms specification to be coded and maintained in parallel. + 
-+  
-TIP: If you need to edit existing notices without converting them to the latest eForms specification, reconsider your approach and go for a metadata-driven application that uses the eForms SDK.
+Saving a notice XML:: The difficulties of the previous two cases also apply to this function of your application. In
+practice, an application that is not driven by metadata cannot handle several versions of the eForms specification
+at the same time. +
+ +
+Perhaps the only way for traditional applications to limit all these problems is to give up any function that
+requires several "versions" of the eForms specification, programmed and maintained side by side. +
++
+TIP: If you need to edit existing notices without converting them to the latest eForms specification, reconsider your
+approach, and choose an application driven by metadata that uses the eForms SDK.
 
-Visualising a notice:: Unless you use the TED Visualisation API you will need to maintain different "versions" of your notice visualisation templates in order to correctly visualise notices on demand. + 
-+ 
-TIP: To minimize the impact of this type of change on your traditional application, use the xref:api::endpoints/viewer-ted-europa-eu.adoc[TED Visualisation API] to visualise notices.
-
+Visualising a notice:: Unless you use the TED Visualisation API, you need to maintain different "versions" of your
+templates for the visualisation of notices, to visualise each notice correctly when needed. +
++
+TIP: To reduce the impact of this type of change on your traditional application, visualise notices with the
+xref:api::visualise.adoc[TED Visualisation API].

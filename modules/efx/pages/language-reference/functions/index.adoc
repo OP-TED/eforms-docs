@@ -1,0 +1,333 @@
+= Built-in functions
+:page-toclevels: 1
+
+Built-in functions are the functions that come with EFX: they convert, test, compute and format values. You call them
+by name, with their arguments in parentheses, for example `count(BT-13-Text)` (see
+xref:efx:language-reference/expressions/function-calls.adoc#expr-built-in-function-call[Built-in function call]).
+This page groups the functions by category, explains how their entries are laid out, and lists them in alphabetical
+order. For the functions that you declare yourself, in template files, see
+xref:efx:language-reference/expressions/function-calls.adoc#expr-user-defined-function-call[User-defined function call].
+
+[[fn-categories]]
+== Categories
+
+The categories group the built-in functions by the kind of value that they give or work on. When a function would fit
+several categories, its entry is in one of them, and the others mention it.
+
+[cols="1,3"]
+|===
+| Category | Functions
+
+| xref:efx:language-reference/functions/conversion.adoc[Conversion functions]
+| `text`, `number`, `indicator`, `date`, `time`, `day-time-duration`, `year-month-duration`
+
+| xref:efx:language-reference/functions/text.adoc[Text functions]
+| `string-length`, `index-of-substring`, `substring`, `substring-before`, `substring-after`, `concat`, `string-join`,
+`repeat`, `upper-case`, `lower-case`, `capitalize-first`, `normalize-space`, `trim`, `trim-left`, `trim-right`,
+`pad-left`, `pad-right`, `replace`, `replace-regex`, `url-encode`
+
+| xref:efx:language-reference/functions/numeric.adoc[Numeric functions]
+| `absolute`, `round`, `round-down`, `round-up`, `sum`, `min`, `max`, `average`
+
+| xref:efx:language-reference/functions/indicator.adoc[Indicator functions]
+| `not`, `contains`, `starts-with`, `ends-with`, `empty`, `sequence-equal`
+
+| xref:efx:language-reference/functions/date-time-duration.adoc[Date, time and duration functions]
+| `current-date`, `current-time`, `add-duration`, `subtract-duration`, `year`, `month`, `day`, `hours`, `minutes`,
+`seconds`, `years`, `months`, `days`
+
+| xref:efx:language-reference/functions/sequence.adoc[Sequence functions]
+| `count`, `count-duplicates`, `distinct-values`, `get-duplicates`, `value-union`, `value-intersect`, `value-except`,
+`sort`, `reverse`, `subsequence`, `index-of`, `split`
+
+| xref:efx:language-reference/functions/template-only.adoc[Template-only functions]
+| `format-number`, `format-short`, `format-medium`, `format-long`, `preferred-language`, `preferred-language-text`
+|===
+
+You can use the functions of the last category in template files only. You can use all the other functions
+everywhere: in single expressions, in template files and in rules files.
+
+You write many tests and calculations with operators rather than functions, for example `is present`, `in`, `like`,
+`{plus}` and `==` (see xref:efx:language-reference/expressions/operators.adoc[Operators]). For the patterns that
+`like` and `replace-regex` use, see
+xref:efx:language-reference/expressions/regular-expressions.adoc[Regular expressions].
+
+[[fn-how-entries-are-presented]]
+== How entries are presented
+
+Each function has one entry. The anchor of the entry is `fn-` followed by the name of the function. An entry gives:
+
+* the purpose of the function;
+* its syntax and its parameters;
+* a description of what it does;
+* its restrictions;
+* examples;
+* the differences from EFX-1;
+* related entries.
+
+The syntax shows each form of the function on its own line, as a signature, that is, the name of the function, its
+parameters and the type of its result:
+
+----
+substring(<text>, <start>) → text
+substring(<text>, <start>, <length>) → text
+----
+
+The placeholders in angle brackets stand for the arguments, and the type after the arrow is the type of the result.
+The list below the syntax gives the type and the meaning of each argument, and says which arguments are optional.
+The types are the EFX data types: text, number, indicator, date, time and duration (see
+xref:efx:language-reference/foundations/data-types.adoc[Data types]). A star marks a sequence: `+text*+` is a sequence
+of texts.
+
+Some functions, such as `sort`, accept a sequence of any data type. Their syntax calls the argument `<sequence>` and
+the result `sequence`, which means a sequence of the same type as the argument. When a function has several forms for
+different types, such as `text`, the translator chooses the form from the types of the arguments.
+
+The following rules apply to all built-in functions:
+
+* You write function names in lower case. `COUNT` and `Count` are not names of functions.
+* An argument can be any expression of the required type: a literal, a field reference, a variable, a call to another
+  function or a calculation. An argument of the wrong type is an error, which the translator reports when it
+  translates the expression (see
+  xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]).
+* A parameter described as a single value (scalar) cannot receive a sequence. In particular, a field that can have
+  several values from the context, such as a repeatable field, is an error there. Each entry says which parameters
+  take a sequence.
+* A parameter that takes a sequence also accepts a single value, as a sequence of one value.
+* Several entries describe what happens when an argument "has no value", for example a field that is not present in
+  the notice. Each entry gives the result in that case.
+* Some errors depend on the data, so EFX can find them only when the expression is applied to a notice. An example is
+  a text that is not a valid date, given to `date`. The entries name these errors.
+
+Unless an entry says otherwise, its examples are expressions read from the root of the notice, `ND-Root`. The examples
+of template-only functions are complete template lines.
+
+A note labelled "EFX-1" says whether the function is new in EFX-2 or has changed. A function without such a note works
+as in EFX-1.
+
+[[fn-alphabetical-list]]
+== Alphabetical list
+
+[cols="1,3"]
+|===
+| Function | Purpose
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-absolute[absolute]
+| Absolute value of a number.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration]
+| Adds a duration to a date.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-average[average]
+| Arithmetic mean of a sequence of numbers.
+
+| xref:efx:language-reference/functions/text.adoc#fn-capitalize-first[capitalize-first]
+| Converts the first character of a text to upper case.
+
+| xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
+| Joins texts into one text.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
+| Tests whether a text contains another text.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-count[count]
+| Number of values in a sequence.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-count-duplicates[count-duplicates]
+| Number of values in a sequence that repeat an earlier value.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date]
+| The current date.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time]
+| The current time.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-date[date]
+| Converts a text to a date.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day]
+| Day of the month of a date.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration]
+| Converts a text to a duration in days, hours, minutes and seconds.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]
+| Number of whole days in a duration.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-distinct-values[distinct-values]
+| The values of a sequence without duplicates.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-empty[empty]
+| Tests whether a text has no characters.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-ends-with[ends-with]
+| Tests whether a text ends with another text.
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long]
+| Formats a date or a time in a long form (templates only).
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[format-medium]
+| Formats a date or a time in a medium form (templates only).
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-format-number[format-number]
+| Formats a number following a picture (templates only).
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short]
+| Formats a date or a time in a short form (templates only).
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-get-duplicates[get-duplicates]
+| The values that occur more than once in a sequence.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[hours]
+| Hours of a time.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]
+| Position of a value in a sequence.
+
+| xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring]
+| Position of a text inside another text.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-indicator[indicator]
+| Converts a number to an indicator.
+
+| xref:efx:language-reference/functions/text.adoc#fn-lower-case[lower-case]
+| Converts a text to lower case.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-max[max]
+| Largest number of a sequence.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-min[min]
+| Smallest number of a sequence.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[minutes]
+| Minutes of a time.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month]
+| Month of a date.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months]
+| Total number of months in a duration.
+
+| xref:efx:language-reference/functions/text.adoc#fn-normalize-space[normalize-space]
+| Removes the white space at the start and end of a text, and reduces each run of white space inside it to one space.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-not[not]
+| Negates an indicator.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-number[number]
+| Converts a text or an indicator to a number.
+
+| xref:efx:language-reference/functions/text.adoc#fn-pad-left[pad-left]
+| Adds characters at the start of a text up to a given length.
+
+| xref:efx:language-reference/functions/text.adoc#fn-pad-right[pad-right]
+| Adds characters at the end of a text up to a given length.
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language[preferred-language]
+| Language of the best-suited value of a multilingual text field (templates only).
+
+| xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language-text[preferred-language-text]
+| Best-suited value of a multilingual text field (templates only).
+
+| xref:efx:language-reference/functions/text.adoc#fn-repeat[repeat]
+| Repeats a text a given number of times.
+
+| xref:efx:language-reference/functions/text.adoc#fn-replace[replace]
+| Replaces every occurrence of a text by another text.
+
+| xref:efx:language-reference/functions/text.adoc#fn-replace-regex[replace-regex]
+| Replaces every part of a text that matches a regular expression.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-reverse[reverse]
+| The values of a sequence in reverse order.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-round[round]
+| Rounds a number to the nearest whole number.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-round-down[round-down]
+| Rounds a number down to a whole number.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-round-up[round-up]
+| Rounds a number up to a whole number.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds]
+| Seconds of a time.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-sequence-equal[sequence-equal]
+| Tests whether two sequences contain the same values, in any order.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]
+| The values of a sequence in ascending order.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-split[split]
+| Splits a text into a sequence of texts.
+
+| xref:efx:language-reference/functions/indicator.adoc#fn-starts-with[starts-with]
+| Tests whether a text begins with another text.
+
+| `string`
+| Another name for xref:efx:language-reference/functions/conversion.adoc#fn-text[text].
+
+| xref:efx:language-reference/functions/text.adoc#fn-string-join[string-join]
+| Joins the texts of a sequence, with a separator.
+
+| xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length]
+| Number of characters in a text.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-subsequence[subsequence]
+| Part of a sequence.
+
+| xref:efx:language-reference/functions/text.adoc#fn-substring[substring]
+| Part of a text.
+
+| xref:efx:language-reference/functions/text.adoc#fn-substring-after[substring-after]
+| Part of a text after a delimiter.
+
+| xref:efx:language-reference/functions/text.adoc#fn-substring-before[substring-before]
+| Part of a text before a delimiter.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration]
+| Subtracts a duration from a date.
+
+| xref:efx:language-reference/functions/numeric.adoc#fn-sum[sum]
+| Total of a sequence of numbers.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-text[text]
+| Converts a number, an indicator, a date, a time or a duration to text.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-time[time]
+| Converts a text to a time.
+
+| xref:efx:language-reference/functions/text.adoc#fn-trim[trim]
+| Removes the white space at the start and end of a text.
+
+| xref:efx:language-reference/functions/text.adoc#fn-trim-left[trim-left]
+| Removes the white space at the start of a text.
+
+| xref:efx:language-reference/functions/text.adoc#fn-trim-right[trim-right]
+| Removes the white space at the end of a text.
+
+| xref:efx:language-reference/functions/text.adoc#fn-upper-case[upper-case]
+| Converts a text to upper case.
+
+| xref:efx:language-reference/functions/text.adoc#fn-url-encode[url-encode]
+| Encodes a text for use in a web address.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-value-except[value-except]
+| The values of a sequence that do not occur in another.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-value-intersect[value-intersect]
+| The values that occur in both of two sequences.
+
+| xref:efx:language-reference/functions/sequence.adoc#fn-value-union[value-union]
+| The values that occur in either of two sequences.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year]
+| Year of a date.
+
+| xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration]
+| Converts a text to a duration in years and months.
+
+| xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]
+| Number of whole years in a duration.
+|===

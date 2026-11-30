@@ -1,0 +1,211 @@
+= Keywords
+:page-toclevels: 1
+
+This appendix lists the keywords of EFX, with the case in which you write them and the entries that describe them.
+You write the keywords of statements in upper case, and the keywords of expressions in lower case. For the rules of
+case, see xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitivity[Case sensitivity]. For
+the role of keywords, see xref:efx:language-reference/foundations/lexical-structure.adoc#lex-keywords[Keywords].
+
+A name written after a prefix, such as a variable `$date` or a codelist `+[...text]+`, can be the same as a keyword.
+The names of built-in functions are also reserved. You find them in
+xref:efx:language-reference/functions/index.adoc#fn-alphabetical-list[Alphabetical list of functions].
+
+[[app-keywords-statements]]
+== Keywords of statements
+
+You write these keywords in upper case. In lower case, they are ordinary words.
+
+[cols="2,5"]
+|===
+| Keyword | Used in
+
+| `LET`
+| xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration],
+xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-declaration[Dictionary declaration],
+xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[User-defined function declaration],
+xref:efx:language-reference/templates/sections.adoc#tpl-template-section[Template section],
+xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
+
+| `WITH`
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression],
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector],
+xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration],
+xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]
+
+| `EVERY` (after `WITH`)
+| xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]
+
+| `COMPUTE`
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression]
+
+| `SELECT`
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector]
+
+| `DISPLAY`
+| xref:efx:language-reference/templates/template-lines.adoc#tpl-display[`DISPLAY`]
+
+| `WHEN`
+| xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display],
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-when-clause[`WHEN` clause]
+
+| `OTHERWISE`
+| xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display],
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-otherwise-clause[`OTHERWISE` clause]
+
+| `INVOKE`
+| xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]
+
+| `INDEX`, `BY`
+| xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-declaration[Dictionary declaration]
+
+| `ASSERT`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-assert-clause[`ASSERT` clause]
+
+| `REPORT`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-report-clause[`REPORT` clause]
+
+| `AS`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]
+
+| `ANY`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-in-clause[`IN` clause]
+
+| `STAGE`
+| xref:efx:language-reference/rules/validation-stages.adoc#rul-validation-stage[Validation stage]
+
+| `ENDPOINT`, `AT`
+| xref:efx:language-reference/rules/declarations.adoc#rul-api-endpoint-declaration[API endpoint declaration]
+
+| `CALL`, `API`, `ON`, `WARN`, `REJECT`
+| xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
+
+| `ERROR`, `WARNING`, `INFO`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]; `ERROR` also in
+xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
+
+| `IS`, `NOT`, `EMPTY`, `PRESENT`, `REPEATED`, `MODIFIED`, `ADDED`, `REMOVED`, `VIA`, `OCCURS`, `LENGTH`, `VALUE`,
+`BETWEEN`, `AND`, `LIKE`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-semantic-assertion[Semantic assertion]. In lower case, `not`,
+`and` and `like` are operators of expressions, and `is` is part of conditions such as `is present`.
+
+| `FOR`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]
+
+| `IN`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-in-clause[`IN` clause]
+
+| `SCOPE`, `@PRE`, `@POST`
+| xref:efx:language-reference/rules/rule-clauses.adoc#rul-scope-clause[`SCOPE` clause]
+
+| `TEMPLATE`
+| xref:efx:language-reference/templates/sections.adoc#tpl-template-section[Template section]
+
+| `MAIN`
+| xref:efx:language-reference/templates/sections.adoc#tpl-main-section[Main section]
+
+| `HEADER`, `+#HEADING+`, `+#SUBHEADING+`, `+#TITLE+`, `+#COUNTRY+`, `+#MAIN-CLASSIFICATION+`, `+#MAIN-NATURE+`,
+`+#FORM-TYPE+`, `+#NOTICE-TYPE+`, `+#PUBLICATION-NUMBER+`, `+#OJ-ISSUE+`, `+#PUBLICATION-DATE+`
+| xref:efx:language-reference/templates/sections.adoc#tpl-header-section[Header section]
+
+| `SUMMARY`
+| xref:efx:language-reference/templates/sections.adoc#tpl-summary-section[Summary section]
+
+| `NAVIGATION`
+| xref:efx:language-reference/templates/sections.adoc#tpl-navigation-section[Navigation section]
+|===
+
+[[app-keywords-literals]]
+== Indicator literals
+
+[cols="2,5"]
+|===
+| Keyword | Used in
+
+| `TRUE`, `FALSE`, `ALWAYS`, `NEVER` (upper case)
+| xref:efx:language-reference/expressions/literals.adoc#expr-indicator-literal[Indicator literal]
+|===
+
+[[app-keywords-expressions]]
+== Keywords of expressions
+
+You write these keywords in lower case. You write the field properties as one word, with an upper-case letter at
+the start of each part after the first, such as `rawValue`.
+
+[cols="2,5"]
+|===
+| Keyword | Used in
+
+| `and`, `or`
+| xref:efx:language-reference/expressions/operators.adoc#expr-logical-operators[Logical operators]
+
+| `not`
+| the function xref:efx:language-reference/functions/indicator.adoc#fn-not[`not`], and the operators `not in`,
+`not like` and `is not …`
+
+| `in`
+| xref:efx:language-reference/expressions/operators.adoc#expr-membership[Membership],
+xref:efx:language-reference/expressions/operators.adoc#expr-uniqueness[Uniqueness],
+xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration],
+xref:efx:language-reference/expressions/sequences.adoc#expr-quantified-expression[Quantified expression]
+
+| `like`
+| xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pattern matching]
+
+| `is`, `present`
+| xref:efx:language-reference/expressions/operators.adoc#expr-presence[Presence]
+
+| `empty`
+| xref:efx:language-reference/expressions/operators.adoc#expr-emptiness[Emptiness], and the function
+xref:efx:language-reference/functions/indicator.adoc#fn-empty[`empty`]
+
+| `unique`
+| xref:efx:language-reference/expressions/operators.adoc#expr-uniqueness[Uniqueness]
+
+| `has`, `no`, `duplicates`
+| xref:efx:language-reference/expressions/operators.adoc#expr-duplicates[Duplicates]
+
+| `if`, `then`, `else`
+| xref:efx:language-reference/expressions/conditional.adoc#expr-conditional-expression[Conditional expression]
+
+| `for`, `return`, `distinct`
+| xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]
+
+| `every`, `some`, `satisfies`
+| xref:efx:language-reference/expressions/sequences.adoc#expr-quantified-expression[Quantified expression]
+
+| `at`
+| xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]
+
+| `text`, `number`, `indicator`, `date`, `time`, `duration`
+| the data types (see xref:efx:language-reference/foundations/data-types.adoc[Data types]), in declarations, iterators
+and parameters; also the names of the xref:efx:language-reference/functions/conversion.adoc[conversion functions]
+(`string` is another name for the function `text`)
+
+| `context`
+| xref:efx:language-reference/foundations/data-types.adoc#type-context[Context (variable type)],
+xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[Context variable]
+
+| `dynamic`
+| xref:efx:language-reference/expressions/variables.adoc#expr-dynamic-variable[Dynamic variable],
+xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
+
+| `value`
+| `$value` in an xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block],
+`+#value+` in a xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]
+
+| `+#include+`
+| xref:efx:language-reference/templates/template-file.adoc#tpl-include-directive[Include directive (templates)],
+xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive (rules)]
+
+| `rawValue`, `publicationDate`, `justificationCode`, `justificationDescription`, `privacyCode`, `wasWithheld`,
+`isWithheld`, `isWithholdable`, `isDisclosed`, `isMasked`, `preferredLanguage`, `preferredLanguageText`
+| xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]
+
+| asset types `business-term`, `field`, `node`, `group`, `view`, `notice`, `codelist`, `code`, `indicator`,
+`auxiliary`, `rule`, `expression`, `interval`, `pattern`; label types `name`, `when-true`, `when-false`,
+`description`, `hint`, `text`, `template`
+| xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]
+
+| `short`, `medium`, `long`, `no-unit`, `no-formatting`
+| the format options of an xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]
+|===

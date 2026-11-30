@@ -1,140 +1,274 @@
 = Saving a notice in XML
 
-Your user has filled in their notice on the screen and it is now time to serialise the notice data and store it in an XML file that will be submitted for publication. 
+Your user has filled in their notice on the screen. It is now time to write the data of the notice into an XML file,
+which you will submit for publication.
 
-IMPORTANT: The first thing you need to worry about is getting the XML right. The XML file you generate must comply with the eForms schema. That is easier said than done, but once you get this right, you won't have to worry about future schema changes again. Read on to see how this is done.
+IMPORTANT: The first thing to get right is the XML. The XML file that you generate must comply with the eForms
+schema. This is not easy, but once you get it right, future changes of the schema will no longer cause you work. The
+rest of this page shows how to do it.
 
-The notice data is still somewhere in a data structure in your application. This is a data structure that you have designed and it probably matches the needs of your user interface. We will refer to this data structure from now on in our discussion as the *visual model*. See xref:#_definitions[definitions].
+The data of the notice is still in a data structure of your application. You have designed this data structure, and
+it probably matches the needs of your user interface. This page calls this data structure the *visual model* (see
+xref:#_definitions[Definitions]).
 
-Your goal is to get the data out of the *visual model* and transform it in such a way that it can easily be serialised to XML. In other words, you want to move your data to another data structure that is closer to the actual physical representation that your data will take inside the XML file. We will refer to this target data structure from now on in our discussion as the *physical model*. See xref:#_definitions[definitions].
+Your aim is to take the data out of the *visual model*, and to change its form so that you can easily write it in
+XML. In other words, you want to move your data to another data structure, closer to the physical form that your data
+will take in the XML file. This page calls this target data structure the *physical model* (see
+xref:#_definitions[Definitions]).
 
-The problem of saving your notice data becomes therefore a transformation problem from a *visual model* to a *physical model*.
+So saving the data of your notice becomes a transformation from a *visual model* to a *physical model*.
 
-Although you can attempt to do this transformation in one go, it will probably be too complicated to get right, because the visual and physical models are just too different. One matches the end-user's conceptualisation of a notice as it appears on their screen, while the other matches the physical structure of the notice as it is stored inside an XML file. Fields that might be grouped together on the screen, might actually be stored in totally different parts of the XML. So what you need to do to simplify things is to break this transformation into two steps: 
+You could try to do this transformation in one step, but it would probably be too complicated to get right, because
+the visual and physical models are too different. One matches how the user sees a notice on their screen. The other
+matches the physical structure of the notice in an XML file. Fields that appear together on the screen can be stored
+in completely different parts of the XML. So, to make things simpler, break this transformation into two steps:
 
-1. Transform your notice data from your *visual model* to an intermediate model that breaks out of the *visual structure* but maintains all the information necessary to construct the *physical model*.
+1. Transform the data of your notice from your *visual model* to an intermediate model. This model leaves the
+*visual structure* behind, but keeps all the information needed to build the *physical model*.
 2. Transform your data from this intermediate model to the *physical model*.
 
-We will refer to this intermediate model from now on in our discussion as the *conceptual model*.
+This page calls this intermediate model the *conceptual model*.
 
 == Definitions
 
-Visual Model:: A data model that the notice data adheres to while the notice is being edited by the end-user. This data model contains visual elements like notice sections, control groups and user-input controls together with the values entered by the user. We call it a visual model because its structure conforms to the structure of the notice on the end-user's screen. 
+Visual model:: The data model of the notice data while the user edits the notice. This data model contains visual
+items, such as sections of the notice, groups of controls and input controls, with the values that the user entered.
+It is called a visual model because its structure follows the structure of the notice on the screen of the user.
 
-Conceptual Model:: A data model that follows the conceptualisation of a notice used by the eForms SDK. This data model contains `nodes` and `fields` and it follows the logical structure of a notice as defined in the eForms SDK (in `fields/fields.json`).
+Conceptual model:: A data model that follows the way the eForms SDK sees a notice. This data model contains `nodes`
+and `fields`, and follows the logical structure of a notice as the eForms SDK defines it (in `fields/fields.json`).
 
-Physical Model:: A data model that follows the actual physical structure that the notice data will have when stored inside the XML file. This model contains XML elements and XML attributes and follows the notice structure as defined by the eForms schema.
+Physical model:: A data model that follows the physical structure that the notice data will have in the XML file.
+This model contains XML elements and XML attributes, and follows the structure of the notice that the eForms schema
+defines.
 
-=== Conceptual model elements
+=== Items of the conceptual model
 
-`node`:: A `node` is a structural element of the conceptual model. Every `node` has a parent `node` (except the root `node`). Every `node` has an XPath relative to [the absolute XPath of] its parent `node`. The relative XPath of a `node` may contain more than one `step` (each representing an XML element). XPath `steps` are always separated with a forward slash `/`. A `node` may contain child `nodes` as well as `fields`. A `node` may or may not be repeatable. 
+`node`:: A `node` is a structural item of the conceptual model. Every `node`, except the root `node`, has a parent
+`node`. Every `node` has an XPath relative to the absolute XPath of its parent `node`. The relative XPath of a `node`
+can contain more than one `step`, each of which stands for an XML element. A forward slash `/` always separates XPath
+`steps`. A `node` can contain child `nodes` and `fields`. A `node` can be repeatable or not.
 
-Repeatable `node`:: A repeatable `node` can repeat (itself) inside its parent `node`. When a `node` is repeatable, then the XML element that repeats in the XML document, is the first XML element (the first `step`) in its relative XPath. A repeatable `node` may have several other repeatable `nodes` in its `node-path`.
+Repeatable `node`:: A repeatable `node` can repeat inside its parent `node`. When a `node` is repeatable, the XML
+element that repeats in the XML document is the first XML element (the first `step`) of its relative XPath. A
+repeatable `node` can have several other repeatable `nodes` in its `node-path`.
 
-`node-path`:: The `node-path` of a `node` is a list of all the ancestors of a `node` in hierarchical order (starting from the root `node` and continuing hierarchically until the `node` itself). The `node-path` is a concept similar to the concept of XPath, where each `step` is a `node` identifier rather than an XML element. The `node-path` of a `field` is the `node-path` of its parent `node` followed by the `field` identifier.
+`node-path`:: The `node-path` of a `node` is the list of all the ancestors of the `node`, in the order of the
+hierarchy: from the root `node` down to the `node` itself. The `node-path` is similar to an XPath, but each `step` is
+the identifier of a `node`, not an XML element. The `node-path` of a `field` is the `node-path` of its parent `node`,
+followed by the identifier of the `field`.
 
-`field`:: A field is a data element in the conceptual model. Every `field` has a parent `node`. Every `field` has an XPath relative to [the absolute XPath of] its parent `node`. The relative XPath of a `field` may contain more than one `step` (each representing an XML element or XML attribute). XPath `steps` are always separated with a forward slash `/`. The relative XPath of a `field` may point to an XML element or an XML attribute. A `field` may or may not be repeatable. 
+`field`:: A `field` is a data item of the conceptual model. Every `field` has a parent `node`. Every `field` has an
+XPath relative to the absolute XPath of its parent `node`. The relative XPath of a `field` can contain more than one
+`step`, each of which stands for an XML element or an XML attribute. A forward slash `/` always separates XPath
+`steps`. The relative XPath of a `field` can point to an XML element or to an XML attribute. A `field` can be
+repeatable or not.
 
-Repeatable `field`:: A repeatable `field` can repeat (itself) inside its parent `node`. When a `field` is repeatable, then the XML element that repeats in the XML document, is the first XML element (the first `step`) in its relative XPath. A repeatable `field` may have several repeatable `nodes` in its `node-path`.
+Repeatable `field`:: A repeatable `field` can repeat inside its parent `node`. When a `field` is repeatable, the XML
+element that repeats in the XML document is the first XML element (the first `step`) of its relative XPath. A
+repeatable `field` can have several repeatable `nodes` in its `node-path`.
 
-Multilingual `field`:: A multilingual `field` is never repeatable. However several instances of a multilingual `field` can be created by the user to store the different text values of the field in different languages. All the instances of a multilingual `field` are meant to be created next to each other inside the parent `node` of the `field`.  
+Multilingual `field`:: A multilingual `field` is never repeatable. However, the user can create several instances of
+a multilingual `field`, to store its text in different languages. All the instances of a multilingual `field` belong
+next to each other, inside the parent `node` of the `field`.
 
-=== Visual model elements
+=== Items of the visual model
 
-`display-group`:: A `display-group` is a structural element of the visual model. It represents a section of the notice or a group of `input-fields`. Every `display-group` has a parent `display-group` (except the root `display-group`). A `display-group` may contain several other `display-groups` as well as several `input-fields`. A `display-group` may or may not be `repeatable`.
+`display-group`:: A `display-group` is a structural item of the visual model. It stands for a section of the notice,
+or for a group of `input-fields`. Every `display-group`, except the root `display-group`, has a parent
+`display-group`. A `display-group` can contain several other `display-groups`, and several `input-fields`. A
+`display-group` can be `repeatable` or not.
 
-Repeatable `display-group`:: A repeatable `display-group` may exist more than one time inside its parent `display-group`. A repeatable `display-group` is *always* associated with a repeatable `node` in the conceptual model.
+Repeatable `display-group`:: A repeatable `display-group` can occur more than once inside its parent
+`display-group`. A repeatable `display-group` *always* matches a repeatable `node` of the conceptual model.
 
-`input-field`:: An `input-field` is a data element of the visual model. It represents an input element in the form where the user will enter data for a specific `field`. An `input-field` is always associated with a `field` in the conceptual model. An `input-field` may or may not be repeatable.
+`input-field`:: An `input-field` is a data item of the visual model. It stands for an input control of the form, in
+which the user enters the data of a specific `field`. An `input-field` always matches a `field` of the conceptual
+model. An `input-field` can be repeatable or not.
 
-Repeatable `input-field`:: A repeatable `input-field` may exist more than one time inside its parent `display-group`. A repeatable `input-field` is always associated with a repeatable `field` in the conceptual model.
+Repeatable `input-field`:: A repeatable `input-field` can occur more than once inside its parent `display-group`. A
+repeatable `input-field` always matches a repeatable `field` of the conceptual model.
 
-== Step 1: Transforming from visual to conceptual model
+== Step 1: from the visual model to the conceptual model
 
-When you constructed your visual model, you used the visual structure provided in the notice type definition files in the eForms SDK. To transform the notice data to the conceptual model you need to traverse all the elements of the visual model, one by one and follow the pseudo-algorithm presented here. 
+When you built your visual model, you used the visual structure of the notice type definition files of the eForms
+SDK. To transform the notice data to the conceptual model, go through all the items of the visual model, one by one,
+and follow the steps described here.
 
-NOTE: You can traverse the visual model tree in several different ways. Choose the way that makes most sense to you. The way we chose to do it, is by executing a depth-first search in the visual model. For this discussion we assume you will use the visitor design pattern or a similar concept.
+NOTE: You can go through the tree of the visual model in several ways. Choose the way that makes most sense to you.
+The Publications Office goes through the visual model depth first, that is, it goes down each branch to its end
+before it moves to the next branch. This page assumes that you use the visitor design pattern, or a similar
+approach, in which a method "visits" each item of the tree in turn.
 
-=== Visiting the elements in your visual model
+=== Visiting the items of your visual model
 
-The first thing you need to do is create all the repeatable `nodes` needed in the conceptual model. This is the hardest part of the job and the most critical to get right, so take care of this first.
+First, create all the repeatable `nodes` needed in the conceptual model. This is the most difficult part, and the
+most important one to get right.
 
-Here is how it works: For every repeatable `node` that needs to appear in the conceptual model, there is always a repeatable `display-group` in your visual model associated with that `node`. All you have to do is go though all the `display-groups` in your visual model and check if they are associated with a `node`. 
+It works as follows. For every repeatable `node` that needs to appear in the conceptual model, your visual model
+always has a repeatable `display-group` that matches that `node`. So go through all the `display-groups` of your
+visual model, and check whether each of them matches a `node`.
 
-IMPORTANT: You need to conduct a depth-first search starting from the root level `display-groups` in your visual model. To be able to do this you need to make sure that your visual model maintains its hierarchical structure. This way, you can move as needed, to the parent element and child elements of any visual element you visit.
+IMPORTANT: Go through the tree depth first, starting from the `display-groups` at the root level of your visual
+model. For this, your visual model must keep its hierarchy, so that you can move to the parent item and to the child
+items of any visual item that you visit.
 
-If a `display-group` is not repeatable, continue to its first child `display-group`. As soon as you find a `display-group` that is repeatable you need to create one or more `nodes` for it in the conceptual model. Actually you need to create as many `nodes` as the number of times the end-user has repeated the `display-group` in the notice data. 
+If a `display-group` is not repeatable, continue to its first child `display-group`. As soon as you find a
+repeatable `display-group`, create one or more `nodes` for it in the conceptual model: as many `nodes` as the number
+of times that the user has repeated the `display-group` in the notice data.
 
-NOTE: Remember: When a `node` is marked as `repeatable` it means that the `node` itself repeats inside its parent `node`.
+NOTE: When a `node` is marked as `repeatable`, the `node` itself repeats inside its parent `node`.
 
-Before creating any `node` in the conceptual model, always make sure to create its parent `node` first. This way the root `node` of the conceptual model will always end up being created first and there will always be a parent `node` to which you can attach your new `node`. Now that the parent `node` exists, you can proceed with creating one `node` for each instance of the repeatable `display-group` and and attaching it to its parent `node` in the conceptual model. 
+Before you create a `node` in the conceptual model, always create its parent `node` first. In this way, you always
+create the root `node` of the conceptual model first, and there is always a parent `node` to which you can attach
+your new `node`. Once the parent `node` exists, create one `node` for each instance of the repeatable
+`display-group`, and attach it to its parent `node` in the conceptual model.
 
-.When creating a `node`
+.When you create a `node`
 ****
-When adding a `node` to your conceptual model, make sure to assign a unique instance identifier to it. Also make sure to assign the same unique instance identifier to the `display-group` in your visual model, which the new node corresponds to. You are doing this so that you can later find the instance of the `display-group`, which a given `node` instance corresponds to, and vice versa.
+When you add a `node` to your conceptual model, give it an instance identifier that no other `node` has. Give the
+same instance identifier to the matching `display-group` of your visual model. You do this so that you can later find
+the instance of the `display-group` that matches a given instance of a `node`, and the other way round.
 
-You may also get away without instance identifiers, but this will depend on how your recursion algorithm is constructed. The point is that you need to be able to match a `display-group` instance with the corresponding `node` instance. If you can do this without instance identifiers, then all is good too. We recommend using instance identifiers because there is no way to make a mistake if you use them.
+You may also manage without instance identifiers, depending on how your recursive algorithm is built. What matters is
+that you can match an instance of a `display-group` with the matching instance of a `node`. If you can do this
+without instance identifiers, that is fine too. The Publications Office recommends instance identifiers, because with
+them you always match each instance of a `display-group` with the right instance of a `node`.
 ****
 
-Continue your depth-first search until you find the next repeatable `display-group`. 
+Continue the search, depth first, until you find the next repeatable `display-group`.
 
 === Nested repeatable `display-groups`
 
-What if a repeatable `display-group` is nested inside one or more repeatable `display-groups`? When you encounter a case like that, you can safely assume that both the visual and the conceptual models always follow the same nesting pattern. For example, if you are visiting repeatable `display-group-B` and `display-group-B` has a repeatable ancestor `display-group-A` in the visual model, then you can assume that the repeatable `node-A` in the conceptual model is also an ancestor of the repeatable `node-B` (where `node-A` is the repeatable `node` that corresponds to the repeatable `display-group-A` and `node-B` likewise for `display-group-B`). 
+What if a repeatable `display-group` is nested inside one or more repeatable `display-groups`? In such a case, you can
+safely assume that the visual and the conceptual models always nest in the same way.
 
-The reason why you are doing a depth-first search has just become apparent. All the ancestor repeatable `display-groups` have already been visited and processed, so their corresponding `nodes` are already created in the conceptual model. The only thing you need to do now, is to find the correct instance of the ancestor repeatable `node` to which to attach the new `node`.
+For example, suppose that you visit the repeatable `display-group-B`, which has a repeatable ancestor
+`display-group-A` in the visual model. `node-A` is the repeatable `node` that matches `display-group-A`, and `node-B`
+the one that matches `display-group-B`. You can then assume that the repeatable `node-A` is also an ancestor of the
+repeatable `node-B` in the conceptual model.
 
-To do that, you will need to use unique instance identifiers. Remember you are doing a depth-first search in the visual model and you are currently visiting a repeatable `display-group`. You need to find its first ancestor which is also repeatable. Get its unique identifier. Look for the `node` in the conceptual model with the same unique identifier. That's the `node` you are looking for. From that `node` reconstruct the `node-path` until you reach the `node` that you are trying to attach. 
+Here you see why you go through the tree depth first. You have already visited and processed all the repeatable
+ancestors of the `display-group`, so their matching `nodes` already exist in the conceptual model. You only need to
+find the right instance of the repeatable ancestor `node`, to which you attach the new `node`.
 
-Continue your depth-first search until done. Now you have a conceptual model that contains all the `nodes` that are needed to construct your physical model. 
+For this, you need the instance identifiers. You are going through the visual model depth first, and you are
+visiting a repeatable `display-group`. Find its first ancestor that is also repeatable, and take its instance
+identifier. Look for the `node` of the conceptual model with the same instance identifier: this is the `node` that
+you need. From that `node`, rebuild the `node-path` down to the `node` that you want to attach.
+
+Continue the search, depth first, until the end. You now have a conceptual model that contains all the `nodes`
+needed to build your physical model.
 
 === Visiting `input-fields`
 
-When visiting an `input-field` you need to add a corresponding `field` in your conceptual model. 
+When you visit an `input-field`, add the matching `field` to your conceptual model.
 
-NOTE: Much of the logic that applies when visiting an `input-field` is the same as the one that applies when visiting a repeatable `display-group`. We are keeping this description brief as we assume that you have just read the preceding part of this document and that you are already familiar with the concepts involved.  
+NOTE: Much of what applies when you visit an `input-field` is the same as when you visit a repeatable
+`display-group`. This description is short, because it assumes that you have just read the previous part of this
+page, and know the concepts involved.
 
-IMPORTANT: As when adding `nodes`, before adding a `field` in the conceptual model, always make sure that you have added its parent `node` first. 
+IMPORTANT: As with `nodes`, before you add a `field` to the conceptual model, always add its parent `node` first.
 
-An `input-field` will never have a repeatable ancestor in the visual model unless that repeatable ancestor corresponds to a repeatable `node` that is also an ancestor of the corresponding `field`. Therefore, it is safe to assume that whenever you visit an `input-field`, that any repeatable ancestors will have already been visited and their corresponding `nodes` will have already been created in the conceptual model.
+An `input-field` never has a repeatable ancestor in the visual model, unless that ancestor matches a repeatable
+`node` that is also an ancestor of the matching `field`. So, whenever you visit an `input-field`, you can safely
+assume that you have already visited its repeatable ancestors, and that their matching `nodes` already exist in the
+conceptual model.
 
-If the `input-field` has any repeatable ancestors in the visual model, then you can follow the same logic that you followed for nested repeatable `display-groups`: Find the first repeatable ancestor in the visual model, go to the corresponding `node` in the conceptual model, and from there reconstruct all the necessary nodes from the `node-path` of the `field`, until you can add the `field` itself. 
+If the `input-field` has repeatable ancestors in the visual model, follow the same steps as for nested repeatable
+`display-groups`. Find the first repeatable ancestor in the visual model, and go to the matching `node` in the
+conceptual model. From there, rebuild all the `nodes` of the `node-path` of the `field` that are needed, until you can
+add the `field` itself.
 
-If the `input-field` is repeatable, then add as many instances of the corresponding `field` in the conceptual model as the number of times the end-user repeated the `input-field` in the notice form.
+If the `input-field` is repeatable, add as many instances of the matching `field` to the conceptual model as the
+number of times that the user repeated the `input-field` in the notice form.
 
-If the `input-field` does not have any repeatable ancestors, then simply create any of the ancestor `nodes` that are not already present in the conceptual model. Any `node` that has no repeatable ancestors appears only once.
+If the `input-field` has no repeatable ancestors, create the ancestor `nodes` that the conceptual model does not
+contain yet. A `node` that has no repeatable ancestors appears only once.
 
-== Step 2: Transforming from conceptual to physical model
+== Step 2: from the conceptual model to the physical model
 
-You now have all the notice data in a new data structure (the conceptual model) which is much closer to the final shape that the notice data will take inside the XML file. Your goal is now to transform the notice data from the conceptual to the physical model so that you can eventually serialise them in XML.
+You now have all the data of the notice in a new data structure, the conceptual model, which is much closer to the
+final form of the notice data in the XML file. Your aim is now to transform the notice data from the conceptual model
+to the physical model, so that you can then write it in XML.
 
-NOTE: Remember: The conceptual model contains `nodes` and `fields`. The physical model contains XML elements and attributes. Each `node` and  `field` has an XPath relative to their parent `node`. This relative XPath contains one or more `steps`, separated by a forward slash '/'. Each of these `steps` is an XML element or XML attribute. 
+NOTE: The conceptual model contains `nodes` and `fields`. The physical model contains XML elements and attributes.
+Each `node` and `field` has an XPath relative to its parent `node`. This relative XPath contains one or more `steps`,
+separated by a forward slash '/'. Each of these `steps` is an XML element or an XML attribute.
 
-To generate your physical model you need to "unpack" the XML elements contained in the relative XPath of each of the `nodes` and `fields` in your conceptual model. To do this you need to traverse the conceptual model, element by element. Do a depth-first search again, starting from the root node. 
+To build your physical model, you need to create the XML elements that the relative XPath of each `node` and
+`field` of your conceptual model describes. For this, go through the conceptual model item by item. Go through it depth first again,
+starting from the root node.
 
 === Visiting a `node`
-When visiting a `node` in the conceptual model, take its relative XPath and extract the `steps` it contains. Add an XML element to the physical model for each `step` that you extracted. 
 
-IMPORTANT: If the `node` is a repeatable node, then *only the first* `step` that you extracted from its relative XPath should be repeated.  
+When you visit a `node` of the conceptual model, take its relative XPath and extract its `steps`. Add an XML element
+to the physical model for each `step` that you extracted.
+
+IMPORTANT: If the `node` is repeatable, repeat *only the first* `step` that you extracted from its relative XPath.
 
 === Visiting a `field`
-Just as you did when visiting a `node`, extract all the `steps` from the relative XPath of the `field` which you are currently visiting, and add them to the physical model. 
 
-IMPORTANT: If the `field` is repeatable, then only the XML element that corresponds to first `step` that you extracted should be repeated.
+As for a `node`, extract all the `steps` of the relative XPath of the `field` that you are visiting, and add them to
+the physical model.
 
-NOTE: Some fields point to XML attributes. Make sure you properly reflect that in your physical model, so that you can take it into account when serialising it to XML. 
+IMPORTANT: If the `field` is repeatable, repeat only the XML element that matches the first `step` that you
+extracted.
 
-After visiting all the `nodes` and `fields` in the conceptual model, you now have a full physical model that you can directly serialise to XML. 
+NOTE: Some fields point to XML attributes. Make sure that your physical model shows this, so that you can take it into
+account when you write the XML.
+
+Once you have visited all the `nodes` and `fields` of the conceptual model, you have a complete physical model, which
+you can write directly in XML.
 
 === Getting the XML elements
-One "inconvenience" that you will have to face is that you have to extract the XML elements and XML attributes that you need to add to your physical model, from the relative XPaths provided inside `fields.json`. Be aware that the XPaths are not always trivial as many of them contain one or more predicates.
 
-TIP: Simply splitting the XPath string on `'/'` won't work. You can use regular expressions to extract the steps. We use an XPath parser just to be on the safe side. 
+You have to extract the XML elements and XML attributes that you add to your physical model from the relative XPaths
+in `fields.json`. These XPaths are not always simple: many of them contain one or more predicates.
 
-NOTE: We know that extracting the `steps` from an XPath is not rocket science and that you can do it yourself; but it would have been much easier for everyone, if we had provided this information pre-processed and ready for you inside `fields.json`. This is something we intend to do in a future release of the SDK. 
+TIP: Splitting the XPath text at each `'/'` does not work. You can use regular expressions to extract the steps. The
+Publications Office uses an XPath parser, to be safe.
 
-=== Getting the element order right
-Ideally we would like you to be able to generate the XML without ever needing to look at the XSD. For the moment however, there is a piece of necessary information that you can only find inside the XSD: the correct order of XML elements within their parent element. This is because the order of XML elements inside an `xsd:sequence` is significant.
+NOTE: For now, you need to extract the `steps` from the XPath yourself. The Publications Office intends to give this
+information directly in `fields.json`, in a future release of the SDK.
 
-NOTE: We are aware that having to open the XSD just to lookup the order of XML elements is not very convenient. So we plan to add this in `fields.json` in a future release of the SDK.
+=== Getting the order of the XML elements right
 
+In `fields/fields.json`, a property called `xsdSequenceOrder` is available for every field that does not point to an
+XML attribute, and for every node except `ND-Root`. For more information, see the
+xref:fields:index.adoc[field metadata documentation].
+
+A simplified example of a field in `fields.json`:
+
+....
+{
+    "id" : "BT-13713-LotResult",
+    "parentNodeId" : "ND-LotResult",
+    "xpathRelative" : "efac:TenderLot/cbc:ID",
+    "xsdSequenceOrder" : [ { "efac:TenderLot" : 16 }, { "cbc:ID" : 1 } ]
+....
+
+Here, the `xpathRelative` has two parts. For each part, `xsdSequenceOrder` gives the position of the element among
+the children of the same parent element:
+
+* `efac:TenderLot` has the position 16 among the children of the element of the parent node `ND-LotResult`. So up to
+  15 elements can come before it.
+* `cbc:ID` has the position 1 among the children of `efac:TenderLot`. So, if it is present, it must be the first
+  child.
+
+==== Order of repeated elements
+
+If a field or node is repeatable, the repeated elements must be next to each other in the XML. Keep the original
+order of the repeated items.
+
+==== Order of attributes
+
+XML does not set an order for attributes, but you can sort them in alphabetical order. In this way, the order of
+the attributes does not vary each time that you generate the XML of the same notice.
+
+==== Example sorting algorithm
+
+The Publications Office recommends that you first build the whole XML of the notice, and sort it at the end. The
+link:https://github.com/OP-TED/eforms-notice-editor[editor demo] contains an algorithm that sorts the XML of a
+notice. Before SDK 1.8, the sorting algorithm of the editor demo relied only on information found in the schemas
+(XSD) of the SDK.

@@ -73,6 +73,10 @@ This file contains some metadata, followed by the list of notice subtypes, and t
 <18> Full URI of the additional namespace.
 <19> Location of the XSD file that contains the definition of the elements in the namespace, relative to the root of the SDK.
 
+NOTE: The properties `ublVersion`, `sdkVersion`, and `metadataDatabase` are deprecated.
+The values in those properties may not be updated if the file is not modified, for example in a patch version, so they might differ from the exact version of the SDK.
+You should use the version of the SDK package, or the content of the VERSION file in the top-level folder of the SDK.
+
 From the information visible in the example above, we can see that the notice subtype 1 has the document type `PIN`, so the root element in the XML is `PriorInformationNotice`.
 The definition of this root element is in the file indicated by the `schemaLocation` property.
 
@@ -292,6 +296,15 @@ values:  `true` or `false`  _(default)_
 
 `valueSource`:: This property indicates that the value of this field should be a copy of the value of another field. It provides the identifier of the referenced field whose value should be copied over. It is most commonly used for hidden fields of type `id-ref`. +
 value: any string (e.g. `"BT-137-LotsGroup"`)
+
+`unpublishGroupId`:: Indicates the group which contains the unpublish fields. +
+value: a text string (e.g. `"GR-Unpublish-BT-105-Procedure"`)
+
+`unpublishFieldId`:: Indicates the id of the field carrying the identifier of the field to be unpublished. +
+value: a text string (e.g. `"BT-195(BT-105)-Procedure"`)
+
+`unpublishCode`:: Indicates the code used to identify the field to be unpublished. +
+value: a text string (e.g. `"pro-typ"`)
 
 `_idScheme`:: It appears only for the fields of type `id` (identifier) which are intended to store the identifier of a repeatable `group` element. The value can be retrieved from the `field` metadata (`fields.json`) but is also provided here for convenience. +
 value: any string (e.g. `"LOT"`)

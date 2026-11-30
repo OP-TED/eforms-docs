@@ -1,12 +1,24 @@
 :xrefstyle: short
 :page-toclevels: -1
 
-= Competition Results
+= Direct Award Pre-announcement, Competition Results, Contract Completion
 
-Competition results are shared using result notices. Such notices have a
+
+Competition results are shared using Result notices. Such notices have a
 single "_efac:NoticeResult_" element containing information about the
 latest award decisions and potentially about the lots still to be
 awarded.
+
+Direct Award Pre-announcement is a voluntary form (Voluntary Ex-Ante 
+Transparency Notice) that allows an early announcement of the intent to 
+sign a directly awarded contract. (NB: for the transportation directives, 
+T01/T02 are to be used instead).
+
+Contract Completion Notice is a voluntary form that allows, once the 
+procurement procedure is over, to report actual aggregated amounts 
+(i.e. payments, penalties) and review requests statuses.
+
+These two previous forms have a lot in common with the Competition Results notice.
 
 == Notice Result
 
@@ -28,7 +40,25 @@ whose awarding decision has been made and is shared in the notice.
 * The aggregated amounts covering all awarded lots of the
 notice.
 
-All these topics will be further detailed in the following sections.
+This section should be interpreted slightly differently for the DAP and 
+Contract Completion notices although they share the same structure.
+
+For the DAP notice:
+
+* This section is about the intention to award a contract without a formal 
+competition (with some justification),
+* There are no statistics about concurrently received tenders,
+* The contract is about to get signed in the near future,
+
+For the Contract Completion notice:
+
+* This section contains details about completed (terminated or not) contracts,
+* Information is provided on a per lot basis,
+* It may additionally provide details on the requested reviews
+
+All these topics will be further detailed in the following sections with 
+occasionally some additional information when ambiguity may exist between 
+the various form types.
 
 [[noticeResultStructureFigure]]
 .Overall structure of the Notice Result section
@@ -51,9 +81,7 @@ Value, estimated or actual, for all awarded lots of the noticefootnote:[When a g
 
 For any group of lots of the notice having a group framework agreement,
 the reference to the Group of lots as well as the Group Framework Value 
-(Maximum and/or Reestimated) shall be specified. Group Framework Values and 
-the associated reference to the lot may be "unpublished"; when done so, 
-the dates of publication for all unpublished elements shall be the same.
+(Maximum and/or Reestimated) shall be specified.
 
 All these amounts have to be expressed using codes of the
 https://op.europa.eu/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/currency[Currency]
@@ -72,14 +100,14 @@ later on.
 
 4+^|*Notice Result associated amounts (+++*+++)* 
 
-|*Notice Value (BT-161)* |The value of all contracts awarded in this
+|*Notice Value (BT-161)* _(withholdable)_ |The value of all contracts awarded in this
 notice, including options and renewals. |*1* a|
 [source,xpath,subs=attributes]
 ----
 cbc:TotalAmount
 ---- 
 
-|*Notice Framework Maximum Value (BT-118)* |The maximum value which
+|*Notice Framework Maximum Value (BT-118)* _(withholdable)_ |The maximum value which
 can be spent within the framework agreement(s) announced in this notice
 over its whole duration, in all lots, including options and renewals.
 |*1* a|
@@ -88,7 +116,7 @@ over its whole duration, in all lots, including options and renewals.
 efbc:OverallMaximumFrameworkContractsAmount
 ---- 
 
-|*Notice Framework Approximate Value (BT-1118)* |The approximate value to be spent 
+|*Notice Framework Approximate Value (BT-1118)* _(withholdable)_ |The approximate value to be spent 
 within the framework agreement(s) announced in this notice over its/their 
 whole duration, in all lots
 |*1* a|
@@ -98,8 +126,6 @@ efbc:OverallApproximateFrameworkContractsAmount
 ---- 
 
 4+^|*Group Framework Value (+++**+++)* 
-
-|*_Unpublish fields_* | | |
 
 |*Group Framework Maximum Value Lot Identifier (BT-556)* |Identifier of the
 group of lots within this procedure. |*1* a|
@@ -150,7 +176,7 @@ efbc:GroupFrameworkReestimatedValueAmount
 ----
 <efac:NoticeResult>
     <cbc:TotalAmount currencyID="EUR">123456.00</cbc:TotalAmount>
-    <efbc:OverallMaximumFrameworkContractsAmount currencyID="EUR">6000</efbc:OverallMaximumFrameworkContractsAmount>
+    <efbc:OverallMaximumFrameworkContractsAmount currencyID="EUR">3400000</efbc:OverallMaximumFrameworkContractsAmount>
     <efac:GroupFramework>
         <efbc:GroupFrameworkMaximumValueAmount currencyID="EUR">1200000</efbc:GroupFrameworkMaximumValueAmount>
         <efac:TenderLot>
@@ -173,8 +199,9 @@ image::image014.jpg[image,width=433,height=234]
 
 == Lot Result
 
-A Notice Result shall contain at least one LotResult with a made
-decisionfootnote:[i.e. for which "_cbc:TenderResultCode_" is either "close-nw" or "selec-w".].
+A Result notice shall contain at least one LotResult with a made
+decisionfootnote:[i.e. for which "_cbc:TenderResultCode_" is either "close-nw" or "selec-w".]. 
+This does not apply to a DAP or Contract Modification notice.
 
 LotResult applies exclusively to a single lot. This element contains
 various information (cf. table below and against figure):
@@ -200,6 +227,10 @@ and maximal),
 * Reference(s) to the contract(s) settled as a result of the
 made decision,
 
+* Energy Efficiency information when the Energy Efficiency Directive applies,
+
+* International Procurement Instrument information when IPI applies,
+
 * Statistical results for some strategic procurement projectsfootnote:[At the LotResult level, 
 CVD information may be provided so long the Lot has been awarded and the CVD directive 
 applies to the Lot. It is then possible to report the CVD Contract Type (BT-735-LotResult), 
@@ -214,7 +245,8 @@ image::image015.jpg[image,327,494]
 
 
 For each lot, there may not exist more than one LotResult within the
-same notice.
+same notice except for cases like Contracts involving a Framework Agreement 
+or a Dynamic Purchasing System and for which the notice is used for reporting purposes.
 
 [[lotResultComponentsTable]]
 .LotResult components
@@ -224,12 +256,6 @@ same notice.
 
 4+^|*Lot Result (+++*+++)* 
 
-|*_"Unpublish" fields_* a|
-_(BT-710, BT-711, BT-142)_
-
-_Cf. xref:withheld-publication.adoc#lotResultLevelSection[LotResult Level]_
-
-| |
 
 |*LotResult Technical ID (OPT-322)* |Unique identifier for the LotResult. 
 _Shall follow the scheme "RES-XXXX"._ |*1* a|
@@ -238,7 +264,7 @@ _Shall follow the scheme "RES-XXXX"._ |*1* a|
 cbc:ID
 ---- 
 
-|*Tender Value highest (BT-711)* |Value of the admissible tender with
+|*Tender Value highest (BT-711)* _(withholdable)_ |Value of the admissible tender with
 the highest value. A tender shall be considered admissible where it has
 been submitted by a tenderer, who has not been excluded and who meets
 the selection criteria, and when it is in conformity with the technical
@@ -251,7 +277,7 @@ taken into account. |*1* a|
 cbc:HigherTenderAmount
 ---- 
 
-|*Tender Value Lowest (BT-710)* |Value of the admissible tender with the
+|*Tender Value Lowest (BT-710)* _(withholdable)_ |Value of the admissible tender with the
 lowest value. A tender shall be considered admissible where it has been
 submitted by a tenderer, who has not been excluded and who meets the
 selection criteria, and when it is in conformity with the technical
@@ -301,14 +327,7 @@ a|
 cac:PayerParty{zwsp}/cac:PartyIdentification{zwsp}/cbc:ID
 ---- 
 
-|*_"Unpublish" fields_* a|
-_BT-712_
-
-Cf. xref:withheld-publication.adoc#lotResultLevelSection[LotResult Level]
-
-| | 
-
-|*Buyer Review Complainants (BT-712)* |The number of organisations that
+|*Buyer Review Complainants (BT-712)* _(withholdable)_ |The number of organisations that
 requested the buyer to review any of its decisions (e.g. the technical
 specifications, award decision). |*?*
 a|
@@ -318,7 +337,7 @@ efac:AppealRequestsStatistics[efbc:StatisticsCode{zwsp}/@listName='review-type']
 ----
 
 
-|*Buyer Review Requests Irregularity Type (BT-636)* a|
+|*Buyer Review Requests Irregularity Type (BT-636)* _(withholdable)_ a|
 The type of irregularity alleged in the review requests.
 
 (Code from the
@@ -333,7 +352,7 @@ efac:AppealRequestsStatistics[efbc:StatisticsCode{zwsp}/@listName='irregularity-
 ----
 
 
-|*Buyer Review Requests Count (BT-635)* |The number of requests the
+|*Buyer Review Requests Count (BT-635)* _(withholdable)_ |The number of requests the
 buyer received to review any of its decisions. |***
 a|
 [source,xpath,subs=attributes]
@@ -341,13 +360,6 @@ a|
 efac:AppealRequestsStatistics[efbc:StatisticsCode{zwsp}/@listName='irregularity-type']{zwsp}/efbc:StatisticsNumeric
 ----
 
-
-|*_"Unpublish" fields_* a|
-_BT-144_
-
-Cf. xref:withheld-publication.adoc#lotResultLevelSection[LotResult Level]
-
-|*?* | 
 
 |*Not Awarded Reason (BT-144)* a|
 The reason for not choosing a winner.
@@ -373,14 +385,7 @@ _Shall follow the "TEN-XXXX" scheme._
 efac:LotTender{zwsp}/cbc:ID
 ---- 
 
-|*_"Unpublish" fields (Framework)_* a|
-_BT-709, BT-660_
-
-Cf. xref:withheld-publication.adoc#lotResultLevelSection[LotResult Level]
-
-| | 
-
-|*Framework Re-estimated Value (BT-660)* |The estimated value which can be
+|*Framework Re-estimated Value (BT-660)* _(withholdable)_ |The estimated value which can be
 spent within a framework agreement over its whole duration, including
 options and renewals. |*?*
 a|
@@ -389,7 +394,7 @@ a|
 efac:FrameworkAgreementValues{zwsp}/efbc:ReestimatedValueAmount
 ---- 
 
-|*Framework Maximum Value (BT-709)* |The maximum value which can be
+|*Framework Maximum Value (BT-709)* _(withholdable)_ |The maximum value which can be
 spent within a framework agreement over its whole duration, including
 options and renewals. |*?*
 a|
@@ -398,14 +403,8 @@ a|
 efac:FrameworkAgreementValues{zwsp}/cbc:MaximumValueAmount
 ---- 
 
-|*_"Unpublish" fields_* a|
-(BT-759, BT-760)
 
-Cf. xref:withheld-publication.adoc#lotResultLevelSection[LotResult Level]
-
-|*** | 
-
-|*Received Submissions Type (BT-760)* |The type of tenders or requests
+|*Received Submissions Type (BT-760)* _(withholdable)_ |The type of tenders or requests
 to participate received. The total number of tenders received must be
 given. When a notice does not fall under Directive 2009/81/EC and is not
 about social or other specific services, the number of tenders received
@@ -426,7 +425,7 @@ a|
 efac:ReceivedSubmissionsStatistics{zwsp}/efbc:StatisticsCode
 ---- 
 
-|*Received Submissions Count (BT-759)* |Number of tenders or requests to
+|*Received Submissions Count (BT-759)* _(withholdable)_ |Number of tenders or requests to
 participate received. Tenders including variants or multiple tenders
 submitted (for one lot) by the same tenderer should be counted as one
 tenderfootnote:[When referring to "tender", it should be understood "LotTender". When a
@@ -452,6 +451,81 @@ _Shall follow the scheme "CON-XXXX"_
 [source,xpath,subs=attributes]
 ----
 efac:SettledContract{zwsp}/cbc:ID
+---- 
+
+|*Specific IPI Measure (BT-685)* |Information on the applicable IPI Measure 
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:AppliedMeasure{zwsp}/efbc:MeasureCode
+---- 
+
+|*Number of tender applications that fall under this IPI Measure (BT-686)* |Number of requests to participate and tenders to which this IPI Measure was applied, 
+in the case of a public contract; number of requests to participate and projects, in the case of a design contest. 
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:AppliedMeasure{zwsp}/efac:MeasureStatistics{zwsp}/efbc:StatisticsNumeric
+---- 
+
+|*Exception to the application of the IPI Measure (BT-687)* |Exception from the application of the IPI Measure. 
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:AppliedMeasure{zwsp}/efac:MeasureException{zwsp}/efbc:ExceptionCode
+---- 
+
+|*Overriding reasons relating to the public interest (BT-688)* |A description and justification for the application of overriding reasons relating to the public interest. 
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:AppliedMeasure{zwsp}/efac:MeasureException{zwsp}/efbc:ExceptionDescription
+---- 
+
+|*EED List (Item) (BT-811)* |Products, works or services covered by the Energy Labelling Directive, 
+the Ecodesign Directive, European Union GPP criteria, Regulation 2020/740 or further provisions in Article 7 
+EED. For reporting purposes, buildings covered by the obligation in Article 7 EED are also included.  
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efbc:AssetCategoryCode
+---- 
+
+|*EED List (Basis) (BT-811)* |Legal framework applied to the products, works or services (Energy Labelling Directive, 
+Ecodesign Directive, European Union GPP criteria ...)  
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efbc:LegalFrameworkCode
+---- 
+
+|*Energy Efficiency Label (BT-812)* |Energy efficiency labels of the provided products (A&#43;&#43;&#43;, A&#43;&#43;, A&#43;, A to G).  
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efac:AssetLabel{zwsp}/efbc:LabelCode
+---- 
+
+|*Energy Consumption in kWh/year (BT-813)* |Yearly energy consumption in kWh for products for which no label exists as well as for services, 
+works and buildings.  
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efac:AssetMetric[efbc:AssetMetricCode="nrg-con-yr"]{zwsp}/efbc:AssetMetricNumeric
+---- 
+
+|*Energy Savings in kWh/year (BT-814)* |Yearly energy savings in kWh for products, services, works and buildings.  
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efac:AssetMetric[efbc:AssetMetricCode="nrg-sav-yr"]{zwsp}/efbc:AssetMetricNumeric
+---- 
+
+|*Energy Efficiency Quantity (BT-815)* |The quantity provided or estimated. For products, the number of products. For buildings, the useful floor area in m^2^. For works or services the value will usually be 1.    
+|*** a|
+[source,xpath,subs=attributes]
+----
+efac:StrategicProcurement{zwsp}/efac:StrategicProcurementInformation{zwsp}/efac:ProcurementDetails{zwsp}/efac:StrategicProcurementStatistics{zwsp}/efbc:StatisticsNumeric
 ---- 
 
 |*CVD Contract Type (BT-735)* |The type of contract of the procurement procedure 
@@ -579,6 +653,85 @@ An XML instance excerpt is provided below for illustration:
         </efac:SettledContract>
         <efac:StrategicProcurement>
             <efac:StrategicProcurementInformation>
+                <!-- Information on IPI Measures (BG-681) -->
+                <efac:AppliedMeasure>
+                    <!-- Specific IPI Measure (BT-685) -->
+                    <efbc:MeasureCode listName="international-procurement-instrument-measure">empty</efbc:MeasureCode>
+                    <efac:MeasureException>
+                        <!-- exception to the application of the IPI Measure (BT-687) -->
+                        <efbc:ExceptionCode listName="international-procurement-instrument-application">pub-int</efbc:ExceptionCode>
+                        <!-- Overriding reasons relating to the public interest (BT-688) -->
+                        <efbc:ExceptionDescription languageID="EN">because ...</efbc:ExceptionDescription>
+                    </efac:MeasureException>
+                    <!-- Number of tender applications that fall under this IPI Measure (BT-686) -->
+                    <efac:MeasureStatistics>
+                        <efbc:StatisticsNumeric>3</efbc:StatisticsNumeric>
+                    </efac:MeasureStatistics>
+                </efac:AppliedMeasure>
+            </efac:StrategicProcurementInformation>
+        </efac:StrategicProcurement>
+        <efac:StrategicProcurement>
+            <efac:StrategicProcurementInformation>
+                <efac:ProcurementDetails>
+                    <!--  BT-811(b)-LotResult : "EED List (Item)"  -->
+                    <efbc:AssetCategoryCode listName="energy-efficiency-item">tum-dry</efbc:AssetCategoryCode>
+                    <!--  BT-811(a)-LotResult : "EED List (Basis)"  -->
+                    <efbc:LegalFrameworkCode listName="energy-efficiency-basis">enrg-lab</efbc:LegalFrameworkCode>
+                    <efac:AssetLabel>
+                        <!--  BT-812-LotResult : "Energy Efficiency Label"  -->
+                        <efbc:LabelCode listName="energy-efficiency-label">ENERB</efbc:LabelCode>
+                    </efac:AssetLabel>
+                    <efac:StrategicProcurementStatistics>
+                        <!--  BT-815-LotResult : "Energy Efficiency Quantity"  -->
+                        <efbc:StatisticsNumeric>50</efbc:StatisticsNumeric>
+                    </efac:StrategicProcurementStatistics>
+                </efac:ProcurementDetails>
+                <efac:ProcurementDetails>
+                    <!--  BT-811(b)-LotResult : "EED List (Item)"  -->
+                    <efbc:AssetCategoryCode listName="energy-efficiency-item">cook-appl</efbc:AssetCategoryCode>
+                    <!--  BT-811(a)-LotResult : "EED List (Basis)"  -->
+                    <efbc:LegalFrameworkCode listName="energy-efficiency-basis">enrg-lab</efbc:LegalFrameworkCode>
+                    <efac:AssetLabel>
+                        <!--  BT-812-LotResult : "Energy Efficiency Label"  -->
+                        <efbc:LabelCode listName="energy-efficiency-label">ENERA2</efbc:LabelCode>
+                    </efac:AssetLabel>
+                    <efac:AssetMetric>
+                        <!--  OPT-081-LotResult : "Savings Metric"  -->
+                        <efbc:AssetMetricCode listName="metric-type">nrg-sav-yr</efbc:AssetMetricCode>
+                        <!--  BT-814-LotResult : "Energy Savings in kWh/year"  -->
+                        <efbc:AssetMetricNumeric>55000</efbc:AssetMetricNumeric>
+                    </efac:AssetMetric>
+                    <efac:StrategicProcurementStatistics>
+                        <!--  BT-815-LotResult : "Energy Efficiency Quantity"  -->
+                        <efbc:StatisticsNumeric>25</efbc:StatisticsNumeric>
+                    </efac:StrategicProcurementStatistics>
+                </efac:ProcurementDetails>
+                <efac:ProcurementDetails>
+                    <!--  BT-811(b)-LotResult : "EED List (Item)"  -->
+                    <efbc:AssetCategoryCode listName="energy-efficiency-item">wa-pu</efbc:AssetCategoryCode>
+                    <!--  BT-811(a)-LotResult : "EED List (Basis)"  -->
+                    <efbc:LegalFrameworkCode listName="energy-efficiency-basis">eco-des</efbc:LegalFrameworkCode>
+                    <efac:AssetMetric>
+                        <!--  OPT-080-LotResult : "Consumption Metric"  -->
+                        <efbc:AssetMetricCode listName="metric-type">nrg-con-yr</efbc:AssetMetricCode>
+                        <!--  BT-813-LotResult : "Energy Consumption in kWh/year"  -->
+                        <efbc:AssetMetricNumeric>140000</efbc:AssetMetricNumeric>
+                    </efac:AssetMetric>
+                     <efac:AssetMetric>
+                        <!--  OPT-081-LotResult : "Savings Metric"  -->
+                        <efbc:AssetMetricCode listName="metric-type">nrg-sav-yr</efbc:AssetMetricCode>
+                        <!--  BT-814-LotResult : "Energy Savings in kWh/year"  -->
+                        <efbc:AssetMetricNumeric>25000</efbc:AssetMetricNumeric>
+                    </efac:AssetMetric>
+                   <efac:StrategicProcurementStatistics>
+                        <!--  BT-815-LotResult : "Energy Efficiency Quantity"  -->
+                        <efbc:StatisticsNumeric>100</efbc:StatisticsNumeric>
+                    </efac:StrategicProcurementStatistics>
+                </efac:ProcurementDetails>
+            </efac:StrategicProcurementInformation>
+        </efac:StrategicProcurement>
+        <efac:StrategicProcurement>
+            <efac:StrategicProcurementInformation>
                 <efbc:ProcurementCategoryCode listName="cvd-contract-type">oth-serv-contract</efbc:ProcurementCategoryCode>
                 <efac:ProcurementDetails>
                     <efbc:AssetCategoryCode listName="vehicle-category">n2-n3</efbc:AssetCategoryCode>
@@ -654,6 +807,8 @@ An XML instance excerpt is provided below for illustration:
 </efac:NoticeResult>
 ----
 
+_The code value used in the example for Specific IPI Measure (BT-685) ("empty") is a mock code, as real code values were not available at the time of writing._
+
 [[lotTenderSection]]
 == Lot Tender
 
@@ -665,6 +820,8 @@ Multiple information items may be found in a LotTender:
 * The LotTender ID,
 
 * The Tender Rank,
+
+* Conclusion on the application of Foreign Subsidies Measure,
 
 * The Public transportation cumulated distance (for T02 form
 only),
@@ -702,26 +859,25 @@ image::image016.jpg[image,width=317,height=407]
 
 4+^|*Lot Tender (+++*+++)* 
 
-|*_"Unpublish" fields_* a|
-_(BT-171, BT-193, BT-720)_
-
-_Cf. xref:withheld-publication.adoc#lotTenderLevelSection[LotTender Level]_
-
-| | 
-
 |*Tender Technical Identifier (OPT-321)* |A unique technical identifier of a tender. Shall follow the TEN-XXXX scheme. |*1* a|
 [source,xpath,subs=attributes]
 ----
 cbc:ID
 ---- 
 
-|*Tender Rank (BT-171)* |The position of the tender (i.e. whether the
+|*Tender Rank (BT-171)* _(withholdable)_ |The position of the tender (i.e. whether the
 tender ended up first, second, third, etc.) in a design contest, some
 framework agreements with multiple winners (e.g. cascades) or an
 innovation partnership. |*?* a|
 [source,xpath,subs=attributes]
 ----
 cbc:RankCode
+---- 
+
+|*Foreign Subsidies Measures (BT-682)* |Measures applied under the Foreign Subsidies Regulation (EU) 2022/2560. |*?* a|
+[source,xpath,subs=attributes]
+----
+efbc:ForeignSubsidiesMeasuresCode
 ---- 
 
 |*Kilometers Public Transport (OPP-080)* |Aggregated number of public
@@ -741,46 +897,14 @@ a|
 efbc:TenderRankedIndicator
 ---- 
 
-|*Tender Variant (BT-193)* |The tender is a variant. |*?*
+|*Tender Variant (BT-193)* _(withholdable)_ |The tender is a variant. |*?*
 a|
 [source,xpath,subs=attributes]
 ----
 efbc:TenderVariantIndicator
 ---- 
 
-|*_"Unpublish" fields_* a|
-_(BT-160, BT-162, BT-163)_
-
-_Cf. xref:withheld-publication.adoc#lotTenderLevelSection[LotTender Level]_
-
-| |
-
-|*Concession Revenue Buyer (BT-160)* |The estimated revenue coming from
-the buyer who granted the concession (e.g. prizes and payments). |*?*
-a|
-[source,xpath,subs=attributes]
-----
-efac:ConcessionRevenue{zwsp}/efbc:RevenueBuyerAmount
----- 
-
-|*Concession Revenue User (BT-162)* |The estimated revenue coming from
-the users of the concession (e.g. fees and fines). |*?*
-a|
-[source,xpath,subs=attributes]
-----
-efac:ConcessionRevenue{zwsp}/efbc:RevenueUserAmount
----- 
-
-|*Concession Value Description (BT-163)* |The description of the method
-used for calculating the estimated value of the concession and any other
-relevant information concerning the value of the concession. |*?*
-a|
-[source,xpath,subs=attributes]
-----
-efac:ConcessionRevenue{zwsp}/efbc:ValueDescription
----- 
-
-|*Tender Value (BT-720)* |The value of the tender or another result;
+|*Tender Value (BT-720)* _(withholdable)_ |The value of the tender or another result;
 including options and renewals. In case of the modification notice, the
 value of the modification. |*?*
 a|
@@ -789,14 +913,33 @@ a|
 cac:LegalMonetaryTotal{zwsp}/cbc:PayableAmount
 ---- 
 
-|*_"Unpublish" fields_* a|
-_(BT-191)_
+|*Concession Revenue Buyer (BT-160)* _(withholdable)_ |The estimated revenue coming from
+the buyer who granted the concession (e.g. prizes and payments). |*?*
+a|
+[source,xpath,subs=attributes]
+----
+efac:ConcessionRevenue{zwsp}/efbc:RevenueBuyerAmount
+---- 
 
-_Cf. xref:withheld-publication.adoc#lotTenderLevelSection[LotTender Level]_
+|*Concession Revenue User (BT-162)* _(withholdable)_ |The estimated revenue coming from
+the users of the concession (e.g. fees and fines). |*?*
+a|
+[source,xpath,subs=attributes]
+----
+efac:ConcessionRevenue{zwsp}/efbc:RevenueUserAmount
+---- 
 
-| |
+|*Concession Value Description (BT-163)* _(withholdable)_ |The description of the method
+used for calculating the estimated value of the concession and any other
+relevant information concerning the value of the concession. |*?*
+a|
+[source,xpath,subs=attributes]
+----
+efac:ConcessionRevenue{zwsp}/efbc:ValueDescription
+---- 
 
-|*Country Origin (BT-191)* |A country of origin of the product or the
+
+|*Country Origin (BT-191)* _(withholdable)_ |A country of origin of the product or the
 service. Values must come from the 
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/country[country]
 codelist and the "_listName_" attribute be set to 'country'. |*?* a|
@@ -876,14 +1019,7 @@ efac:ContractTerm[efbc:TermCode{zwsp}/text()='all-rev-tic']{zwsp}/efbc:TermPerce
 ----
 
 
-|*_"Unpublish" fields_* a|
-_subcontract terms (BT-553, BT-554, BT-555, BT-730, BT-731, BT-773)_
-
-_Cf. xref:withheld-publication.adoc#lotTenderLevelSection[LotTender Level]_
-
-| |
-
-|*Subcontracting Value (BT-553)* |The estimated value of the part of the
+|*Subcontracting Value (BT-553)* _(withholdable)_ |The estimated value of the part of the
 contract that the contractor will subcontract to third parties. |*?*
 a|
 [source,xpath,subs=attributes]
@@ -891,7 +1027,7 @@ a|
 efac:SubcontractingTerm{zwsp}/efbc:TermAmount
 ---- 
 
-|*Subcontracting Description (BT-554)* |The description of the part of
+|*Subcontracting Description (BT-554)* _(withholdable)_ |The description of the part of
 the contract that the contractor will subcontract to third parties. |*?*
 a|
 [source,xpath,subs=attributes]
@@ -899,7 +1035,7 @@ a|
 efac:SubcontractingTerm{zwsp}/efbc:TermDescription
 ---- 
 
-|*Subcontracting Percentage (BT-555)* |The estimated percentage of the
+|*Subcontracting Percentage (BT-555)* _(withholdable)_ |The estimated percentage of the
 contract that the contractor will subcontract to third parties compared
 to the whole contract. |*?* a|
 [source,xpath,subs=attributes]
@@ -907,14 +1043,14 @@ to the whole contract. |*?* a|
 efac:SubcontractingTerm{zwsp}/efbc:TermPercent
 ---- 
 
-|*Subcontracting (BT-773)* |Whether at least a part of the contract will
+|*Subcontracting (BT-773)* _(withholdable)_ |Whether at least a part of the contract will
 be subcontracted. Possible values are from the "applicability" codelist and restricted to "yes" and "no". |*?* a|
 [source,xpath,subs=attributes]
 ----
 efac:SubcontractingTerm{zwsp}/efbc:TermCode
 ---- 
 
-|*Subcontracting Percentage Known (BT-731)* |The buyer knows at least
+|*Subcontracting Percentage Known (BT-731)* _(withholdable)_ |The buyer knows at least
 the estimated percentage of the contract that the contractor will
 subcontract to third parties compared to the whole contract. Only two values are possible "true" and "false". |*?*
 a|
@@ -923,7 +1059,7 @@ a|
 efac:SubcontractingTerm{zwsp}/efbc:PercentageKnownIndicator
 ---- 
 
-|*Subcontracting Value Known (BT-730)* |The buyer knows at least the
+|*Subcontracting Value Known (BT-730)* _(withholdable)_ |The buyer knows at least the
 estimated value of the part of the contract that the contractor will
 subcontract to third parties. Only two values are possible "true" and "false". |*?*
 a|
@@ -982,6 +1118,7 @@ An XML instance excerpt is provided below for illustration:
     <efac:LotTender>
         <cbc:ID schemeName="tender">TEN-0001</cbc:ID>
         <cbc:RankCode>1</cbc:RankCode>
+        <efbc:ForeignSubsidiesMeasuresCode listName="foreign-subsidy-measure-conclusion">fsr-adm-clos</efbc:ForeignSubsidiesMeasuresCode >
         <efbc:TenderRankedIndicator>true</efbc:TenderRankedIndicator>
         <efbc:TenderVariantIndicator>true</efbc:TenderVariantIndicator>
         <cac:LegalMonetaryTotal>
@@ -1313,6 +1450,7 @@ image::image018.jpg[image,width=422,height=223]
 
 4+^|*Tendering Party (+++*+++)* 
 
+
 a|
 *Tendering Party ID*
 
@@ -1329,6 +1467,20 @@ Reference to the Tendering Party will be made from the Tender
 [source,xpath,subs=attributes]
 ----
 cbc:ID
+---- 
+
+a|
+*Tendering Party Name*
+
+*(OPT-211)* _(withholdable)_
+
+a|
+The name of the Tendering Party
+
+|*?* a|
+[source,xpath,subs=attributes]
+----
+cbc:Name
 ---- 
 
 a|
@@ -1352,7 +1504,7 @@ efac:Tenderer{zwsp}/cbc:ID
 a|
 *Tendering Party Leader*
 
-*(OPT-170)*
+*(OPT-170)* _(withholdable)_
 
 a|
 Indicator used to specify whether the tenderer has the lead in the case
@@ -1448,4 +1600,524 @@ and ORG-0015):
         </efac:SubContractor>
     </efac:TenderingParty>
 </efac:NoticeResult>
+----
+
+[[reviewSection]]
+== Review Section
+
+For transparency reasons, the information on the review procedure can be published through eForms in Result and Completion notices.
+
+The following fields allow to capture the state of the reviews at any stage. There is currently no legal obligation to publish information on the review procedure.
+
+[[reviewComponentsTable]]
+.Review components
+[width="100%",cols="<.^15%,<.^50%,^.^5%,<.^30%",]
+|===
+^|*eForms BT* ^|*Description* |*Cardin.* ^|*XSD element* 
+
+4+^|*Review Information (+++*+++)* 
+
+a|
+*Review Technical Identifier*
+
+*(BT-804)*
+
+a|
+A technical identifier linked to this review information
+
+|*1* a|
+[source,xpath,subs=attributes]
+----
+cbc:ID
+---- 
+
+a|
+*Review Request or Decision*
+
+*(BT-783)*
+
+a|
+Whether the information concerns a review request or a review decision.
+
+|*1* a|
+[source,xpath,subs=attributes]
+----
+efbc:AppealStageCode
+---- 
+
+a|
+*Review Identifier*
+
+*(BT-784)*
+
+a|
+An identifier of a review request or a review decision. When appealed to a 
+higher review body instance, a review request must receive a new identifier.
+
+|*1* a|
+[source,xpath,subs=attributes]
+----
+efbc:AppealID
+---- 
+
+a|
+*Review Previous Identifier*
+
+*(BT-785)*
+
+a|
+An identifier of the review request that led to this decision or a 
+review decision that is being appealed by this review request. A review 
+decision which was initiated by the review body (“ex officio”) is not 
+preceded by a review request.
+
+|*?* a|
+[source,xpath,subs=attributes]
+----
+efbc:PreviousAppealID
+---- 
+
+a|
+*Review Notice Section Identifier*
+
+*(BT-786)*
+
+a|
+An identifier to a section within this notice. The 
+information in the review section refers to this section or these sections.
+
+|*** |efac:AppealedItem{zwsp}/cbc:ID 
+
+a|
+*Review Applicant Identifier*
+
+*(BT-808)*
+
+a|
+The identifier of the applicant.
+
+|*** |efac:AppealingParty{zwsp}/cac:Party{zwsp}/cac:PartyIdentification{zwsp}/cbc:ID 
+
+a|
+*Review Date*
+
+*(BT-787)*
+
+a|
+The date when the review request was submitted, the review decision was made or the case closed.
+
+|*1* |cbc:Date
+
+a|
+*Review Title*
+
+*(BT-788)*
+
+a|
+The title of the review request or review decision.
+
+|*1* |cbc:Title
+
+a|
+*Review Description*
+
+*(BT-789)*
+
+a|
+The description of the review request or review decision or any other additional information.
+
+|*1* |cbc:Description 
+
+a|
+*Review Body Type*
+
+*(BT-799)*
+
+a|
+The type of review body (e.g. buyer; first instance review body; second instance review body; 
+other, e.g. a civil court setting damages).
+
+|*1* |efac:AppealProcessingParty{zwsp}/efbc:AppealProcessingPartyTypeCode 
+
+a|
+*Review Body Identifier*
+
+*(BT-807)*
+
+a|
+The review body (e.g. buyer; first instance review body; second instance review body; 
+other, e.g. a civil court setting damages).
+
+|*?* |efac:AppealProcessingParty{zwsp}/cac:Party{zwsp}/cac:PartyIdentification{zwsp}/cbc:ID 
+
+a|
+*Review Decision Type*
+
+*(BT-790)*
+
+a|
+The decision type (e.g. accepted, rejected because the complainant did not have legal standing).
+
+|*** |efac:AppealDecision{zwsp}/efbc:DecisionTypeCode 
+
+a|
+*Review Irregularity Type*
+
+*(BT-791)*
+
+a|
+The types of irregularity alleged in the review request or confirmed in the review decision.
+
+|*** |efac:AppealIrregularity{zwsp}/efbc:IrregularityTypeCode 
+
+a|
+*Review Remedy Type*
+
+*(BT-792)*
+
+a|
+The remedy (e.g. interim measures, setting aside of a decision, damages) requested in the 
+review request or applied by the review decision.
+
+|*** |efac:AppealRemedy/efbc:RemedyTypeCode 
+
+a|
+*Review Remedy Value*
+
+*(BT-793)*
+
+a|
+The value of the remedy (e.g. damages, fines).
+
+|*?* |efbc:AppealRemedyValue 
+
+a|
+*Review URL*
+
+*(BT-794)*
+
+a|
+The uniform resource locator (e.g. the web address) of the documents concerning the 
+review request or a review decision.
+
+|*?* |cbc:URI 
+
+a|
+*Review Request Fee*
+
+*(BT-795)*
+
+a|
+The fee paid for lodging the review request.
+
+|*?* |cbc:FeeAmount 
+
+a|
+*Review Request Withdrawn*
+
+*(BT-796)*
+
+a|
+The review request was withdrawn.
+
+|*?* |efbc:WithdrawnAppealIndicator 
+
+a|
+*Review Request Withdrawn Date*
+
+*(BT-797)*
+
+a|
+The date when the request for review was withdrawn.
+
+|*?* |efbc:WithdrawnAppealDate 
+
+a|
+*Review Request Withdrawn Reasons*
+
+*(BT-798)*
+
+a|
+The reasons for withdrawing the request for review.
+
+|*?* |efbc:WithdrawnAppealReasons
+
+4+a|
+*Context:*
+
+(+++*+++)
+[source,xpath,subs=attributes]
+----
+/ContractAwardNotice{zwsp}/ext:UBLExtensions{zwsp}/ext:UBLExtension{zwsp}/ext:ExtensionContent{zwsp}/efext:EformsExtension{zwsp}/efac:Appeals{zwsp}/efac:AppealInformation
+----
+
+|===
+
+
+*Review Request or Decision (BT-783-Review)*
+
+This field is the entry point for any Review Request or Decision information.
+
+It may only have a value from the “_review-information-type_” codelist and 
+specifies whether the information is about a Review Request (“req”) or a Review 
+Decision (“dec”).
+
+*Review Technical Identifier (BT-804-Review)*
+
+This is the Review Decision (or Review Request) Technical Identifier and shall 
+comply with the “review” scheme (i.e. REV-XXXX, where X are digits.). It is 
+mandatory for any Review Request or Review Decision, is usually system generated 
+and should be unique in the notice.
+
+It is used as a technical reference within the notice (e.g. to identify the review 
+that would be subject to a change).
+
+*Review Identifier (BT-784-Review)*
+
+This is the internal (or business) identifier of the Review Request or Review 
+Decision. There is no predefined scheme. This is the identifier that should be 
+referred to when linking to the previous review stage by using the Review Previous 
+Identifier field (BT-785-Review) from another Review Information. This information 
+is mandatory for any Review Request and Review Decision.
+
+*Review Previous Identifier (BT-785-Review)*
+
+This field is used to link a Review Decision to its previous stage (should it be 
+a Request or a Decision). It is mandatory when a previous stage exists and should 
+match the Review Identifier (BT-784-Review) of that previous stage.
+
+*Review Notice Section Identifier (BT-786-Review)*
+
+This repeatable field allows the identification of the sections of the notice subject to 
+the alleged (in the case of a Review Request, a Review Decision with a withdrawn 
+Review Request or a Review  Decision rejecting all the alleged irregularities) or 
+confirmed (even partly) irregularities.
+
+*Review Applicant Identifier (BT-808-Review)*
+
+This optional repeatable field allows the identification of the organisations that request the Review 
+or that appealed a previous decision (which could be any of the 2 parties, initial 
+requester or buyer). It should contain the technical identifier of the concerned 
+organisation.
+
+*Review Date (BT-787-Review)*
+
+This non-repeatable field is mandatory for Review Decision and Review Request. 
+For a Review Request, it represents the date the Request was submitted, and for a 
+Review Decision, the date the decision was made.
+
+*Review Title (BT-788-Review)*
+
+This multilingual field is mandatory and contains the title of the Review Request 
+or Review Decision.
+
+*Review Description (BT-789-Review)*
+
+This multilingual field is mandatory and contains the description or any other 
+relevant information of the Review Request or Review Decision.
+
+*Review Body Type (BT-799-Review)*
+
+This non-repeatable mandatory field identifies the type of the Review Body the 
+Review Request was submitted to (for a Review Request) or of the Review Body that 
+made the decision (for a Review Decision). It should contain a code of the https://op.europa.eu/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/review-body-type[review-body-type] codelist.
+
+*Review Body Identifier (BT-807-Review)*
+
+This optional non-repeatable field identifies the Review Body the Review Request 
+was submitted to (for a Review Request) or the Review Body that made the decision 
+(for a Review Decision). It should contain the technical identifier of that organisation.
+
+*Review Decision Type (BT-790-Review)*
+
+This repeatable field identifies the type of made decision and should 
+contain a code of the https://op.europa.eu/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/review-decision-type[review-decision-type] codelist.
+
+It is forbidden for a Review Request and a Review Decision when the Request has been 
+withdrawn. It is mandatory for a Review Decision when the Request has not been withdrawn.
+
+*Review Irregularity Type (BT-791-Review)*
+
+This repeatable field is mandatory for Review Request and Review Decision. It 
+should contain a code from the https://op.europa.eu/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/irregularity-type[irregularity-type] codelist.
+
+For a Review Request or a Review Decision for which the Request has been withdrawn or 
+rejected, this field should be used to list all the initially alleged irregularities.
+
+For a Review Decision for which at least part of the alleged irregularities have been 
+confirmed, this field should be used to list all the confirmed irregularities.
+
+*Review Remedy Type (BT-792-Review)*
+
+This repeatable field identifies the remedies requested in the Review Request or applied 
+by the Review Decision. It should contain a code from the https://op.europa.eu/web/eu-vocabularies/dataset/-/resource?uri=http://publications.europa.eu/resource/dataset/remedy-type[remedy-type] codelist.
+
+For a Review Decision, this field is mandatory when at least some alleged irregularities 
+have been confirmed and forbidden when none has been confirmed (should the request have 
+been withdrawn or the decision reject all the irregularities).
+
+This field is allowed for a Review Request and should be specified when requested remedies 
+were part of the Request.
+
+*Review Remedy Value (BT-793-Review)*
+
+This non-repeatable field is used to specify the requested (Review Request) or the determined 
+(Review Decision) remedy amount.
+
+It is only allowed when Review Remedy Type is specified.
+
+*Review URL (BT-794-Review)*
+
+This optional non-repeatable field allows the specification of a web address for the documents of the 
+Review Request or Review Decision.
+
+*Review Request Fee (BT-795-Review)*
+
+This optional field is only allowed for a Review Decision and allows the specification of the fee paid 
+for lodging the review request.
+
+*Review Request Withdrawn (BT-796-Review)*
+
+This indicator is only allowed for a Review Decision and allows the specification of whether the 
+Request has been withdrawn. It may only be set to "true" when no Decision has been made.
+
+*Review Request Withdrawn Date (BT-797-Review)*
+
+This field is mandatory when the Request has been withdrawn, else it is forbidden.
+
+*Review Request Withdrawn Reasons (BT-798-Review)*
+
+This optional multilingual field may only be specified when the Request has been withdrawn. 
+It allows details to be provided on the background reason that lead to the Request withdrawal.
+
+A sample mark-up extract is provided hereafter:
+
+[source,xml]
+----
+<efac:Appeals> 
+	<efac:AppealInformation>
+		<!-- Review Technical ID (BT-804) -->
+		<cbc:ID schemeName="review">REV-0001</cbc:ID>
+		<!-- Review Date (BT-787) -->
+		<cbc:Date>2024-02-26+02:00</cbc:Date>
+		<!-- Review Title (BT-788) -->
+		<cbc:Title languageID="ENG">Review request for attribution of Lot 2</cbc:Title>
+		<cbc:Title languageID="FRA">Demande de révision de l'attribution du lot 2</cbc:Title>
+		<!-- Review Description (BT-789) -->
+		<cbc:Description languageID="ENG">Given the deadline for ...</cbc:Description>
+		<cbc:Description languageID="FRA">Etant donnée la date limite ...</cbc:Description>
+		<!-- Review URL (BT-794) -->
+		<cbc:URI>https://review-request.com/rev/1227-hauzyx</cbc:URI>
+		<!-- Review Identifier (BT-784) -->
+		<efbc:AppealID>COMP/RR/92973-24</efbc:AppealID>
+		<!-- Review Request or Decision (BT-783) -->
+		<efbc:AppealStageCode listName="review-information-type">req</efbc:AppealStageCode>
+		<!-- Review Request Irregularity Type (BT-791) -->
+		<efac:AppealIrregularity>
+			<efbc:IrregularityTypeCode listName="irregularity-type">insuf-timl</efbc:IrregularityTypeCode>
+		</efac:AppealIrregularity>
+		<efac:AppealIrregularity>
+			<efbc:IrregularityTypeCode listName="irregularity-type">mod-inco</efbc:IrregularityTypeCode>
+		</efac:AppealIrregularity>
+		<!-- Review Notice Section Identifier (BT-786) -->
+		<efac:AppealedItem>
+			<cbc:ID>RES-0003</cbc:ID>
+		</efac:AppealedItem>
+		<efac:AppealedItem>
+			<cbc:ID>LOT-0002</cbc:ID>
+		</efac:AppealedItem>
+		<!-- Review Applicant Identifier (BT-808) -->
+		<!-- Orgs 13 & 15 appealing together -->
+		<efac:AppealingParty>
+			<cac:Party>
+				<cac:PartyIdentification>
+					<cbc:ID schemeName="organisation">ORG-0013</cbc:ID>
+				</cac:PartyIdentification>
+			</cac:Party>
+		</efac:AppealingParty>
+		<efac:AppealingParty>
+			<cac:Party>
+				<cac:PartyIdentification>
+					<cbc:ID schemeName="organisation">ORG-0015</cbc:ID>
+				</cac:PartyIdentification>
+			</cac:Party>
+		</efac:AppealingParty>
+		<efac:AppealProcessingParty>
+			<!-- Review Body Type (BT-799) -->
+			<efbc:AppealProcessingPartyTypeCode listName="review-body-type">1-inst</efbc:AppealProcessingPartyTypeCode>
+			<!-- Review Body Identifier (BT-807) -->
+			<!-- The Review Body the initial Review Request has been submitted to -->
+			<cac:Party>
+				<cac:PartyIdentification>
+					<cbc:ID schemeName="organisation">ORG-0023</cbc:ID>
+				</cac:PartyIdentification>
+			</cac:Party>
+		</efac:AppealProcessingParty>
+		<!-- Review Remedy Type (BT-792) -->
+		<efac:AppealRemedy>
+			<efbc:RemedyTypeCode listName="remedy-type">alt-penalty</efbc:RemedyTypeCode>
+		</efac:AppealRemedy>
+		<efac:AppealRemedy>
+			<efbc:RemedyTypeCode listName="remedy-type">damage</efbc:RemedyTypeCode>
+		</efac:AppealRemedy>
+	</efac:AppealInformation>
+	<efac:AppealInformation>
+		<!-- Review Technical Identifier (BT-804) -->
+		<cbc:ID schemeName="review">REV-0002</cbc:ID>
+		<!-- Review Date (BT-787) -->
+		<cbc:Date>2024-02-28+02:00</cbc:Date>
+		<!-- Review Title (BT-788) -->
+		<cbc:Title languageID="ENG">Rejection of the Review Request ...</cbc:Title>
+		<cbc:Title languageID="FRA">Rejet de la demande de révision ...</cbc:Title>
+		<!-- Review Description (BT-789) -->
+		<cbc:Description languageID="ENG">The Review requested by ...</cbc:Description>
+		<cbc:Description languageID="FRA">La demande de révision initiée par ...</cbc:Description>
+		<!-- Review Request Fee (BT-795) -->
+		<cbc:FeeAmount currencyID="EUR">9999</cbc:FeeAmount>
+		<!-- Review URL (BT-794) -->
+		<cbc:URI>http://my-court.com/decision/case-ABC</cbc:URI>
+		<!-- Review Identifier (BT-784) -->
+		<efbc:AppealID>2024/03/151-23 - Case Alpha ag. Omega</efbc:AppealID>
+		<!-- Review Remedy Value (BT-793) -->
+		<efbc:AppealRemedyValue currencyID="EUR">11499</efbc:AppealRemedyValue>
+		<!-- Review Request or Decision (BT-783) -->
+		<efbc:AppealStageCode listName="review-information-type">dec</efbc:AppealStageCode>
+		<!-- Previous Review Identifier (BT-785) -->
+		<efbc:PreviousAppealID>ABCD/9983 - ghs/JE</efbc:PreviousAppealID>
+		<!-- Review Request Irregularity Type (BT-791) -->
+		<efac:AppealIrregularity>
+			<efbc:IrregularityTypeCode listName="irregularity-type">insuf-timl</efbc:IrregularityTypeCode>
+		</efac:AppealIrregularity>
+		<!-- Review Notice Section Identifier (BT-786) -->
+		<efac:AppealedItem>
+			<cbc:ID>LOT-0002</cbc:ID>
+		</efac:AppealedItem>
+		<efac:AppealProcessingParty>
+			<!-- Review Body Type (BT-799) -->
+			<efbc:AppealProcessingPartyTypeCode listName="review-body-type">1-inst</efbc:AppealProcessingPartyTypeCode>
+			<!-- Review Body Identifier (BT-807) -->
+			<!-- The Review Body that made the decision -->
+			<cac:Party>
+				<cac:PartyIdentification>
+					<cbc:ID schemeName="organisation">ORG-0023</cbc:ID>
+				</cac:PartyIdentification>
+			</cac:Party>
+		</efac:AppealProcessingParty>
+		<!-- Review Decision Type (BT-790) -->
+		<efac:AppealDecision>
+			<efbc:DecisionTypeCode listName="review-decision-type">other</efbc:DecisionTypeCode>
+		</efac:AppealDecision>
+		<!-- Review Remedy Type (BT-792) -->
+		<efac:AppealRemedy>
+			<efbc:RemedyTypeCode listName="remedy-type">interim</efbc:RemedyTypeCode>
+		</efac:AppealRemedy>
+		<efac:AppealRemedy>
+			<efbc:RemedyTypeCode listName="remedy-type">set-aside</efbc:RemedyTypeCode>
+		</efac:AppealRemedy>
+	</efac:AppealInformation>
+	<efac:AppealInformation>
+		<!-- Another decision or request -->
+	</efac:AppealInformation>
+</efac:Appeals>
+
 ----

@@ -1,0 +1,1234 @@
+= Syntax summary
+:page-toclevels: 1
+
+Every construct of EFX and every built-in function, in the order of this reference, with the syntax given in its
+entry. The name of each construct links to its entry, which explains the parts of the syntax. The notation is
+explained in xref:efx:language-reference/index.adoc#intro-notation[Syntax notation].
+
+[[app-syntax-efx-expressions]]
+== EFX Expressions
+
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression]::
++
+----
+WITH <context> COMPUTE <expression>
+WITH <context>, <parameter-declaration>, … COMPUTE <expression>
+----
+
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector]::
++
+----
+WITH <context> SELECT <selection>
+WITH <context>, <parameter-declaration>, … SELECT <selection>
+----
+
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]::
++
+----
+<type>:$<name>
+<type>*:$<name>
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-text-literal[Text literal]::
++
+----
+'<characters>'
+"<characters>"
+{<uuid>}
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-number-literal[Number literal]::
++
+----
+<digits>
+<digits>.<digits>
+.<digits>
+-<number-literal>
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-indicator-literal[Indicator literal]::
++
+----
+TRUE
+FALSE
+ALWAYS
+NEVER
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-date-literal[Date literal]::
++
+----
+<year>-<month>-<day>Z
+<year>-<month>-<day>+<hours>:<minutes>
+<year>-<month>-<day>-<hours>:<minutes>
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-time-literal[Time literal]::
++
+----
+<hours>:<minutes>:<seconds>Z
+<hours>:<minutes>:<seconds>+<zone-hours>:<zone-minutes>
+<hours>:<minutes>:<seconds>-<zone-hours>:<zone-minutes>
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Duration literal]::
++
+----
+P<number>D
+P<number>W
+P<number>M
+P<number>Y
+-P<number>D
+-P<number>W
+-P<number>M
+-P<number>Y
+----
+
+xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[Sequence literal]::
++
+----
+[<literal>, <literal>, …]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference]::
++
+----
+<field-identifier>
+<field-identifier>[<condition>]
+<field-identifier>[at <position>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node reference]::
++
+----
+<node-identifier>
+<node-identifier>[<condition>]
+<node-identifier>[at <position>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference]::
++
+----
+<field-reference>/@<attribute-name>
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-absolute-reference[Absolute reference]::
++
+----
+/<field-identifier>
+/<field-identifier>[<condition>]
+/<node-identifier>
+/<node-identifier>[<condition>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]::
++
+----
+<field-reference>[<condition>]
+<node-reference>[<condition>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-context-override[Context override (`::`)]::
++
+----
+$<variable-name>::<field-reference>
+$<variable-name>::<node-reference>
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]::
++
+----
+<field>:<property>
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-linked-field-property[Linked field property]::
++
+----
+<field-identifier>:publicationDate
+<field-identifier>:justificationCode
+<field-identifier>:justificationDescription
+<field-identifier>:<linked-property>[<condition>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Privacy property]::
++
+----
+<field-identifier>:privacyCode
+<field-identifier>:isWithholdable
+<field-identifier>:wasWithheld
+<field-identifier>:isWithheld
+<field-identifier>:isDisclosed
+<field-identifier>:isMasked
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[Preferred language property]::
++
+----
+<field-reference>:preferredLanguage
+<field-reference>:preferredLanguageText
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-raw-value[Raw value]::
++
+----
+<field-reference>:rawValue
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-codelist-reference[Codelist reference]::
++
+----
+[...<codelist-identifier>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-variable-reference[Variable reference]::
++
+----
+$<variable-name>
+----
+
+xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]::
++
+----
+LET <type>:$<variable-name> = <expression>;
+LET <type>*:$<variable-name> = <sequence-expression>;
+<type>:$<variable-name> = <expression>
+<type>*:$<variable-name> = <sequence-expression>
+----
+
+xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[Context variable]::
++
+----
+WITH context:$<variable-name> = <node-context>
+WITH context:$<variable-name> = <field-context>
+WITH <variable-list>, context:$<variable-name> = <node-context>, <variable-list>
+----
+
+xref:efx:language-reference/expressions/variables.adoc#expr-dynamic-variable[Dynamic variable]::
++
+----
+LET dynamic:$<variable-name> = ?<function-name>(<argument>, <argument>, …);
+dynamic:$<variable-name> = ?<function-name>(<argument>, <argument>, …)
+----
+
+xref:efx:language-reference/expressions/variables.adoc#expr-iterator-variable[Iterator variable]::
++
+----
+<type>:$<variable-name> in <sequence>
+context:$<variable-name> in <node-context>
+context:$<variable-name> in <field-context>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators[Arithmetic operators]::
++
+----
+<number> + <number>
+<number> - <number>
+<number> * <number>
+<number> / <number>
+<number> % <number>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]::
++
+----
+<date> - <date>
+<date> + <duration>
+<duration> + <date>
+<date> - <duration>
+<duration> + <duration>
+<duration> - <duration>
+<number> * <duration>
+<duration> * <number>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators[Comparison operators]::
++
+----
+<value> == <value>
+<value> != <value>
+<value> < <value>
+<value> <= <value>
+<value> > <value>
+<value> >= <value>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-logical-operators[Logical operators]::
++
+----
+<condition> and <condition>
+<condition> or <condition>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-membership[Membership (`in`, `not in`)]::
++
+----
+<value> in <sequence>
+<value> not in <sequence>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pattern matching (`like`)]::
++
+----
+<text> like <pattern>
+<text> not like <pattern>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-presence[Presence (`is present`)]::
++
+----
+<reference> is present
+<reference> is not present
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-emptiness[Emptiness (`is empty`)]::
++
+----
+<sequence> is empty
+<sequence> is not empty
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-uniqueness[Uniqueness (`is unique in`)]::
++
+----
+<value> is unique in <sequence>
+<value> is not unique in <sequence>
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-duplicates[Duplicates (`has duplicates`, `has no duplicates`)]::
++
+----
+<sequence> has duplicates
+<sequence> has no duplicates
+----
+
+xref:efx:language-reference/expressions/operators.adoc#expr-parentheses-and-precedence[Parentheses and precedence]::
++
+----
+( <expression> )
+----
+
+xref:efx:language-reference/expressions/conditional.adoc#expr-conditional-expression[Conditional expression]::
++
+----
+if <condition> then <value-if-true> else <value-if-false>
+----
+
+xref:efx:language-reference/expressions/sequences.adoc#expr-sequence-construction[Sequence construction]::
++
+----
+[<value>]
+[<value>, <value>, …]
+<field-reference>
+<codelist-reference>
+<variable-reference>
+<iteration>
+<function-call>
+( <sequence> )
+----
+
+xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]::
++
+----
+<sequence>[at <position>]
+----
+
+xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]::
++
+----
+for <iterator> return <expression>
+for <iterator> return distinct <expression>
+for <iterator>, <iterator>, … return <expression>
+for <iterator>, <iterator>, … return distinct <expression>
+----
+
+xref:efx:language-reference/expressions/sequences.adoc#expr-quantified-expression[Quantified expression]::
++
+----
+every <iterator> satisfies <condition>
+some <iterator> satisfies <condition>
+every <iterator>, <iterator>, … satisfies <condition>
+some <iterator>, <iterator>, … satisfies <condition>
+----
+
+xref:efx:language-reference/expressions/function-calls.adoc#expr-built-in-function-call[Built-in function call]::
++
+----
+<function-name>()
+<function-name>(<argument>)
+<function-name>(<argument>, <argument>, …)
+----
+
+xref:efx:language-reference/expressions/function-calls.adoc#expr-user-defined-function-call[User-defined function call]::
++
+----
+?<function-name>()
+?<function-name>(<argument>)
+?<function-name>(<argument>, <argument>, …)
+----
+
+xref:efx:language-reference/expressions/function-calls.adoc#expr-dynamic-function-call[Dynamic function call]::
++
+----
+?<function-name>()
+?<function-name>(<argument>)
+?<function-name>(<argument>, <argument>, …)
+----
+
+[[app-syntax-efx-templates]]
+== EFX Templates
+
+xref:efx:language-reference/templates/template-file.adoc#tpl-template-file[Template file]::
++
+----
+<global-declaration>
+…
+--- TEMPLATE <template-name> ---
+…
+--- MAIN ---
+<template-line>
+…
+--- HEADER ---
+<header-line>
+…
+--- SUMMARY ---
+<template-line>
+…
+--- NAVIGATION ---
+<template-line>
+…
+----
+
+xref:efx:language-reference/templates/template-file.adoc#tpl-include-directive[Include directive]::
++
+----
+#include "<path>"
+#include "<path>";
+----
+
+xref:efx:language-reference/templates/template-file.adoc#tpl-comments-and-blank-lines-in-templates[Comments and blank lines in templates]::
++
+----
+// <comment>
+----
+
+xref:efx:language-reference/templates/declarations.adoc#tpl-global-variable[Global variable]::
++
+----
+LET <type>:$<variable-name> = <expression>;
+----
+
+xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-declaration[Dictionary declaration]::
++
+----
+LET $<dictionary-name> INDEX <field> BY <key>;
+----
+
+xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[Dictionary lookup]::
++
+----
+$<dictionary-name>[<key>]
+----
+
+xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[User-defined function declaration]::
++
+----
+LET <return-type>:?<function-name>(<parameter>, <parameter>, …) = <expression>;
+LET <return-type>:?<function-name>() = <expression>;
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Template line]::
++
+----
+WITH <context-declaration> DISPLAY <template>;
+WITH <context-declaration> <conditional-display>;
+DISPLAY <template>;
+<conditional-display>;
+WITH <context-declaration> <template-invocation>;
+<template-invocation>;
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-indentation[Indentation]::
++
+----
+<template-line>
+<indent><template-line>
+<indent><indent><template-line>
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-heading[Heading]::
++
+----
+<indentation><number> <rest-of-template-line>
+<indentation>? <rest-of-template-line>
+<indentation># <rest-of-template-line>
+<indentation>#<tag> <rest-of-template-line>
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-bulleted-line[Bulleted line]::
++
+----
+<indentation>* <rest-of-template-line>
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration]::
++
+----
+WITH <context>
+WITH <context>, <variable-initialiser>, <variable-initialiser>, …
+WITH <variable-initialiser>, <variable-initialiser>, …, <context>
+WITH <variable-initialiser>, …, <context>, <variable-initialiser>, …
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-display[`DISPLAY`]::
++
+----
+DISPLAY <template>
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]::
++
+----
+DISPLAY <caption>: <content>
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]::
++
+----
+WHEN <condition> DISPLAY <template> … OTHERWISE DISPLAY <template>
+WHEN <condition> DISPLAY <template> … OTHERWISE <template>
+WHEN <condition> INVOKE <template-name>(<argument>, …) … OTHERWISE INVOKE <template-name>(<argument>, …)
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]::
++
+----
+INVOKE <template-name>(<argument>, <argument>, …)
+INVOKE <template-name>()
+WHEN <condition> INVOKE <template-name>(<argument>, …) … OTHERWISE INVOKE <template-name>(<argument>, …)
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-line-terminator-and-line-joining[Line terminator and line joining]::
++
+----
+<template-line>;
+<text> \
+<continued-text>
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-text[Text]::
++
+----
+<characters>
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-escape-sequences-and-character-references[Escape sequences and character references]::
++
+----
+&<entity-name>;
+&#<decimal-number>;
+&#x<hexadecimal-number>;
+\<character>
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-line-break[Line break]::
++
+----
+<fragment>\n<fragment>
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]::
++
+----
+${<expression>}
+${<expression>|<format-option>}
+$value
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]::
++
+----
+#{<asset-type>|<label-type>|<asset-id>}
+#{<label-type>|<business-term-id>}
+#{<label-type>|<field-id>}
+#{<label-type>}
+#{<field-id>}
+#{${<label-identifier-expression>}}
+#{${<label-type-expression>}|<business-term-id>}
+#{${<label-type-expression>}|<field-id>}
+#{${<asset-type-expression>}|<label-type>|<asset-id>}
+#value
+----
+
+xref:efx:language-reference/templates/content.adoc#tpl-hyperlink[Hyperlink]::
++
+----
+<text>@{<url>}
+<label-block>@{<url>}
+<expression-block>@{<url>}
+----
+
+xref:efx:language-reference/templates/sections.adoc#tpl-template-section[Template section]::
++
+----
+--- TEMPLATE <template-name> ---
+LET <parameter>, <parameter>, …;
+<template-line>
+…
+----
+
+xref:efx:language-reference/templates/sections.adoc#tpl-main-section[Main section]::
++
+----
+--- MAIN ---
+<template-line>
+…
+----
+
+xref:efx:language-reference/templates/sections.adoc#tpl-header-section[Header section]::
++
+----
+--- HEADER ---
+#HEADING <heading-display>;
+#SUBHEADING <heading-display>;
+#TITLE <normal-display>;
+#COUNTRY <normal-display>;
+#MAIN-CLASSIFICATION <normal-display>;
+#MAIN-NATURE <normal-display>;
+#FORM-TYPE <normal-display>;
+#NOTICE-TYPE <normal-display>;
+#PUBLICATION-NUMBER <normal-display>;
+#OJ-ISSUE <normal-display>;
+#PUBLICATION-DATE <normal-display>;
+<normal-line>
+…
+----
+
+xref:efx:language-reference/templates/sections.adoc#tpl-summary-section[Summary section]::
++
+----
+--- SUMMARY ---
+<template-line>
+…
+----
+
+xref:efx:language-reference/templates/sections.adoc#tpl-navigation-section[Navigation section]::
++
+----
+--- NAVIGATION ---
+<template-line>
+…
+----
+
+[[app-syntax-efx-rules]]
+== EFX Rules
+
+xref:efx:language-reference/rules/rules-file.adoc#rul-rules-file[Rules file]::
++
+----
+<include-directive> …
+<api-endpoint-declaration> …
+<global-declaration> …
+<validation-stage> …
+----
+
+xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive]::
++
+----
+#include "<path>"
+#include "<path>";
+----
+
+xref:efx:language-reference/rules/declarations.adoc#rul-api-endpoint-declaration[API endpoint declaration]::
++
+----
+ENDPOINT "<endpoint-name>";
+ENDPOINT "<endpoint-name>" AT "<url>";
+----
+
+xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]::
++
+----
+LET dynamic:?<function-name>(<parameters>) CALL API;
+LET dynamic:?<function-name>(<parameters>) CALL API "<endpoint-name>";
+LET dynamic:?<function-name>(<parameters>) CALL API "<endpoint-name>" ON ERROR WARN "<label-identifier>";
+LET dynamic:?<function-name>(<parameters>) CALL API "<endpoint-name>" ON ERROR REJECT "<label-identifier>";
+----
+
+xref:efx:language-reference/rules/declarations.adoc#rul-global-variable[Global variable]::
++
+----
+LET <type>:$<variable-name> = <expression>;
+LET dynamic:$<variable-name> = ?<function-name>(<arguments>);
+----
+
+xref:efx:language-reference/rules/validation-stages.adoc#rul-validation-stage[Validation stage]::
++
+----
+---- STAGE <stage-identifier> ----
+<stage-variable> …
+<rule-set> …
+----
+
+xref:efx:language-reference/rules/validation-stages.adoc#rul-stage-variable[Stage variable]::
++
+----
+LET <type>:$<variable-name> = <expression>;
+LET dynamic:$<variable-name> = ?<function-name>(<arguments>);
+----
+
+xref:efx:language-reference/rules/rule-sets.adoc#rul-rule-set[Rule-set]::
++
+----
+<with-clause> <rule> …
+<with-clause> <conditional-rule> … <fallback-rule>
+----
+
+xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]::
++
+----
+WITH <context>
+WITH <variable>, …, <context>
+WITH <context>, <variable>, …
+WITH <variable>, …, <context>, <variable>, …
+WITH EVERY <context>
+WITH EVERY <variable>, …, <context>, <variable>, …
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-rule[Rule]::
++
+----
+<test> AS <severity> <rule-identifier> FOR <target> IN <notice-subtypes>;
+<test> AS <severity> <rule-identifier> FOR <target> IN <notice-subtypes> SCOPE <scope>;
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-when-clause[`WHEN` clause]::
++
+----
+WHEN <precondition> ASSERT <condition> <other-clauses>
+WHEN <precondition> REPORT <condition> <other-clauses>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-assert-clause[`ASSERT` clause]::
++
+----
+ASSERT <condition>
+ASSERT <semantic-assertion>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-semantic-assertion[Semantic assertion]::
++
+----
+ASSERT IS NOT EMPTY
+ASSERT IS NOT PRESENT
+ASSERT NOT REPEATED
+ASSERT NOT MODIFIED VIA <condition>
+ASSERT NOT ADDED VIA <condition>
+ASSERT NOT REMOVED VIA <condition>
+ASSERT OCCURS <comparison-operator> <integer>
+ASSERT OCCURS BETWEEN <integer> AND <integer>
+ASSERT LENGTH <comparison-operator> <integer>
+ASSERT LENGTH BETWEEN <integer> AND <integer>
+ASSERT VALUE <comparison-operator> <number>
+ASSERT VALUE BETWEEN <number> AND <number>
+ASSERT IN [...<codelist-identifier>]
+ASSERT LIKE '<pattern>'
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-report-clause[`REPORT` clause]::
++
+----
+REPORT <condition>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-otherwise-clause[`OTHERWISE` clause]::
++
+----
+OTHERWISE ASSERT <condition> <other-clauses>
+OTHERWISE ASSERT <semantic-assertion> <other-clauses>
+OTHERWISE REPORT <condition> <other-clauses>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]::
++
+----
+AS ERROR <rule-identifier>
+AS WARNING <rule-identifier>
+AS INFO <rule-identifier>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]::
++
+----
+FOR <field-identifier>
+FOR <node-identifier>
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-in-clause[`IN` clause]::
++
+----
+IN *
+IN ANY
+IN <notice-subtypes>, <notice-subtypes>, …
+----
+
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-scope-clause[`SCOPE` clause]::
++
+----
+SCOPE @PRE
+SCOPE @POST
+SCOPE #<flag>
+SCOPE @PRE #<flag>
+SCOPE @POST #<flag>
+SCOPE #<flag> @PRE
+SCOPE #<flag> @POST
+----
+
+[[app-syntax-built-in-functions]]
+== Built-in functions
+
+xref:efx:language-reference/functions/conversion.adoc#fn-text[text]::
++
+----
+text(<number>) → text
+text(<indicator>) → text
+text(<date>) → text
+text(<time>) → text
+text(<duration>) → text
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-number[number]::
++
+----
+number(<text>) → number
+number(<indicator>) → number
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-indicator[indicator]::
++
+----
+indicator(<number>) → indicator
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-date[date]::
++
+----
+date(<text>) → date
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-time[time]::
++
+----
+time(<text>) → time
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration]::
++
+----
+day-time-duration(<text>) → duration
+----
+
+xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration]::
++
+----
+year-month-duration(<text>) → duration
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length]::
++
+----
+string-length(<text>) → number
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring]::
++
+----
+index-of-substring(<text>, <substring>) → number
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-substring[substring]::
++
+----
+substring(<text>, <start>) → text
+substring(<text>, <start>, <length>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-substring-before[substring-before]::
++
+----
+substring-before(<text>, <delimiter>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-substring-after[substring-after]::
++
+----
+substring-after(<text>, <delimiter>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-concat[concat]::
++
+----
+concat(<text>) → text
+concat(<text>, <text>, …) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-string-join[string-join]::
++
+----
+string-join(<sequence>, <separator>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-repeat[repeat]::
++
+----
+repeat(<text>, <count>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-upper-case[upper-case]::
++
+----
+upper-case(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-lower-case[lower-case]::
++
+----
+lower-case(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-capitalize-first[capitalize-first]::
++
+----
+capitalize-first(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-normalize-space[normalize-space]::
++
+----
+normalize-space(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-trim[trim]::
++
+----
+trim(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-trim-left[trim-left]::
++
+----
+trim-left(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-trim-right[trim-right]::
++
+----
+trim-right(<text>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-pad-left[pad-left]::
++
+----
+pad-left(<text>, <length>, <padding>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-pad-right[pad-right]::
++
+----
+pad-right(<text>, <length>, <padding>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-replace[replace]::
++
+----
+replace(<text>, <search>, <replacement>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-replace-regex[replace-regex]::
++
+----
+replace-regex(<text>, <pattern>, <replacement>) → text
+----
+
+xref:efx:language-reference/functions/text.adoc#fn-url-encode[url-encode]::
++
+----
+url-encode(<text>) → text
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-absolute[absolute]::
++
+----
+absolute(<number>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-round[round]::
++
+----
+round(<number>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-round-down[round-down]::
++
+----
+round-down(<number>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-round-up[round-up]::
++
+----
+round-up(<number>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-sum[sum]::
++
+----
+sum(<sequence>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-min[min]::
++
+----
+min(<sequence>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-max[max]::
++
+----
+max(<sequence>) → number
+----
+
+xref:efx:language-reference/functions/numeric.adoc#fn-average[average]::
++
+----
+average(<sequence>) → number
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-not[not]::
++
+----
+not(<condition>) → indicator
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]::
++
+----
+contains(<text>, <substring>) → indicator
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-starts-with[starts-with]::
++
+----
+starts-with(<text>, <prefix>) → indicator
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-ends-with[ends-with]::
++
+----
+ends-with(<text>, <suffix>) → indicator
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-empty[empty]::
++
+----
+empty(<text>) → indicator
+----
+
+xref:efx:language-reference/functions/indicator.adoc#fn-sequence-equal[sequence-equal]::
++
+----
+sequence-equal(<sequence-1>, <sequence-2>) → indicator
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date]::
++
+----
+current-date() → date
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time]::
++
+----
+current-time() → time
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration]::
++
+----
+add-duration(<date>, <duration>) → date
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration]::
++
+----
+subtract-duration(<date>, <duration>) → date
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year]::
++
+----
+year(<date>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month]::
++
+----
+month(<date>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day]::
++
+----
+day(<date>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[hours]::
++
+----
+hours(<time>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[minutes]::
++
+----
+minutes(<time>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds]::
++
+----
+seconds(<time>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]::
++
+----
+years(<duration>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months]::
++
+----
+months(<duration>) → number
+----
+
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]::
++
+----
+days(<duration>) → number
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-count[count]::
++
+----
+count(<sequence>) → number
+count(<node-reference>) → number
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-count-duplicates[count-duplicates]::
++
+----
+count-duplicates(<sequence>) → number
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-distinct-values[distinct-values]::
++
+----
+distinct-values(<sequence>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-get-duplicates[get-duplicates]::
++
+----
+get-duplicates(<sequence>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-value-union[value-union]::
++
+----
+value-union(<sequence-1>, <sequence-2>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-value-intersect[value-intersect]::
++
+----
+value-intersect(<sequence-1>, <sequence-2>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-value-except[value-except]::
++
+----
+value-except(<sequence-1>, <sequence-2>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort]::
++
+----
+sort(<sequence>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-reverse[reverse]::
++
+----
+reverse(<sequence>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-subsequence[subsequence]::
++
+----
+subsequence(<sequence>, <start>) → sequence
+subsequence(<sequence>, <start>, <length>) → sequence
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]::
++
+----
+index-of(<sequence>, <value>) → number
+----
+
+xref:efx:language-reference/functions/sequence.adoc#fn-split[split]::
++
+----
+split(<text>, <delimiter>) → text*
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-format-number[format-number]::
++
+----
+format-number(<number>, <picture>) → text
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short]::
++
+----
+format-short(<date>) → text
+format-short(<time>) → text
+format-short(<date>, <time>) → text
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[format-medium]::
++
+----
+format-medium(<date>) → text
+format-medium(<time>) → text
+format-medium(<date>, <time>) → text
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long]::
++
+----
+format-long(<date>) → text
+format-long(<time>) → text
+format-long(<date>, <time>) → text
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language[preferred-language]::
++
+----
+preferred-language(<field>) → text
+----
+
+xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language-text[preferred-language-text]::
++
+----
+preferred-language-text(<field>) → text
+----

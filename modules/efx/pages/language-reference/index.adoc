@@ -1,0 +1,149 @@
+= EFX Language Reference
+:page-toclevels: 1
+
+The eForms Expression Language (EFX) is the language of the eForms SDK for three tasks: computing values from the data
+of a notice, validating notices, and displaying them. This reference describes the language construct by construct:
+what each construct is for, how you write it, what it does, and which restrictions apply.
+
+The reference is for everyone who reads or writes EFX: the authors and reviewers of validation rules and view
+templates, the developers of eForms applications, and anyone who wants to understand an EFX expression of the SDK. You
+do not need to know XPath or any programming language to use it.
+
+This reference describes EFX-2, the version of the language that comes with eForms SDK 2.
+
+[[intro-flavours]]
+== The three flavours of EFX
+
+EFX comes in three flavours, each with its own purpose:
+
+EFX Expressions::
+An expression computes a value from the data of a notice: a text, a number, a date, or whether a condition is met.
+You use expressions on their own, for example in the field metadata of the SDK to state when a field is mandatory,
+and inside the other two flavours.
+
+EFX Templates::
+A template file describes how a notice is displayed: which information is shown, in which order and hierarchy, and
+with which labels. The view templates of the SDK are written in EFX Templates.
+
+EFX Rules::
+A rules file describes how a notice is validated: which conditions the data must meet, at which validation stage, for
+which notice subtypes, and how serious each problem is. The validation rules of the SDK are written in EFX Rules.
+
+Templates and rules both add constructs of their own to the syntax of expressions. All three flavours share the same
+foundations: how you refer to the data of a notice, the context from which an expression is read, and the data types.
+
+[[intro-organisation]]
+== How this reference is organised
+
+xref:efx:language-reference/foundations/lexical-structure.adoc[Foundations]::
+What the three flavours share: how EFX text is written, how the data of a notice is organised, the context, the data
+types and type checking.
+
+xref:efx:language-reference/expressions/expression-forms.adoc[Expressions]::
+The constructs of EFX Expressions: the forms of an expression, literals, references to the data of a notice,
+variables, operators, conditional expressions, sequences and iteration, function calls, and regular expressions.
+
+xref:efx:language-reference/functions/index.adoc[Built-in functions]::
+All the functions of the language, in groups, with an alphabetical list.
+
+xref:efx:language-reference/templates/template-file.adoc[Templates]::
+The constructs of EFX Templates: the structure of a template file, declarations, sections, template lines and the
+content of a line.
+
+xref:efx:language-reference/rules/rules-file.adoc[Rules]::
+The constructs of EFX Rules: the structure of a rules file, declarations, validation stages, rule-sets and the
+clauses of a rule.
+
+Appendices::
+xref:efx:language-reference/appendices/operator-precedence.adoc[Operator precedence],
+xref:efx:language-reference/appendices/type-conversions.adoc[Type conversions],
+xref:efx:language-reference/appendices/syntax-summary.adoc[Syntax summary],
+xref:efx:language-reference/appendices/keywords.adoc[Keywords],
+xref:efx:language-reference/appendices/changes-from-efx-1.adoc[Changes from EFX-1],
+xref:efx:language-reference/appendices/glossary.adoc[Glossary] and an alphabetical
+xref:efx:language-reference/appendices/index-of-terms.adoc[Index].
+
+[[intro-entries]]
+== How to read an entry
+
+Each construct, operator and function has its own entry, and all entries have the same structure:
+
+* a sentence that says what the construct is and what it is for;
+* *Syntax*: the forms in which you write the construct (see <<intro-notation>>);
+* the meaning of each part of the syntax;
+* a description of what the construct does: its context, its types, how it is evaluated and what it gives;
+* *Restrictions*: what is not allowed;
+* *Examples*. When the context of an example does not matter, the example shows the expression on its own. When it
+  matters, the example shows a complete expression with its context: `WITH <context> COMPUTE <expression>`;
+* a note labelled *EFX-1*, when the construct differs from EFX-1;
+* *See also*: related entries.
+
+[[intro-notation]]
+== Syntax notation
+
+A syntax block shows how you write a construct:
+
+* Keywords, symbols and punctuation appear exactly as you write them in EFX, for example `WITH`, `COMPUTE`, `${` and
+  `;`.
+* A name between angle brackets, such as `<expression>`, stands for a part that is explained below the syntax block or
+  in another entry.
+* When a part is optional, or when there are alternatives, each form appears on a line of its own. Square brackets and
+  parentheses always belong to EFX itself.
+* The ellipsis `…` means that you can repeat the part before it. It is a single character, not the three dots `+...+`
+  that EFX uses in codelist references.
+
+Keywords appear in the case that EFX requires: the keywords of statements, such as `WITH` and `ASSERT`, in upper
+case, and the keywords of expressions, such as `and` and `every`, in lower case (see
+xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitivity[Case sensitivity]).
+
+[[intro-example-fields]]
+== Fields and nodes used in the examples
+
+The examples use a small set of fields and nodes made for illustration, not real eForms fields. Their identifiers
+include the data type of the field, so you can see the type of every value in an example at once. The EFX Toolkit uses
+the same fields for its own tests, and every example in this reference has been checked with the toolkit.
+
+The nodes form the following hierarchy. A repeatable node can occur more than once in a notice.
+
+----
+ND-Root
+├── ND-SubNode
+│   ├── ND-SubSubNode
+│   ├── ND-SubSubNode2
+│   ├── ND-RepeatableInSubNode            (repeatable)
+│   └── ND-RepeatableInSubNode2           (repeatable)
+└── ND-RepeatableNode                     (repeatable)
+    ├── ND-NonRepeatableSubNode
+    │   └── ND-RepeatableSubSubNode       (repeatable)
+    ├── ND-NonRepeatableSubNode2
+    ├── ND-RepeatableInRepeatableNode     (repeatable)
+    └── ND-RepeatableInRepeatableNode2    (repeatable)
+----
+
+Field identifiers have the form `BT-<n>-<type>`. The number shows where the field is, and so whether a reference to
+it from the root gives a single value (scalar) or a sequence of values:
+
+[cols="1,2,2"]
+|===
+| Fields | Located in | From the root, a reference gives
+
+| `BT-00-…` | `ND-Root` | a single value
+| `BT-11-…`, `BT-12-…` | `ND-SubSubNode`, `ND-SubSubNode2` | a single value
+| `BT-13-…`, `BT-14-…` | `ND-RepeatableInSubNode`, `ND-RepeatableInSubNode2` | a sequence
+| `BT-21-…`, `BT-22-…` | `ND-NonRepeatableSubNode`, `ND-NonRepeatableSubNode2` | a sequence (their ancestor repeats)
+| `BT-23-…`, `BT-24-…` | `ND-RepeatableInRepeatableNode`, `ND-RepeatableInRepeatableNode2` | a sequence
+| `BT-25-…` | `ND-RepeatableSubSubNode` | a sequence
+|===
+
+The last part of the identifier gives the type. For example, `BT-00-Text`, `BT-00-Number`, `BT-00-Indicator`,
+`BT-00-StartDate`, `BT-00-StartTime`, `BT-00-Duration`, `BT-00-Code` and `BT-00-Text-Multilingual` are fields of
+`ND-Root`, and `BT-13-Text` is a text field of the repeatable node `ND-RepeatableInSubNode`.
+
+[[intro-versions]]
+== Versions
+
+EFX-1 is the version of the language that SDK 1 uses. EFX-2 extends it with many constructs. In a few places, EFX-2
+also changes EFX-1, to make the language more precise and to detect more errors, so you must adapt some EFX-1
+expressions. When an entry differs from EFX-1, a note labelled *EFX-1* says how. An entry without such a note works as
+in EFX-1. The appendix xref:efx:language-reference/appendices/changes-from-efx-1.adoc[Changes from EFX-1] lists the
+changes that are not backward compatible.
