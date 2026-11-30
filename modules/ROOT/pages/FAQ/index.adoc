@@ -831,29 +831,23 @@ For BT-500 (Organisation Name), multilingual capability depends on context:
 * *BT-500-Business* – Only allowed for X01 and X02 notice type forms. As these are Business Registration Information Notice forms, only one Business Name is allowed.
 --
 
-How does BG-8 “Not Immediately Published” work in practice?::
+How does withholding information from publication work in eForms?::
 +
 --
-BG-8 defines how certain data in eForms can be temporarily withheld from publication.
+Starting with eForms SDK 1.16, information is withheld from publication by selecting one or more *Undisclosed Information Groups* at notice level. Each selected group applies to all relevant instances of its fields in the notice.
 
-When a field is marked as “Not Immediately Published,” its structure remains in the XML, but the actual value is masked in TED’s public outputs:
+* *BT-195 – Undisclosed Information Group.* Identifies the groups to withhold using the `undisclosed-data-group` codelist.
+* *BT-197 – Non-disclosure Justification Code.* Gives the mandatory reason for withholding the information, using the `non-publication-justification` codelist. The same reason applies to all selected groups.
+* *BT-196 – Non-disclosure Justification Additional Information.* Lets the buyer provide optional details about the reason.
+* *BT-198 – Disclosure Date.* Lets the buyer choose a future date up to five years after submission. The same date applies to all selected groups.
 
-* text fields appear as “unpublished”
-* numeric fields appear as “-1”
-* dates appear as “unpublished”
+If a disclosure date is provided, the notice is republished on TED when that date is reached, making the withheld information visible. The republished notice keeps the same Notice Identifier and receives a new Notice Publication Number. If no date is provided, the information remains undisclosed.
 
-The relevant business terms are:
+*Example.* If the buyer selects the *Withheld notice value* group (`not-valu`), the value of all contracts awarded in the notice (BT-161) is withheld. In English, the Results section displays *“Value of all contracts awarded in this notice: undisclosed”*. If a disclosure date is set, the value becomes visible when the notice is republished.
 
-* *BT-195 Unpublished Identifier* – indicates which field is unpublished via a codelist (file: `non-publication-identifier.gc`)
-* *BT-197 Reason for non-publication* – mandatory justification
-* *BT-196 Description of non-publication* – optional explanatory text
-* *BT-198 Unpublished Accessibility Date* – optional date when the real value will be made public
+*Earlier SDK versions.* Through SDK 1.15, the *Not Immediately Published* mechanism applied to individual field instances. Each withheld instance could have its own justification and disclosure date.
 
-If a date is given in BT-198, the Publications Office will automatically republish the notice once that date is reached, revealing the actual data. If no date is provided, the information remains unpublished permanently.
-
-Each republication keeps the same Notice ID but receives a new Publication ID. The Unpublished Accessibility Date must be between 2 days and 10 years after the Dispatch Date (BT-05).
-
-Example: If the framework value (BT-118) is unpublished, it will appear as “unpublished” on TED until the date in BT-198 is reached, after which the notice is republished with the value visible.
+See https://docs.ted.europa.eu/eforms/latest/schema/withheld-publication.html[Withheld publication of information in the eForms schema] and https://ted.europa.eu/en/simap/undisclosed[Undisclosed information on TED].
 --
 
 How does BT-702 Notice Official Language work?::
