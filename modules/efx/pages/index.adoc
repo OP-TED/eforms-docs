@@ -1,56 +1,76 @@
-= eForms Expression Language
+= eForms Expression Language (EFX)
 
-The eForms Expression Language (EFX) is a domain specific language used to formally express and communicate the eForms business rules.
+The eForms Expression Language (EFX) is the language of the eForms SDK for three tasks: computing values from the data
+of a notice, validating notices, and displaying them.
 
-== Needs covered by EFX
-Every business rule is associated with a logical condition that determines whether the rule is applicable or not in a certain situation. Moreover, every business rule involves an additional logical operation to determine whether the rule is respected or not. While some of these logical operations are simple enough to be defined indirectly, many of them require a formal language that allows for ad hoc calculations as well as logical operations. EFX is used therefore to express non-trivial logical operations necessary for notice validation.
+An EFX expression names the data of a notice by the identifiers of the fields and nodes of the SDK, such as
+`BT-21-Procedure`, not by the structure of the XML document. So expressions are short, and they stay valid when the
+XML structure of the notice changes. Each expression is read from a place in the notice, its
+context, so a reference to a field gives the value that belongs to that place. EFX is also typed: every value has a
+data type, such as text, number or date, and the types are checked before any notice is read.
 
-Additionally, EFX is used to define templates for notice visualisation. The visual structure of a notice is not the same as the physical structure of the XML file. Moreover, in many cases, combining values of several fields is necessary to visualise a particular piece of information. The templating features of EFX allow us to overcome these difficulties in defining and maintaining correct and reusable notice visualisation templates.
+EFX does not run on its own. Applications translate it into a language that they can run, such as XPath, XSLT or
+Schematron. They usually translate it once, when they import a new version of the SDK, and not each time they process
+a notice.
 
-== EFX 2
-EFX 2 extends the language with additional capabilities while maintaining backward compatibility with existing EFX expressions and templates. A small number of breaking changes exist, most notably in type casting syntax and codelist referencing.
+== The three flavours of EFX
 
-EFX 2 introduces *EFX Rules files*, a new file type specifically designed for defining validation rules. Rules files use a declarative syntax to express validation logic that can be transpiled to Schematron, Javascript, and other validation engines. Validation rules are organised by validation stage, validation context, target field or node, and target notice subtype.
+EFX comes in three flavours, one for each task:
 
-EFX 2 also enhances notice visualisation templates with support for *callable templates* that can be reused throughout a template file, *conditional rendering* to display different content based on conditions, and *dictionaries* for efficient key-value lookups. Global variables and functions can now be declared at the file level, making it easier to share logic across templates and rules. 
+EFX Expressions::
+Expressions compute a value from the data of a notice. You use them on their own, and inside the other two flavours.
 
-== Why create a DSL
-We decided to develop a domain specific language (DSL) to cover these needs, as it would allow us to use a language that was simple to read and write, as well as unambiguous in our domain, while being expressive enough to cover all our present and future needs. At the same time a DSL allows the Publications Office as well as the diverse ecosystem of eSenders, to create parsers and translators targeting several different development and runtime environments.
+EFX Templates::
+Template files describe how a notice is displayed.
 
-== Features of EFX
-* First and foremost, EFX supports the definition of expressions that involve references to eForms fields, nodes and codelists. Fields and nodes are referenced using their identifiers as defined in the eForms SDK.
-* EFX supports all the data types used in eForms and provides operators and functions to manipulate them.
-* Crucially, EFX is also context sensitive and manages implicit context changes as necessary allowing for simpler expressions.
-* The syntax of EFX expressions is inspired by XPath; however, it is simpler to read, write and translate. 
-* Apart from writing expressions, EFX allows the creation of templates that can be translated to any markup language such as XSLT. 
-* EFX templates allow the hierarchical grouping and positioning of visual elements including simplified referencing of labels (translations), field values and EFX expressions.
+EFX Rules::
+Rules files describe how a notice is validated.
 
-== How to parse EFX
+The xref:efx:language-reference/index.adoc#intro-flavours[EFX Language Reference] describes each flavour in detail.
 
-EFX is defined using ANTLR v4. https://www.antlr.org[ANTLR] is a well established parser generator that can generate parsers in Java, C#, Python, JavaScript, Go, C++, Swift, PHP and DART. 
+== EFX in the SDK
 
-To create an EFX parser you need the EFX grammar (included in the eForms SDK), as well as the ANTLR developer tools targeting your development environment.
+[cols="1,3"]
+|===
+| Where | What
 
-ANTLR will generate for you, in the target language of your choice, the source code of an EFX lexical analyser and parser. It will also generate a listener and/or visitor base class, which you should extend to create translators that can translate EFX expressions to the scripting language of your choice (one that your eForms application can execute). 
+| `fields/fields.json`
+| The conditions and assertions of the field constraints, for example the conditions under which a field is
+mandatory or forbidden. Each of them is a single expression (see
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression] and
+xref:fields:index.adoc[Field metadata]).
 
-For our own needs at the Publications Office we have developed translators that translate EFX expressions to XPath, and EFX templates to XSLT. These translators are available in Github for you to reuse, improve or use as an inspiration for creating your own.
+| `view-templates`
+| The view templates, written in EFX Templates (see xref:viewer-templates:index.adoc[View Templates]).
 
-== EFX Resources
+| `validation`
+| The validation rules, written in EFX Rules.
 
-https://github.com/OP-TED/eForms-SDK/tree/main/efx-grammar[EFX grammar]::
-The EFX grammar is available in the https://github.com/OP-TED/eForms-SDK[eForms SDK]. The grammar is defined as an ANTLR v4 grammar.
+| `efx-grammar`
+| The grammar of the language (see xref:efx:efx-grammar.adoc[EFX grammar]).
+|===
 
-https://github.com/OP-TED/efx-toolkit-java[EFX Parser and Translators in Java]::
-The parser and translators that we have created for our own needs are available in https://github.com/OP-TED/efx-toolkit-java[Github]. Our EFX Expression Translator translates EFX expressions to XPath. The translator is also designed in a way that allows you to reuse it for translating to other target languages.
+== Documentation
 
-https://github.com/OP-TED/eforms-notice-viewer[Notice Viewer sample application]::
-To demonstrate how an EFX template translator can be created and used, we have developed a sample application for notice visualisation. You can use it as an inspiration or as a basis for creating your own notice viewer. You can find the Notice Viewer sample in https://github.com/OP-TED/eforms-notice-viewer[Github].
+The xref:efx:language-reference/index.adoc[EFX Language Reference] describes the language construct by construct:
+what each construct is for, how you write it, what it does, and which restrictions apply. It is for everyone who reads
+or writes EFX.
 
+== EFX-1 and EFX-2
 
-'''
-*See also:*
+SDK 2 uses EFX-2. SDK 1 used EFX-1, which is described in the documentation of the SDK 1 versions, for example
+xref:1.15@eforms:efx:index.adoc[SDK 1.15]. The appendix
+xref:efx:language-reference/appendices/changes-from-efx-1.adoc[Changes from EFX-1] lists the differences.
 
-* xref:efx-toolkit:index.adoc[EFX Toolkit for Java]
-* xref:efx:expression-syntax.adoc[EFX expression syntax]
-* xref:efx:template-syntax.adoc[EFX template syntax]
-* xref:efx:rules/index.adoc[EFX rules files]
+== Tools
+
+xref:efx:efx-grammar.adoc[EFX grammar]::
+The formal grammar of EFX. With the tool ANTLR 4, you can generate from it a program that reads EFX, in one of several
+programming languages.
+
+xref:efx-toolkit:index.adoc[EFX Toolkit for Java]::
+A library that translates EFX expressions, templates and rules. The Publications Office uses it in its own
+applications.
+
+xref:eforms-common:notice-viewer:index.adoc[Notice Viewer sample application]::
+A sample application that displays notices with the view templates of the SDK, translated with the EFX Toolkit.

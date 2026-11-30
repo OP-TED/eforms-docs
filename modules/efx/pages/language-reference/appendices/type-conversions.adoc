@@ -1,0 +1,69 @@
+= Type conversions
+:page-toclevels: 1
+
+EFX never converts a value from one data type to another by itself. You always write a conversion yourself, with a
+conversion function (see xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type conversion]).
+
+[[app-explicit-conversions]]
+== Conversion functions
+
+[cols="2,2,3,4"]
+|===
+| From | To | Function | Result
+
+| number | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the number in standard decimal form
+| indicator | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | `true` or `false`
+| date | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the date as year-month-day with its time zone
+| time | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the time as hours:minutes:seconds with its time zone
+| duration | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the duration in ISO 8601 form, for example `P14D` for `P2W`
+| text | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | the number written in the text, or NaN ("not a number") when the text is not a number
+| indicator | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | `1` for `TRUE`, `0` for `FALSE`
+| number | indicator | xref:efx:language-reference/functions/conversion.adoc#fn-indicator[`indicator`] | `FALSE` for `0`, `TRUE` for any other number
+| text | date | xref:efx:language-reference/functions/conversion.adoc#fn-date[`date`] | the date written in the text
+| text | time | xref:efx:language-reference/functions/conversion.adoc#fn-time[`time`] | the time written in the text
+| text | duration (days, hours, minutes, seconds) | xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[`day-time-duration`] | for example from `+'P3D'+`
+| text | duration (months, years) | xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[`year-month-duration`] | for example from `+'P2Y'+`
+|===
+
+There is no conversion from text to indicator, from date to number or from number to date.
+
+[[app-other-type-changes]]
+== Operators and functions whose result has another type
+
+The following operators and functions are not conversions, but the type of their result differs from the type of
+their operands.
+
+[cols="2,2,5"]
+|===
+| From | To | Operator or function
+
+| date and date | duration | `<date> - <date>` (see xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic])
+| date and duration | date | `<date> {plus} <duration>`, `<duration> {plus} <date>`, `<date> - <duration>`, xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[`add-duration`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[`subtract-duration`]
+| number and duration | duration | `+<number> * <duration>+`, `+<duration> * <number>+`
+| text | number | xref:efx:language-reference/functions/text.adoc#fn-string-length[`string-length`], xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[`index-of-substring`]
+| date | number | xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[`year`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[`month`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[`day`]
+| time | number | xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[`hours`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[`minutes`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[`seconds`]
+| duration | number | xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[`years`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[`months`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[`days`]
+| sequence, or node | number | xref:efx:language-reference/functions/sequence.adoc#fn-count[`count`], xref:efx:language-reference/functions/sequence.adoc#fn-count-duplicates[`count-duplicates`], xref:efx:language-reference/functions/numeric.adoc#fn-sum[`sum`], xref:efx:language-reference/functions/numeric.adoc#fn-min[`min`], xref:efx:language-reference/functions/numeric.adoc#fn-max[`max`], xref:efx:language-reference/functions/numeric.adoc#fn-average[`average`]
+| sequence of texts | text | xref:efx:language-reference/functions/text.adoc#fn-string-join[`string-join`]
+| text | sequence of texts | xref:efx:language-reference/functions/sequence.adoc#fn-split[`split`]
+| number | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-number[`format-number`]
+| date or time | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-short[`format-short`], xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[`format-medium`], xref:efx:language-reference/functions/template-only.adoc#fn-format-long[`format-long`]
+| text-multilingual field | text (templates only) | the property xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[`:preferredLanguageText`], the function xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language-text[`preferred-language-text`]
+| any field | text | the property xref:efx:language-reference/expressions/references.adoc#expr-raw-value[`:rawValue`], which gives the value as written in the notice
+|===
+
+[[app-implicit-correspondences]]
+== Correspondences without a function
+
+* Each type of field defined in the SDK matches an EFX data type, and a field reference gives values of that type
+  (see
+  xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[Field types and their EFX data types]).
+* A text-multilingual field gives texts, one for each language.
+* EFX accepts any single value where a sequence is expected: it stands for a sequence of one value. The other way
+  round is not true: EFX never accepts a sequence where a single value is required.
+* A context variable that holds a field stands for the value of that field when you use it as a value.
+
+*See also:* xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type conversion],
+xref:efx:language-reference/foundations/data-types.adoc[Data types],
+xref:efx:language-reference/functions/conversion.adoc[Conversion functions]

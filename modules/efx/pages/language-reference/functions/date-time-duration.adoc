@@ -1,0 +1,481 @@
+= Date, time and duration functions
+:page-toclevels: 1
+
+These functions return the current date and time (`current-date`, `current-time`), move a date by a duration
+(`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`, `day`), of a time (`hours`,
+`minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
+
+Related functions and operators have their entries elsewhere:
+
+* The functions that read a date, a time or a duration from a text are conversion functions:
+  xref:efx:language-reference/functions/conversion.adoc#fn-date[date],
+  xref:efx:language-reference/functions/conversion.adoc#fn-time[time],
+  xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration] and
+  xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration].
+* You compute the duration between two dates with the minus operator. You can also add, subtract and multiply
+  durations (see
+  xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]).
+* In templates, you present dates and times to readers with
+  xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short],
+  xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[format-medium] and
+  xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long].
+
+There are two kinds of duration. The length of a duration in years and months, for example `P1Y` or `P6M`, depends on
+the date to which you apply it. A duration in days, for example `P30D`, or `P2W`, which is 14 days, has a fixed
+length. The value of a duration field is a duration in days when the unit of the field is days or weeks. It is a
+duration in years and months when the unit is years or months (see
+xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]).
+
+If an argument of these functions has no value, the result has no value.
+
+[[fn-current-date]]
+== current-date
+
+Returns the date on which the expression is evaluated.
+
+.Syntax
+----
+current-date() → date
+----
+
+The function takes no argument. The result is the current date, with the time zone of the system that evaluates the
+expression. In a rule, this is the date on which the notice is validated. In a template, it is the date on which the
+notice is displayed. All calls to `current-date` in one evaluation return the same date.
+
+*Examples*
+
+[source,efx]
+----
+BT-00-StartDate >= current-date()
+----
+Checks that a date is not in the past.
+
+[source,efx]
+----
+BT-00-EndDate <= add-duration(current-date(), P10Y)
+----
+Checks that a date is at most ten years ahead.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time]
+
+[[fn-current-time]]
+== current-time
+
+Returns the time at which the expression is evaluated.
+
+.Syntax
+----
+current-time() → time
+----
+
+The function takes no argument. The result is the current time, with the time zone of the system that evaluates the
+expression. All calls to `current-time` in one evaluation return the same time.
+
+*Examples*
+
+[source,efx]
+----
+hours(current-time()) < 12
+----
+`TRUE` in the morning.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date]
+
+[[fn-add-duration]]
+== add-duration
+
+Adds a duration to a date.
+
+.Syntax
+----
+add-duration(<date>, <duration>) → date
+----
+
+<date>:: date. The date to start from.
+<duration>:: duration. The duration to add. A negative duration moves the date back.
+
+A duration in years and months moves the date by that number of months, and keeps the day of the month. When that
+day does not exist in the new month, the result is the last day of the month: adding `P1M` to 31 January 2024 gives
+29 February 2024.
+
+A duration in days moves the date by that number of days. A duration that includes hours, minutes or seconds counts as
+a period of time, and the result keeps only the date: adding 36 hours gives the next day.
+
+The result keeps the time zone of `<date>`, if it has one.
+
+*Restrictions*
+
+* The first argument must be a date and the second a duration.
+
+*Examples*
+
+[source,efx]
+----
+add-duration(BT-00-StartDate, P6M) <= BT-00-EndDate
+----
+Checks that the end date is at least six months after the start date.
+
+[source,efx]
+----
+add-duration(BT-00-StartDate, BT-00-Duration)
+----
+The end of a period given by its start date and its duration.
+
+[source,efx]
+----
+add-duration(2024-01-31Z, P1M)
+----
+Gives `2024-02-29Z`.
+
+[NOTE,caption="EFX-1"]
+Renamed. In EFX-1, this function was called `add-measure`.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration],
+xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic],
+xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Duration literal]
+
+[[fn-subtract-duration]]
+== subtract-duration
+
+Subtracts a duration from a date.
+
+.Syntax
+----
+subtract-duration(<date>, <duration>) → date
+----
+
+<date>:: date. The date to start from.
+<duration>:: duration. The duration to subtract. A negative duration moves the date forward.
+
+`subtract-duration` moves the date back by the duration, with the same rules as
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration]: subtracting `P1M` from
+31 March 2024 gives 29 February 2024. A duration that includes hours, minutes or seconds counts as a period of time,
+and the result keeps only the date: subtracting 12 hours gives the previous day.
+
+*Restrictions*
+
+* The first argument must be a date and the second a duration.
+
+*Examples*
+
+[source,efx]
+----
+subtract-duration(BT-00-EndDate, P30D)
+----
+The date 30 days before the end date.
+
+[source,efx]
+----
+BT-00-StartDate >= subtract-duration(current-date(), P1Y)
+----
+Checks that a date is at most one year in the past.
+
+[NOTE,caption="EFX-1"]
+Renamed. In EFX-1, this function was called `subtract-measure`.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration],
+xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]
+
+[[fn-year]]
+== year
+
+Returns the year of a date.
+
+.Syntax
+----
+year(<date>) → number
+----
+
+<date>:: date. The date to read.
+
+The result is the year as written in the date. The time zone of the date does not change it.
+
+*Examples*
+
+[source,efx]
+----
+year(BT-00-StartDate)
+----
+
+[source,efx]
+----
+year(BT-00-EndDate) - year(BT-00-StartDate) <= 4
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]
+
+[[fn-month]]
+== month
+
+Returns the month of a date, as a number from 1 to 12.
+
+.Syntax
+----
+month(<date>) → number
+----
+
+<date>:: date. The date to read.
+
+The result is the month as written in the date: `1` for January, `12` for December. The time zone of the date does not
+change it.
+
+*Examples*
+
+[source,efx]
+----
+month(BT-00-StartDate)
+----
+
+[source,efx]
+----
+month(current-date()) == 12
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months]
+
+[[fn-day]]
+== day
+
+Returns the day of the month of a date, as a number from 1 to 31.
+
+.Syntax
+----
+day(<date>) → number
+----
+
+<date>:: date. The date to read.
+
+The result is the day as written in the date. The time zone of the date does not change it.
+
+*Examples*
+
+[source,efx]
+----
+day(BT-00-EndDate)
+----
+
+[source,efx]
+----
+day(add-duration(BT-00-StartDate, P1D)) == 1
+----
+`TRUE` when the start date is the last day of a month.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]
+
+[[fn-hours]]
+== hours
+
+Returns the hours of a time, as a number from 0 to 23.
+
+.Syntax
+----
+hours(<time>) → number
+----
+
+<time>:: time. The time to read.
+
+The result is the hours as written in the time. The time zone of the time does not change it.
+
+*Examples*
+
+[source,efx]
+----
+hours(BT-00-StartTime) >= 9
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[minutes],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds]
+
+[[fn-minutes]]
+== minutes
+
+Returns the minutes of a time, as a number from 0 to 59.
+
+.Syntax
+----
+minutes(<time>) → number
+----
+
+<time>:: time. The time to read.
+
+The result is the minutes as written in the time. The time zone of the time does not change it.
+
+*Examples*
+
+[source,efx]
+----
+minutes(BT-00-StartTime) == 0
+----
+`TRUE` for a time on the hour.
+
+[source,efx]
+----
+hours(BT-00-StartTime) * 60 + minutes(BT-00-StartTime)
+----
+The number of minutes since midnight.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[hours],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds]
+
+[[fn-seconds]]
+== seconds
+
+Returns the seconds of a time.
+
+.Syntax
+----
+seconds(<time>) → number
+----
+
+<time>:: time. The time to read.
+
+The result is the seconds as written in the time, from 0 to less than 60. It can have a decimal part: the seconds of
+`09:30:15.5` are `15.5`.
+
+*Examples*
+
+[source,efx]
+----
+seconds(BT-00-StartTime) == 0
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[hours],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[minutes]
+
+[[fn-years]]
+== years
+
+Returns the number of whole years in a duration.
+
+.Syntax
+----
+years(<duration>) → number
+----
+
+<duration>:: duration. The duration to read.
+
+For a duration in years and months, the result is the number of whole years: `P2Y` gives `2` and `P18M` gives `1`.
+For a duration in days, the result is `0`, however long the duration is. A negative duration gives a negative number.
+
+*Examples*
+
+[source,efx]
+----
+years(P18M)
+----
+Gives `1`.
+
+[source,efx]
+----
+years(BT-00-Duration) <= 4
+----
+Checks a duration field whose unit is years or months.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year]
+
+[[fn-months]]
+== months
+
+Returns the total number of months in a duration.
+
+.Syntax
+----
+months(<duration>) → number
+----
+
+<duration>:: duration. The duration to read.
+
+For a duration in years and months, the result is the total number of months, years included: `P2Y` gives `24` and
+`P1Y6M` gives `18`. For a duration in days, the result is `0`. A negative duration gives a negative number.
+
+*Examples*
+
+[source,efx]
+----
+months(P2Y)
+----
+Gives `24`.
+
+[source,efx]
+----
+months(BT-00-Duration) <= 48
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month]
+
+[[fn-days]]
+== days
+
+Returns the number of whole days in a duration.
+
+.Syntax
+----
+days(<duration>) → number
+----
+
+<duration>:: duration. The duration to read.
+
+For a duration in days, the result is the number of whole days: `P3W` gives `21`, and a duration of 36 hours gives
+`1`. For a duration in years and months, the result is `0`. A negative duration gives a negative number.
+
+*Examples*
+
+[source,efx]
+----
+days(P3W)
+----
+Gives `21`.
+
+[source,efx]
+----
+days(BT-00-EndDate - BT-00-StartDate) <= 90
+----
+Checks that two dates are at most 90 days apart. The difference between two dates is a duration in days.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day],
+xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]
