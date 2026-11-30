@@ -2,10 +2,10 @@
 :navtitle: Business Rules
 
 == `co_constraint`
-[cols="<3,3,<6,>1", role="fixed-layout"]
+[cols="<6,<10,<24,>5", role="fixed-layout"]
 |====
 h| Business Rule h| Field h|Details h|Severity
-h|`BR-BT-00001-0327`
+h|`R-ROU-1GW`
 h|`BT-01-notice`
 a|
 
@@ -17,14 +17,182 @@ a|
 (BT-01-notice == 'other')
 ----
 |`ERROR`
-h|`BR-BT-00044-0083`
+h|`R-4ZT-6BK`
+h|`BT-06-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-AWY-5XJ`
 h|`BT-44-Lot`
 a|
 
 *Always applies* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00070-0108`
+h|`R-N8O-ZTD`
+h|`BT-71-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-Z0L-43E`
+h|`BT-97-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-9FQ-A49`
+h|`BT-125(i)-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-MYC-2V3`
+h|`BT-262-Lot`
+a|
+
+*Applies if* Lot Main Classification Code (BT-262) and Additional Classification Code (BT-263) exist.
+
+.Condition in EFX
+[source, EFX]
+----
+(BT-262-Lot is present) and (BT-263-Lot is present)
+----
+|`ERROR`
+h|`R-83T-R62`
+h|`BT-262-Procedure`
+a|
+
+*Applies if* Procedure Main Classification Code (BT-262) and Additional Classification Code (BT-263) exist.
+
+.Condition in EFX
+[source, EFX]
+----
+(BT-262-Procedure is present) and (BT-263-Procedure is present)
+----
+|`ERROR`
+h|`R-NI6-766`
+h|`BT-263-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-A81-0D9`
+h|`BT-263-Procedure`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-B6F-SLQ`
+h|`BT-531-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-85H-DNU`
+h|`BT-531-Procedure`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-0Z4-8N4`
+h|`BT-708-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-IE5-RYC`
+h|`BT-735-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-84J-H6Z`
+h|`BT-737-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-153-S0E`
+h|`BT-774-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-350-LF0`
+h|`BT-775-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-C9R-N3P`
+h|`BT-776-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-XK4-A7C`
+h|`BT-805-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-J7E-Z3K`
+h|`BT-806-Procedure`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-AYD-85H`
+h|`BT-821-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-QUV-5GN`
+h|`BT-1375-Procedure`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-IOZ-EX2`
+h|`BT-5010-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-1XE-15L`
+h|`BT-7220-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-OOW-K37`
+h|`BT-13716-notice`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-2KO-1EH`
 h|`OPP-070-notice`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-5DY-WRA`
+h|`OPT-140-Lot`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-LYL-6W2`
+h|`OPT-200-Organization-Company`
+a|
+
+*Always applies* in notice sub-type 20.
+|`ERROR`
+h|`R-JS4-9RM`
+h|`OPT-300-Procedure-SProvider`
 a|
 
 *Always applies* in notice sub-type 20.
@@ -32,10 +200,10 @@ a|
 |====
 
 == `forbidden`
-[cols="<3,3,<6,>1", role="fixed-layout"]
+[cols="<6,<10,<24,>5", role="fixed-layout"]
 |====
 h| Business Rule h| Field h|Details h|Severity
-h|`BR-BT-00001-0180`
+h|`R-WSW-QCT`
 h|`BT-01(f)-Procedure`
 a|
 
@@ -47,7 +215,7 @@ a|
 BT-01(e)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00001-0284`
+h|`R-MA8-D75`
 h|`BT-01(d)-Procedure`
 a|
 
@@ -59,7 +227,7 @@ a|
 BT-01(c)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00009-0120`
+h|`R-0O3-06F`
 h|`BT-09(b)-Procedure`
 a|
 
@@ -71,7 +239,7 @@ a|
 BT-09(a)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00010-0081`
+h|`R-DHU-YHE`
 h|`BT-10-Procedure-Buyer`
 a|
 
@@ -80,22 +248,22 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-11-Procedure-Buyer not in ('body-pl','body-pl-cga','body-pl-la','body-pl-ra','cga','def-cont','eu-ins-bod-ag','int-org','la','org-sub','org-sub-cga','org-sub-la','org-sub-ra','ra')
+BT-11-Procedure-Buyer not in ['body-pl','body-pl-cga','body-pl-la','body-pl-ra','cga','def-cont','eu-ins-bod-ag','int-org','la','org-sub','org-sub-cga','org-sub-la','org-sub-ra','ra']
 ----
 |`ERROR`
-h|`BR-BT-00013-0027`
+h|`R-RVN-V70`
 h|`BT-13(d)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00013-0079`
+h|`R-00V-C1R`
 h|`BT-13(t)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00013-0236`
+h|`R-1F6-BAW`
 h|`BT-13(t)-Lot`
 a|
 
@@ -107,19 +275,19 @@ a|
 BT-13(d)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00014-0027`
+h|`R-THI-6J9`
 h|`BT-14-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00015-0027`
+h|`R-Y7B-DJD`
 h|`BT-15-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00015-0078`
+h|`R-EH0-3KM`
 h|`BT-15-Lot`
 a|
 
@@ -131,7 +299,7 @@ a|
 not(BT-14-Lot == 'non-restricted-document')
 ----
 |`ERROR`
-h|`BR-BT-00016-0078`
+h|`R-81F-UH6`
 h|`BT-16-Organization-TouchPoint`
 a|
 
@@ -143,7 +311,7 @@ a|
 BT-500-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00018-0027`
+h|`R-7G3-IZC`
 h|`BT-18-Lot`
 a|
 
@@ -155,7 +323,7 @@ a|
 BT-17-Lot == 'not-allowed'
 ----
 |`ERROR`
-h|`BR-BT-00019-0067`
+h|`R-VFN-9LJ`
 h|`BT-19-Lot`
 a|
 
@@ -167,13 +335,13 @@ a|
 not(BT-17-Lot == 'not-allowed')
 ----
 |`ERROR`
-h|`BR-BT-00021-0079`
+h|`R-RSV-CK4`
 h|`BT-21-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00021-0276`
+h|`R-XAF-J9C`
 h|`BT-21-LotsGroup`
 a|
 
@@ -185,13 +353,13 @@ a|
 BT-137-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00022-0078`
+h|`R-G3L-KCZ`
 h|`BT-22-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00022-0218`
+h|`R-6RE-JZE`
 h|`BT-22-LotsGroup`
 a|
 
@@ -203,19 +371,19 @@ a|
 BT-137-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00023-0078`
+h|`R-XDW-0OS`
 h|`BT-23-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00024-0079`
+h|`R-BIF-9XA`
 h|`BT-24-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00024-0276`
+h|`R-PVI-8SW`
 h|`BT-24-LotsGroup`
 a|
 
@@ -227,7 +395,7 @@ a|
 BT-137-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00026-0077`
+h|`R-77Q-74K`
 h|`BT-26(m)-Procedure`
 a|
 
@@ -239,7 +407,7 @@ a|
 BT-262-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00026-0177`
+h|`R-MKV-GB2`
 h|`BT-26(m)-Lot`
 a|
 
@@ -251,13 +419,13 @@ a|
 BT-262-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00026-0277`
+h|`R-5OT-MRH`
 h|`BT-26(m)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00026-0377`
+h|`R-DKC-DB2`
 h|`BT-26(a)-Procedure`
 a|
 
@@ -269,7 +437,7 @@ a|
 BT-263-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00026-0477`
+h|`R-G9R-HCI`
 h|`BT-26(a)-Lot`
 a|
 
@@ -281,19 +449,19 @@ a|
 BT-263-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00026-0577`
+h|`R-V2O-APV`
 h|`BT-26(a)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00027-0078`
+h|`R-DVN-5IV`
 h|`BT-27-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00031-0027`
+h|`R-HAT-FO3`
 h|`BT-31-Procedure`
 a|
 
@@ -305,7 +473,7 @@ a|
 count(/BT-137-Lot) < 2
 ----
 |`ERROR`
-h|`BR-BT-00033-0027`
+h|`R-5F6-MR0`
 h|`BT-33-Procedure`
 a|
 
@@ -317,13 +485,13 @@ a|
 count(/BT-137-Lot) < 2
 ----
 |`ERROR`
-h|`BR-BT-00036-0027`
+h|`R-4QE-LUT`
 h|`BT-36-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00036-0163`
+h|`R-YHB-8ZE`
 h|`BT-36-Lot`
 a|
 
@@ -335,7 +503,7 @@ a|
 (BT-537-Lot is present and BT-536-Lot is present) or (BT-538-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00040-0133`
+h|`R-E66-VRC`
 h|`BT-40-Lot`
 a|
 
@@ -344,22 +512,22 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-661-Lot == TRUE) or not(some text:$selectCritSource in BT-821-Lot satisfies $selectCritSource == 'epo-notice')
+not(BT-661-Lot == TRUE) or not(some text:$x in BT-821-Lot satisfies $x == 'epo-notice')
 ----
 |`ERROR`
-h|`BR-BT-00041-0027`
+h|`R-G0A-BV2`
 h|`BT-41-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00042-0027`
+h|`R-5NN-TD1`
 h|`BT-42-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00044-0027`
+h|`R-VSO-FS4`
 h|`BT-44-Lot`
 a|
 
@@ -371,7 +539,7 @@ a|
 BT-644-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00045-0027`
+h|`R-85N-D68`
 h|`BT-45-Lot`
 a|
 
@@ -380,22 +548,22 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('comp-dial','innovation')
+BT-105-Procedure not in ['comp-dial','innovation']
 ----
 |`ERROR`
-h|`BR-BT-00046-0027`
+h|`R-2OT-STD`
 h|`BT-46-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00047-0027`
+h|`R-4CO-9K6`
 h|`BT-47-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00050-0027`
+h|`R-5FR-O2G`
 h|`BT-50-Lot`
 a|
 
@@ -407,7 +575,7 @@ a|
 BT-105-Procedure == 'open' or BT-105-Procedure == 'oth-single' or BT-105-Procedure == 'neg-wo-call'
 ----
 |`ERROR`
-h|`BR-BT-00051-0027`
+h|`R-UIO-CLU`
 h|`BT-51-Lot`
 a|
 
@@ -419,7 +587,7 @@ a|
 not(BT-661-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00052-0027`
+h|`R-LX4-GC8`
 h|`BT-52-Lot`
 a|
 
@@ -431,7 +599,7 @@ a|
 BT-105-Procedure == 'open' or BT-105-Procedure == 'oth-single' or BT-105-Procedure == 'neg-wo-call'
 ----
 |`ERROR`
-h|`BR-BT-00057-0027`
+h|`R-1M3-VKP`
 h|`BT-57-Lot`
 a|
 
@@ -443,19 +611,19 @@ a|
 not(BT-58-Lot > 0)
 ----
 |`ERROR`
-h|`BR-BT-00064-0027`
+h|`R-IM1-FVG`
 h|`BT-64-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00065-0027`
+h|`R-FTM-DJE`
 h|`BT-65-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00067-0078`
+h|`R-TZO-V3T`
 h|`BT-67(b)-Procedure`
 a|
 
@@ -467,7 +635,7 @@ a|
 BT-67(a)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00067-0127`
+h|`R-JCU-8UP`
 h|`BT-67(a)-Procedure`
 a|
 
@@ -476,10 +644,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(some text:$exclusGroundSource in BT-806-Procedure satisfies $exclusGroundSource == 'epo-notice')
+not(some text:$x in BT-806-Procedure satisfies $x == 'epo-notice')
 ----
 |`ERROR`
-h|`BR-BT-00070-0080`
+h|`R-EWC-W3C`
 h|`BT-70-Lot`
 a|
 
@@ -491,13 +659,13 @@ a|
 OPT-060-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00071-0027`
+h|`R-HH4-ZMZ`
 h|`BT-71-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00075-0027`
+h|`R-M5Z-R6J`
 h|`BT-75-Lot`
 a|
 
@@ -509,7 +677,7 @@ a|
 not(BT-751-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00076-0027`
+h|`R-H31-S9Y`
 h|`BT-76-Lot`
 a|
 
@@ -521,7 +689,7 @@ a|
 not(BT-761-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00078-0027`
+h|`R-W5K-89C`
 h|`BT-78-Lot`
 a|
 
@@ -533,7 +701,7 @@ a|
 not(BT-578-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00095-0027`
+h|`R-N8L-J6D`
 h|`BT-95-Lot`
 a|
 
@@ -545,7 +713,7 @@ a|
 not(BT-94-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00098-0027`
+h|`R-8GU-DL8`
 h|`BT-98-Lot`
 a|
 
@@ -554,16 +722,16 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('open','oth-single')
+BT-105-Procedure not in ['open','oth-single']
 ----
 |`ERROR`
-h|`BR-BT-00106-0027`
+h|`R-COR-RQL`
 h|`BT-106-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00109-0027`
+h|`R-K9N-G9A`
 h|`BT-109-Lot`
 a|
 
@@ -572,10 +740,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-765-Lot not in ('fa-mix','fa-w-rc','fa-wo-rc') or not(((BT-537-Lot - BT-536-Lot) > P4Y) or (BT-36-Lot > P4Y))
+BT-765-Lot not in ['fa-mix','fa-w-rc','fa-wo-rc'] or not(((BT-537-Lot - BT-536-Lot) > P4Y) or (BT-36-Lot > P4Y))
 ----
 |`ERROR`
-h|`BR-BT-00111-0027`
+h|`R-972-0NT`
 h|`BT-111-Lot`
 a|
 
@@ -584,10 +752,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-765-Lot not in ('fa-mix','fa-w-rc','fa-wo-rc')
+BT-765-Lot not in ['fa-mix','fa-w-rc','fa-wo-rc']
 ----
 |`ERROR`
-h|`BR-BT-00113-0027`
+h|`R-OYY-RTM`
 h|`BT-113-Lot`
 a|
 
@@ -596,34 +764,34 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-765-Lot not in ('fa-mix','fa-w-rc','fa-wo-rc')
+BT-765-Lot not in ['fa-mix','fa-w-rc','fa-wo-rc']
 ----
 |`ERROR`
-h|`BR-BT-00115-0027`
+h|`R-CFO-JEZ`
 h|`BT-115-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00115-0078`
+h|`R-7L3-L7A`
 h|`BT-115-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00118-0027`
+h|`R-N8K-ETT`
 h|`BT-118-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00119-0027`
+h|`R-SJL-C2P`
 h|`BT-119-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00120-0027`
+h|`R-EHQ-1BK`
 h|`BT-120-Lot`
 a|
 
@@ -635,7 +803,7 @@ a|
 not(BT-105-Procedure == 'neg-w-call')
 ----
 |`ERROR`
-h|`BR-BT-00122-0027`
+h|`R-7VU-BVH`
 h|`BT-122-Lot`
 a|
 
@@ -647,7 +815,7 @@ a|
 not(BT-767-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00123-0027`
+h|`R-NGV-GYI`
 h|`BT-123-Lot`
 a|
 
@@ -659,25 +827,25 @@ a|
 not(BT-767-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00124-0027`
+h|`R-WTY-2GL`
 h|`BT-124-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00125-0027`
+h|`R-JNM-RKX`
 h|`BT-125(i)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00127-0027`
+h|`R-GYS-QL9`
 h|`BT-127-notice`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00130-0027`
+h|`R-E9K-ZD4`
 h|`BT-130-Lot`
 a|
 
@@ -686,10 +854,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure in ('open','oth-single','neg-wo-call')
+BT-105-Procedure in ['open','oth-single','neg-wo-call']
 ----
 |`ERROR`
-h|`BR-BT-00131-0110`
+h|`R-MF5-EA7`
 h|`BT-131(d)-Lot`
 a|
 
@@ -698,10 +866,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('open','oth-single')
+BT-105-Procedure not in ['open','oth-single']
 ----
 |`ERROR`
-h|`BR-BT-00131-0120`
+h|`R-7V1-3BZ`
 h|`BT-131(t)-Lot`
 a|
 
@@ -713,7 +881,7 @@ a|
 BT-131(d)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00132-0027`
+h|`R-77F-0DW`
 h|`BT-132(d)-Lot`
 a|
 
@@ -725,7 +893,7 @@ a|
 not(BT-105-Procedure == 'open')
 ----
 |`ERROR`
-h|`BR-BT-00132-0154`
+h|`R-Y8Y-F09`
 h|`BT-132(t)-Lot`
 a|
 
@@ -737,7 +905,7 @@ a|
 BT-132(d)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00134-0027`
+h|`R-ZCC-GA1`
 h|`BT-134-Lot`
 a|
 
@@ -749,25 +917,25 @@ a|
 not(BT-105-Procedure == 'open')
 ----
 |`ERROR`
-h|`BR-BT-00135-0027`
+h|`R-OTN-KIC`
 h|`BT-135-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00136-0027`
+h|`R-UBB-H0W`
 h|`BT-136-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00137-0027`
+h|`R-Z4A-FVO`
 h|`BT-137-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00137-0078`
+h|`R-BF8-8AZ`
 h|`BT-137-LotsGroup`
 a|
 
@@ -779,7 +947,7 @@ a|
 count(/BT-137-Lot) < 2
 ----
 |`ERROR`
-h|`BR-BT-00140-0077`
+h|`R-N0B-W7Z`
 h|`BT-140-notice`
 a|
 
@@ -791,7 +959,7 @@ a|
 BT-758-notice is not present
 ----
 |`ERROR`
-h|`BR-BT-00141-0027`
+h|`R-KCK-FII`
 h|`BT-141(a)-notice`
 a|
 
@@ -803,145 +971,145 @@ a|
 BT-13716-notice is not present
 ----
 |`ERROR`
-h|`BR-BT-00142-0027`
+h|`R-QWH-2Y4`
 h|`BT-142-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00144-0027`
+h|`R-AUI-7B0`
 h|`BT-144-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00145-0027`
+h|`R-3OO-F0H`
 h|`BT-145-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00150-0027`
+h|`R-VHA-ZAO`
 h|`BT-150-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00151-0027`
+h|`R-HV8-RP0`
 h|`BT-151-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00156-0027`
+h|`R-FAE-QI5`
 h|`BT-156-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00160-0027`
+h|`R-007-R1V`
 h|`BT-160-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00161-0027`
+h|`R-WHP-OU9`
 h|`BT-161-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00162-0027`
+h|`R-VX7-C88`
 h|`BT-162-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00163-0027`
+h|`R-FMR-349`
 h|`BT-163-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00165-0027`
+h|`R-R7D-ZX0`
 h|`BT-165-Organization-Company`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00171-0027`
+h|`R-17F-KI2`
 h|`BT-171-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00191-0027`
+h|`R-58P-GOO`
 h|`BT-191-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00193-0027`
+h|`R-IZO-0NF`
 h|`BT-193-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00195-0013`
+h|`R-7WF-AIG`
 h|`BT-195-notice`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00196-0013`
+h|`R-Q9R-HPM`
 h|`BT-196-notice`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00197-0013`
+h|`R-46Z-S8L`
 h|`BT-197-notice`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00198-0013`
+h|`R-BG4-U13`
 h|`BT-198-notice`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00200-0027`
+h|`R-94F-DU1`
 h|`BT-200-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00201-0027`
+h|`R-JQH-9OY`
 h|`BT-201-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00202-0027`
+h|`R-0IU-8M5`
 h|`BT-202-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00262-0077`
+h|`R-JBQ-O1B`
 h|`BT-262-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00263-0077`
+h|`R-K9P-UK3`
 h|`BT-263-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00271-0027`
+h|`R-U6R-3XA`
 h|`BT-271-Procedure`
 a|
 
@@ -950,10 +1118,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-(every text:$faType in BT-765-Lot satisfies $faType not in ('fa-mix','fa-w-rc','fa-wo-rc')) or (BT-765-Lot is not present)
+(every text:$x in BT-765-Lot satisfies $x not in ['fa-mix','fa-w-rc','fa-wo-rc']) or (BT-765-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00271-0129`
+h|`R-9UN-G3Z`
 h|`BT-271-LotsGroup`
 a|
 
@@ -962,10 +1130,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-137-LotsGroup in BT-330-Procedure[some text:$groupLot in BT-1375-Procedure satisfies $groupLot in BT-137-Lot[BT-765-Lot in ('fa-mix','fa-w-rc','fa-wo-rc')]])
+not(BT-137-LotsGroup in BT-330-Procedure[some text:$x in BT-1375-Procedure satisfies $x in BT-137-Lot[BT-765-Lot in ['fa-mix','fa-w-rc','fa-wo-rc']]])
 ----
 |`ERROR`
-h|`BR-BT-00271-0180`
+h|`R-NHL-J8N`
 h|`BT-271-Lot`
 a|
 
@@ -974,94 +1142,94 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-(BT-765-Lot not in ('fa-mix','fa-w-rc','fa-wo-rc')) or (BT-765-Lot is not present)
+(BT-765-Lot not in ['fa-mix','fa-w-rc','fa-wo-rc']) or (BT-765-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00300-0079`
+h|`R-SHJ-I3A`
 h|`BT-300-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00500-0131`
+h|`R-TQI-H76`
 h|`BT-500-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00500-0182`
+h|`R-GB2-KKF`
 h|`BT-500-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00500-0280`
+h|`R-MS8-J3I`
 h|`BT-500-Business-European`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00501-0077`
+h|`R-E6U-42Z`
 h|`BT-501-Business-National`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00501-0233`
+h|`R-QTW-KPY`
 h|`BT-501-Business-European`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00502-0129`
+h|`R-6PQ-LN3`
 h|`BT-502-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00503-0131`
+h|`R-G3A-W4T`
 h|`BT-503-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00503-0183`
+h|`R-JFO-K1V`
 h|`BT-503-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00505-0129`
+h|`R-8DU-AC8`
 h|`BT-505-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00506-0131`
+h|`R-QS2-D7J`
 h|`BT-506-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00506-0183`
+h|`R-ZFE-NQY`
 h|`BT-506-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00507-0129`
+h|`R-A53-N57`
 h|`BT-507-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00507-0180`
+h|`R-IAB-TIB`
 h|`BT-507-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00507-0230`
+h|`R-IM0-8CV`
 h|`BT-507-Organization-Company`
 a|
 
@@ -1070,10 +1238,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-514-Organization-Company not in (nuts-country)
+BT-514-Organization-Company not in [...nuts-country]
 ----
 |`ERROR`
-h|`BR-BT-00507-0273`
+h|`R-OMA-6QL`
 h|`BT-507-Organization-TouchPoint`
 a|
 
@@ -1082,10 +1250,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-514-Organization-TouchPoint not in (nuts-country)
+BT-514-Organization-TouchPoint not in [...nuts-country]
 ----
 |`ERROR`
-h|`BR-BT-00510-0027`
+h|`R-VJQ-ZSG`
 h|`BT-510(a)-Organization-Company`
 a|
 
@@ -1097,7 +1265,7 @@ a|
 BT-513-Organization-Company is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0078`
+h|`R-6RV-RSQ`
 h|`BT-510(b)-Organization-Company`
 a|
 
@@ -1109,7 +1277,7 @@ a|
 BT-510(a)-Organization-Company is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0129`
+h|`R-OS0-QIK`
 h|`BT-510(c)-Organization-Company`
 a|
 
@@ -1121,7 +1289,7 @@ a|
 BT-510(b)-Organization-Company is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0180`
+h|`R-DTG-235`
 h|`BT-510(a)-Organization-TouchPoint`
 a|
 
@@ -1133,7 +1301,7 @@ a|
 BT-513-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0231`
+h|`R-3JA-HHL`
 h|`BT-510(b)-Organization-TouchPoint`
 a|
 
@@ -1145,7 +1313,7 @@ a|
 BT-510(a)-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0282`
+h|`R-ETI-PYM`
 h|`BT-510(c)-Organization-TouchPoint`
 a|
 
@@ -1157,67 +1325,67 @@ a|
 BT-510(b)-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00510-0333`
+h|`R-FN5-WFO`
 h|`BT-510(a)-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00510-0384`
+h|`R-DUT-0GM`
 h|`BT-510(b)-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00510-0435`
+h|`R-EGU-5BB`
 h|`BT-510(c)-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00510-0486`
+h|`R-66N-PA1`
 h|`BT-510(a)-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00510-0537`
+h|`R-NAZ-0XP`
 h|`BT-510(b)-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00510-0588`
+h|`R-R4K-6QK`
 h|`BT-510(c)-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00512-0129`
+h|`R-FC3-TXD`
 h|`BT-512-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00512-0180`
+h|`R-RRN-MJF`
 h|`BT-512-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00513-0129`
+h|`R-I05-A0H`
 h|`BT-513-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00513-0180`
+h|`R-4FO-VSV`
 h|`BT-513-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00513-0280`
+h|`R-2OX-PDZ`
 h|`BT-513-Organization-TouchPoint`
 a|
 
@@ -1229,19 +1397,19 @@ a|
 BT-514-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00514-0129`
+h|`R-CYO-2NC`
 h|`BT-514-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00514-0180`
+h|`R-OXS-GAX`
 h|`BT-514-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00514-0280`
+h|`R-EDA-JIW`
 h|`BT-514-Organization-TouchPoint`
 a|
 
@@ -1253,7 +1421,7 @@ a|
 BT-500-Organization-TouchPoint is not present
 ----
 |`ERROR`
-h|`BR-BT-00531-0027`
+h|`R-NE3-BFZ`
 h|`BT-531-Procedure`
 a|
 
@@ -1265,7 +1433,7 @@ a|
 BT-23-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00531-0077`
+h|`R-BEM-4LX`
 h|`BT-531-Lot`
 a|
 
@@ -1277,19 +1445,19 @@ a|
 BT-23-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00531-0127`
+h|`R-MHC-6YP`
 h|`BT-531-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00536-0027`
+h|`R-CJY-4P6`
 h|`BT-536-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00536-0163`
+h|`R-05Y-W04`
 h|`BT-536-Lot`
 a|
 
@@ -1301,13 +1469,13 @@ a|
 (BT-36-Lot is present and BT-537-Lot is present) or (BT-538-Lot is present and BT-537-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00537-0027`
+h|`R-73S-7UE`
 h|`BT-537-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00537-0128`
+h|`R-PJF-HTA`
 h|`BT-537-Lot`
 a|
 
@@ -1319,13 +1487,13 @@ a|
 (BT-536-Lot is present and BT-538-Lot is present) or (BT-536-Lot is present and BT-36-Lot is present) or (BT-538-Lot is present and BT-538-Lot == 'UNLIMITED')
 ----
 |`ERROR`
-h|`BR-BT-00538-0027`
+h|`R-BHZ-NMU`
 h|`BT-538-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00538-0140`
+h|`R-9P9-EF3`
 h|`BT-538-Lot`
 a|
 
@@ -1337,7 +1505,7 @@ a|
 BT-36-Lot is present or (BT-537-Lot is present and BT-536-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00539-0027`
+h|`R-Z81-MNC`
 h|`BT-539-LotsGroup`
 a|
 
@@ -1349,7 +1517,7 @@ a|
 BT-137-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00540-0168`
+h|`R-LW2-H18`
 h|`BT-540-LotsGroup`
 a|
 
@@ -1361,7 +1529,7 @@ a|
 BT-539-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00540-0202`
+h|`R-FRA-8G5`
 h|`BT-540-Lot`
 a|
 
@@ -1373,7 +1541,7 @@ a|
 BT-539-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00541-0226`
+h|`R-Q3P-BC1`
 h|`BT-541-LotsGroup-WeightNumber`
 a|
 
@@ -1385,7 +1553,7 @@ a|
 (BT-540-LotsGroup is not present) or (BT-543-LotsGroup is present)
 ----
 |`ERROR`
-h|`BR-BT-00541-0276`
+h|`R-75C-BP4`
 h|`BT-541-Lot-WeightNumber`
 a|
 
@@ -1397,7 +1565,7 @@ a|
 (BT-540-Lot is not present) or (BT-543-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00541-0426`
+h|`R-WN9-SRE`
 h|`BT-541-LotsGroup-FixedNumber`
 a|
 
@@ -1409,7 +1577,7 @@ a|
 (BT-540-LotsGroup is not present) or (BT-543-LotsGroup is present)
 ----
 |`ERROR`
-h|`BR-BT-00541-0476`
+h|`R-08L-0I0`
 h|`BT-541-Lot-FixedNumber`
 a|
 
@@ -1421,7 +1589,7 @@ a|
 (BT-540-Lot is not present) or (BT-543-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00541-0626`
+h|`R-9DX-J5V`
 h|`BT-541-LotsGroup-ThresholdNumber`
 a|
 
@@ -1433,7 +1601,7 @@ a|
 (BT-540-LotsGroup is not present) or (BT-543-LotsGroup is present)
 ----
 |`ERROR`
-h|`BR-BT-00541-0676`
+h|`R-9XX-CIL`
 h|`BT-541-Lot-ThresholdNumber`
 a|
 
@@ -1445,7 +1613,7 @@ a|
 (BT-540-Lot is not present) or (BT-543-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00543-0027`
+h|`R-MJS-M95`
 h|`BT-543-LotsGroup`
 a|
 
@@ -1457,7 +1625,7 @@ a|
 (BT-541-LotsGroup-WeightNumber is present) or (BT-541-LotsGroup-FixedNumber is present) or (BT-541-LotsGroup-ThresholdNumber is present)
 ----
 |`ERROR`
-h|`BR-BT-00543-0079`
+h|`R-KN0-MRC`
 h|`BT-543-Lot`
 a|
 
@@ -1469,43 +1637,43 @@ a|
 (BT-541-Lot-WeightNumber is present) or (BT-541-Lot-FixedNumber is present) or (BT-541-Lot-ThresholdNumber is present)
 ----
 |`ERROR`
-h|`BR-BT-00553-0027`
+h|`R-Q96-S7M`
 h|`BT-553-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00554-0027`
+h|`R-YNN-OJL`
 h|`BT-554-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00555-0027`
+h|`R-P5N-R26`
 h|`BT-555-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00556-0027`
+h|`R-WU0-SUR`
 h|`BT-556-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00610-0027`
+h|`R-LP7-UUB`
 h|`BT-610-Procedure-Buyer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00615-0027`
+h|`R-DXO-0LD`
 h|`BT-615-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00615-0078`
+h|`R-HBE-PWD`
 h|`BT-615-Lot`
 a|
 
@@ -1517,7 +1685,7 @@ a|
 not(BT-14-Lot == 'restricted-document')
 ----
 |`ERROR`
-h|`BR-BT-00630-0026`
+h|`R-L9R-6KD`
 h|`BT-630(d)-Lot`
 a|
 
@@ -1526,10 +1694,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('restricted','neg-w-call','comp-dial','innovation','oth-mult') or (BT-1311(d)-Lot is present)
+BT-105-Procedure not in ['restricted','neg-w-call','comp-dial','innovation','oth-mult'] or (BT-1311(d)-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-00630-0107`
+h|`R-39S-D9T`
 h|`BT-630(t)-Lot`
 a|
 
@@ -1541,49 +1709,49 @@ a|
 BT-630(d)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00631-0027`
+h|`R-H6W-97W`
 h|`BT-631-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00632-0027`
+h|`R-14S-7S9`
 h|`BT-632-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00633-0027`
+h|`R-AH5-X43`
 h|`BT-633-Organization`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00634-0164`
+h|`R-I6M-CRP`
 h|`BT-634-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00634-0180`
+h|`R-W9R-98T`
 h|`BT-634-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00635-0027`
+h|`R-BLQ-JC5`
 h|`BT-635-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00636-0027`
+h|`R-TXB-V5N`
 h|`BT-636-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00644-0027`
+h|`R-RI7-XEU`
 h|`BT-644-Lot`
 a|
 
@@ -1592,22 +1760,22 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('comp-dial','innovation')
+BT-105-Procedure not in ['comp-dial','innovation']
 ----
 |`ERROR`
-h|`BR-BT-00651-0027`
+h|`R-LCL-UYG`
 h|`BT-651-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00660-0027`
+h|`R-XRT-5X4`
 h|`BT-660-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00661-0027`
+h|`R-YFL-JZQ`
 h|`BT-661-Lot`
 a|
 
@@ -1619,55 +1787,55 @@ a|
 BT-105-Procedure == 'open' or BT-105-Procedure == 'oth-single' or BT-105-Procedure == 'neg-wo-call'
 ----
 |`ERROR`
-h|`BR-BT-00682-0077`
+h|`R-EQ5-5NL`
 h|`BT-682-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00684-0027`
+h|`R-XLP-1YL`
 h|`BT-684-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00685-0027`
+h|`R-FM0-IPC`
 h|`BT-685-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00686-0027`
+h|`R-PDD-XWC`
 h|`BT-686-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00687-0027`
+h|`R-Q7P-XE3`
 h|`BT-687-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00688-0027`
+h|`R-JE7-9TE`
 h|`BT-688-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00706-0027`
+h|`R-1MD-7IH`
 h|`BT-706-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00707-0027`
+h|`R-B39-CPW`
 h|`BT-707-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00707-0078`
+h|`R-OIY-W66`
 h|`BT-707-Lot`
 a|
 
@@ -1679,13 +1847,13 @@ a|
 not(BT-14-Lot == 'restricted-document')
 ----
 |`ERROR`
-h|`BR-BT-00708-0027`
+h|`R-A80-JR5`
 h|`BT-708-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00708-0122`
+h|`R-33Z-NXR`
 h|`BT-708-Lot`
 a|
 
@@ -1697,37 +1865,37 @@ a|
 BT-14-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00709-0027`
+h|`R-1A4-RM2`
 h|`BT-709-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00710-0027`
+h|`R-0G3-D6Y`
 h|`BT-710-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00711-0027`
+h|`R-E47-PUV`
 h|`BT-711-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00712-0027`
+h|`R-QVU-VYH`
 h|`BT-712(a)-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00712-0078`
+h|`R-YVO-SOB`
 h|`BT-712(b)-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00718-0027`
+h|`R-1NG-MG0`
 h|`BT-718-notice`
 a|
 
@@ -1739,7 +1907,7 @@ a|
 BT-13716-notice is not present
 ----
 |`ERROR`
-h|`BR-BT-00719-0077`
+h|`R-5EZ-3OO`
 h|`BT-719-notice`
 a|
 
@@ -1751,43 +1919,43 @@ a|
 not(BT-718-notice == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00720-0027`
+h|`R-CQA-N9B`
 h|`BT-720-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00721-0027`
+h|`R-H4I-7X4`
 h|`BT-721-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00722-0027`
+h|`R-XG1-COS`
 h|`BT-722-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00723-0027`
+h|`R-2VL-CSC`
 h|`BT-723-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00726-0027`
+h|`R-9QE-0VP`
 h|`BT-726-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00727-0078`
+h|`R-6II-4IX`
 h|`BT-727-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00727-0172`
+h|`R-UI0-PBV`
 h|`BT-727-Lot`
 a|
 
@@ -1799,7 +1967,7 @@ a|
 BT-5071-Lot is present
 ----
 |`ERROR`
-h|`BR-BT-00727-0210`
+h|`R-I6Q-2VO`
 h|`BT-727-Procedure`
 a|
 
@@ -1811,7 +1979,7 @@ a|
 BT-5071-Procedure is present
 ----
 |`ERROR`
-h|`BR-BT-00728-0027`
+h|`R-CP6-E6O`
 h|`BT-728-Procedure`
 a|
 
@@ -1823,13 +1991,13 @@ a|
 BT-727-Procedure is not present and BT-5141-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-00728-0079`
+h|`R-W03-96W`
 h|`BT-728-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00728-0131`
+h|`R-62V-ADZ`
 h|`BT-728-Lot`
 a|
 
@@ -1841,25 +2009,25 @@ a|
 BT-727-Lot is not present and BT-5141-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00729-0027`
+h|`R-WXR-SL1`
 h|`BT-729-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00730-0027`
+h|`R-MTH-5GD`
 h|`BT-730-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00731-0027`
+h|`R-AUW-11O`
 h|`BT-731-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00732-0065`
+h|`R-8NK-VYI`
 h|`BT-732-Lot`
 a|
 
@@ -1871,7 +2039,7 @@ a|
 not(BT-578-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00733-0027`
+h|`R-VMV-NJN`
 h|`BT-733-LotsGroup`
 a|
 
@@ -1880,10 +2048,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(some text:$weight in BT-5421-LotsGroup satisfies $weight == 'ord-imp')
+not(some text:$x in BT-5421-LotsGroup satisfies $x == 'ord-imp')
 ----
 |`ERROR`
-h|`BR-BT-00733-0079`
+h|`R-RR0-I1J`
 h|`BT-733-Lot`
 a|
 
@@ -1892,10 +2060,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(some text:$weight in BT-5421-Lot satisfies $weight == 'ord-imp')
+not(some text:$x in BT-5421-Lot satisfies $x == 'ord-imp')
 ----
 |`ERROR`
-h|`BR-BT-00734-0027`
+h|`R-2GJ-U0Q`
 h|`BT-734-LotsGroup`
 a|
 
@@ -1907,7 +2075,7 @@ a|
 BT-540-LotsGroup is not present
 ----
 |`ERROR`
-h|`BR-BT-00734-0079`
+h|`R-NWB-0K9`
 h|`BT-734-Lot`
 a|
 
@@ -1919,7 +2087,7 @@ a|
 BT-540-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00735-0027`
+h|`R-BBH-A1X`
 h|`BT-735-Lot`
 a|
 
@@ -1931,25 +2099,25 @@ a|
 not(BT-717-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00735-0078`
+h|`R-81Z-OF4`
 h|`BT-735-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00736-0027`
+h|`R-MSX-PLR`
 h|`BT-736-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00737-0027`
+h|`R-F3B-DF6`
 h|`BT-737-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00737-0122`
+h|`R-CK8-CHW`
 h|`BT-737-Lot`
 a|
 
@@ -1961,25 +2129,25 @@ a|
 BT-14-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00739-0131`
+h|`R-Q0E-KWV`
 h|`BT-739-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00739-0183`
+h|`R-3VW-WVH`
 h|`BT-739-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00740-0027`
+h|`R-VMF-6LU`
 h|`BT-740-Procedure-Buyer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00745-0065`
+h|`R-A9C-L0K`
 h|`BT-745-Lot`
 a|
 
@@ -1991,13 +2159,13 @@ a|
 BT-17-Lot == 'required'
 ----
 |`ERROR`
-h|`BR-BT-00746-0027`
+h|`R-AGR-U4F`
 h|`BT-746-Organization`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00750-0068`
+h|`R-WN6-EZE`
 h|`BT-750-Lot`
 a|
 
@@ -2009,7 +2177,7 @@ a|
 BT-809-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00752-0027`
+h|`R-HRH-OBH`
 h|`BT-752-Lot-WeightNumber`
 a|
 
@@ -2021,7 +2189,7 @@ a|
 not(BT-40-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00752-0077`
+h|`R-RHZ-TJF`
 h|`BT-752-Lot-ThresholdNumber`
 a|
 
@@ -2033,7 +2201,7 @@ a|
 not(BT-40-Lot == TRUE)
 ----
 |`ERROR`
-h|`BR-BT-00755-0065`
+h|`R-43M-6BY`
 h|`BT-755-Lot`
 a|
 
@@ -2045,25 +2213,25 @@ a|
 not(BT-754-Lot == 'n-inc-just')
 ----
 |`ERROR`
-h|`BR-BT-00756-0027`
+h|`R-UO5-AVX`
 h|`BT-756-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00759-0027`
+h|`R-90J-M5G`
 h|`BT-759-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00760-0027`
+h|`R-YJM-M64`
 h|`BT-760-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00762-0027`
+h|`R-7HP-QG7`
 h|`BT-762-notice`
 a|
 
@@ -2075,7 +2243,7 @@ a|
 BT-140-notice is not present
 ----
 |`ERROR`
-h|`BR-BT-00763-0027`
+h|`R-4IJ-KN5`
 h|`BT-763-Procedure`
 a|
 
@@ -2087,25 +2255,25 @@ a|
 count(/BT-137-Lot) < 2
 ----
 |`ERROR`
-h|`BR-BT-00765-0027`
+h|`R-RV4-HBC`
 h|`BT-765-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00766-0079`
+h|`R-2ZB-DPR`
 h|`BT-766-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00768-0027`
+h|`R-RAI-WFG`
 h|`BT-768-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00772-0065`
+h|`R-YOV-Y1Q`
 h|`BT-772-Lot`
 a|
 
@@ -2114,16 +2282,16 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-771-Lot not in ('late-all','late-some') or BT-771-Lot is not present
+BT-771-Lot not in ['late-all','late-some'] or BT-771-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00773-0027`
+h|`R-3Z7-1XS`
 h|`BT-773-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00777-0065`
+h|`R-L43-B6L`
 h|`BT-777-Lot`
 a|
 
@@ -2135,145 +2303,145 @@ a|
 BT-06-Lot is not present or BT-06-Lot == 'none'
 ----
 |`ERROR`
-h|`BR-BT-00779-0027`
+h|`R-GCU-EMY`
 h|`BT-779-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00780-0027`
+h|`R-158-J5V`
 h|`BT-780-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00781-0027`
+h|`R-7NF-LSC`
 h|`BT-781-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00782-0027`
+h|`R-HC8-6QW`
 h|`BT-782-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00783-0027`
+h|`R-JL9-7FG`
 h|`BT-783-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00784-0027`
+h|`R-NG6-R3U`
 h|`BT-784-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00785-0027`
+h|`R-4ST-H9O`
 h|`BT-785-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00786-0027`
+h|`R-R62-MRA`
 h|`BT-786-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00787-0027`
+h|`R-GAR-6A4`
 h|`BT-787-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00788-0027`
+h|`R-L15-3C9`
 h|`BT-788-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00789-0027`
+h|`R-POE-2JS`
 h|`BT-789-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00790-0027`
+h|`R-BTM-5JZ`
 h|`BT-790-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00791-0027`
+h|`R-VAF-K9A`
 h|`BT-791-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00792-0027`
+h|`R-IRF-W2V`
 h|`BT-792-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00793-0027`
+h|`R-CZE-FYT`
 h|`BT-793-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00794-0027`
+h|`R-FM0-JG7`
 h|`BT-794-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00795-0027`
+h|`R-0NZ-R7R`
 h|`BT-795-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00796-0027`
+h|`R-Z1T-VJ9`
 h|`BT-796-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00797-0027`
+h|`R-MVS-GXR`
 h|`BT-797-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00798-0027`
+h|`R-5S1-SPB`
 h|`BT-798-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00799-0027`
+h|`R-BQW-7W4`
 h|`BT-799-ReviewBody`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00800-0027`
+h|`R-GC3-Y6Y`
 h|`BT-800(d)-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00800-0077`
+h|`R-OTT-AB2`
 h|`BT-800(t)-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00802-0027`
+h|`R-TVJ-FM7`
 h|`BT-802-Lot`
 a|
 
@@ -2285,7 +2453,7 @@ a|
 not(BT-801-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00803-0077`
+h|`R-WDY-Y2U`
 h|`BT-803(t)-notice`
 a|
 
@@ -2297,25 +2465,25 @@ a|
 BT-803(d)-notice is not present
 ----
 |`ERROR`
-h|`BR-BT-00804-0027`
+h|`R-03M-BX4`
 h|`BT-804-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00807-0027`
+h|`R-JCZ-EAK`
 h|`BT-807-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00808-0027`
+h|`R-RU7-6HG`
 h|`BT-808-Review`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00809-0027`
+h|`R-OIS-05I`
 h|`BT-809-Lot`
 a|
 
@@ -2324,16 +2492,16 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(some text:$selectCritSource in BT-821-Lot satisfies $selectCritSource == 'epo-notice')
+not(some text:$x in BT-821-Lot satisfies $x == 'epo-notice')
 ----
 |`ERROR`
-h|`BR-BT-00811-0078`
+h|`R-H3Y-33W`
 h|`BT-811(a)-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00811-0227`
+h|`R-15A-IUM`
 h|`BT-811(b)-Lot`
 a|
 
@@ -2345,13 +2513,13 @@ a|
 not(BT-810-Lot == 'true')
 ----
 |`ERROR`
-h|`BR-BT-00811-0278`
+h|`R-K6N-LJX`
 h|`BT-811(b)-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00811-0366`
+h|`R-Q02-0B2`
 h|`BT-811(a)-Lot`
 a|
 
@@ -2363,43 +2531,43 @@ a|
 BT-811(b)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-00812-0027`
+h|`R-MUG-YHY`
 h|`BT-812-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00813-0027`
+h|`R-29Q-XK8`
 h|`BT-813-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00814-0027`
+h|`R-9E5-1EA`
 h|`BT-814-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00815-0027`
+h|`R-640-0AA`
 h|`BT-815-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01118-0027`
+h|`R-9R8-QU3`
 h|`BT-1118-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01251-0027`
+h|`R-XRY-8CI`
 h|`BT-1251-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01251-0108`
+h|`R-UUO-4OO`
 h|`BT-1251-Lot`
 a|
 
@@ -2411,13 +2579,13 @@ a|
 BT-125(i)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-01252-0027`
+h|`R-F0F-IJI`
 h|`BT-1252-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01311-0109`
+h|`R-3FA-SU7`
 h|`BT-1311(d)-Lot`
 a|
 
@@ -2426,10 +2594,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('restricted','neg-w-call','comp-dial','innovation','oth-mult') or (BT-630(d)-Lot is present)
+BT-105-Procedure not in ['restricted','neg-w-call','comp-dial','innovation','oth-mult'] or (BT-630(d)-Lot is present)
 ----
 |`ERROR`
-h|`BR-BT-01311-0120`
+h|`R-ANF-XP5`
 h|`BT-1311(t)-Lot`
 a|
 
@@ -2441,73 +2609,85 @@ a|
 BT-1311(d)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-01351-0027`
+h|`R-Y3J-IEW`
 h|`BT-1351-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01451-0027`
+h|`R-4IF-AW5`
 h|`BT-1451-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01501-0027`
+h|`R-V2P-4ND`
 h|`BT-1501(n)-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01501-0177`
+h|`R-60M-J7T`
 h|`BT-1501(c)-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01501-0227`
+h|`R-MCO-30R`
 h|`BT-1501(p)-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01561-0027`
+h|`R-F41-LYC`
 h|`BT-1561-NoticeResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01711-0027`
+h|`R-EP3-28L`
 h|`BT-1711-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-03201-0027`
+h|`R-7V9-HW2`
 h|`BT-3201-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-03202-0027`
+h|`R-6MH-OT7`
 h|`BT-3202-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05011-0027`
+h|`R-Y1J-EJJ`
+h|`BT-5010-Lot`
+a|
+
+*Forbidden if* co-constraint.
+
+.Condition in EFX
+[source, EFX]
+----
+BT-60-Lot == 'no-eu-funds'
+----
+|`ERROR`
+h|`R-43N-4RN`
 h|`BT-5011-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05071-0078`
+h|`R-D9Z-AZY`
 h|`BT-5071-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05071-0172`
+h|`R-N4S-3M1`
 h|`BT-5071-Lot`
 a|
 
@@ -2519,7 +2699,7 @@ a|
 BT-727-Lot is present or BT-5141-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05071-0210`
+h|`R-8O3-GKH`
 h|`BT-5071-Procedure`
 a|
 
@@ -2531,7 +2711,7 @@ a|
 BT-727-Procedure is present or BT-5141-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0027`
+h|`R-9HD-DIN`
 h|`BT-5101(a)-Procedure`
 a|
 
@@ -2543,7 +2723,7 @@ a|
 BT-5131-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0078`
+h|`R-CHP-9T7`
 h|`BT-5101(b)-Procedure`
 a|
 
@@ -2555,7 +2735,7 @@ a|
 BT-5101(a)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0129`
+h|`R-7ZZ-T7Z`
 h|`BT-5101(c)-Procedure`
 a|
 
@@ -2567,25 +2747,25 @@ a|
 BT-5101(b)-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0180`
+h|`R-YBB-A75`
 h|`BT-5101(a)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05101-0231`
+h|`R-MWZ-2CR`
 h|`BT-5101(b)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05101-0282`
+h|`R-IKO-PET`
 h|`BT-5101(c)-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05101-0333`
+h|`R-LJ6-0DS`
 h|`BT-5101(a)-Lot`
 a|
 
@@ -2597,7 +2777,7 @@ a|
 BT-5131-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0384`
+h|`R-1LK-P87`
 h|`BT-5101(b)-Lot`
 a|
 
@@ -2609,7 +2789,7 @@ a|
 BT-5101(a)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05101-0435`
+h|`R-GLF-8CI`
 h|`BT-5101(c)-Lot`
 a|
 
@@ -2621,7 +2801,7 @@ a|
 BT-5101(b)-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05121-0027`
+h|`R-VWQ-LUU`
 h|`BT-5121-Procedure`
 a|
 
@@ -2633,13 +2813,13 @@ a|
 BT-5131-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05121-0078`
+h|`R-FKU-WAA`
 h|`BT-5121-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05121-0129`
+h|`R-M0R-60V`
 h|`BT-5121-Lot`
 a|
 
@@ -2651,7 +2831,7 @@ a|
 BT-5131-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05131-0027`
+h|`R-K3Q-CO1`
 h|`BT-5131-Procedure`
 a|
 
@@ -2663,13 +2843,13 @@ a|
 BT-727-Procedure is present or BT-5141-Procedure is not present
 ----
 |`ERROR`
-h|`BR-BT-05131-0078`
+h|`R-TWN-2YU`
 h|`BT-5131-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05131-0129`
+h|`R-2AL-NB1`
 h|`BT-5131-Lot`
 a|
 
@@ -2681,13 +2861,13 @@ a|
 BT-727-Lot is present or BT-5141-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-05141-0078`
+h|`R-IUO-4IF`
 h|`BT-5141-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-05141-0172`
+h|`R-FXF-GC1`
 h|`BT-5141-Lot`
 a|
 
@@ -2696,10 +2876,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-727-Lot in ('anyw', 'anyw-eea')
+BT-727-Lot in ['anyw', 'anyw-eea']
 ----
 |`ERROR`
-h|`BR-BT-05141-0210`
+h|`R-O2S-N2J`
 h|`BT-5141-Procedure`
 a|
 
@@ -2708,10 +2888,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-727-Procedure in ('anyw', 'anyw-eea')
+BT-727-Procedure in ['anyw', 'anyw-eea']
 ----
 |`ERROR`
-h|`BR-BT-05421-0027`
+h|`R-EWS-OG9`
 h|`BT-5421-LotsGroup`
 a|
 
@@ -2723,7 +2903,7 @@ a|
 BT-541-LotsGroup-WeightNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-05421-0078`
+h|`R-F0J-L83`
 h|`BT-5421-Lot`
 a|
 
@@ -2735,7 +2915,7 @@ a|
 BT-541-Lot-WeightNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-05422-0027`
+h|`R-SVV-EQL`
 h|`BT-5422-LotsGroup`
 a|
 
@@ -2747,7 +2927,7 @@ a|
 BT-541-LotsGroup-FixedNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-05422-0078`
+h|`R-E5Z-UY9`
 h|`BT-5422-Lot`
 a|
 
@@ -2759,7 +2939,7 @@ a|
 BT-541-Lot-FixedNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-05423-0027`
+h|`R-MOP-U3Z`
 h|`BT-5423-LotsGroup`
 a|
 
@@ -2771,7 +2951,7 @@ a|
 BT-541-LotsGroup-ThresholdNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-05423-0078`
+h|`R-5XN-Y5L`
 h|`BT-5423-Lot`
 a|
 
@@ -2783,13 +2963,13 @@ a|
 BT-541-Lot-ThresholdNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-06110-0027`
+h|`R-YP1-XFL`
 h|`BT-6110-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-06140-0027`
+h|`R-WBQ-59W`
 h|`BT-6140-Lot`
 a|
 
@@ -2801,7 +2981,19 @@ a|
 BT-7220-Lot is not present and BT-5010-Lot is not present
 ----
 |`ERROR`
-h|`BR-BT-07531-0027`
+h|`R-PQC-1EJ`
+h|`BT-7220-Lot`
+a|
+
+*Forbidden if* co-constraint.
+
+.Condition in EFX
+[source, EFX]
+----
+BT-60-Lot == 'no-eu-funds'
+----
+|`ERROR`
+h|`R-K61-41O`
 h|`BT-7531-Lot`
 a|
 
@@ -2813,7 +3005,7 @@ a|
 BT-752-Lot-WeightNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-07532-0027`
+h|`R-29Q-MU1`
 h|`BT-7532-Lot`
 a|
 
@@ -2825,19 +3017,19 @@ a|
 BT-752-Lot-ThresholdNumber is not present
 ----
 |`ERROR`
-h|`BR-BT-13713-0027`
+h|`R-GSX-PWT`
 h|`BT-13713-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-13714-0027`
+h|`R-DZX-RQG`
 h|`BT-13714-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-13716-0076`
+h|`R-TC6-DR2`
 h|`BT-13716-notice`
 a|
 
@@ -2849,73 +3041,73 @@ a|
 not(BT-758-notice is present)
 ----
 |`ERROR`
-h|`BR-OPP-00020-0027`
+h|`R-FWP-1Z1`
 h|`OPP-020-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00021-0027`
+h|`R-VOE-RV5`
 h|`OPP-021-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00022-0027`
+h|`R-10E-FFV`
 h|`OPP-022-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00023-0027`
+h|`R-8KU-E0U`
 h|`OPP-023-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00030-0027`
+h|`R-B0P-NMV`
 h|`OPP-030-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00031-0027`
+h|`R-1Y8-2V6`
 h|`OPP-031-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00032-0027`
+h|`R-2IP-PUB`
 h|`OPP-032-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00033-0027`
+h|`R-VLQ-0C8`
 h|`OPP-033-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00034-0027`
+h|`R-1I5-TSU`
 h|`OPP-034-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00035-0027`
+h|`R-NJF-SY5`
 h|`OPP-035-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00040-0027`
+h|`R-6KR-1XM`
 h|`OPP-040-Procedure`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00050-0077`
+h|`R-T96-GZP`
 h|`OPP-050-Organization`
 a|
 
@@ -2927,7 +3119,7 @@ a|
 not(OPT-200-Organization-Company in OPT-300-Procedure-Buyer) or (count(OPT-300-Procedure-Buyer) < 2)
 ----
 |`ERROR`
-h|`BR-OPP-00051-0027`
+h|`R-3Y4-ZYH`
 h|`OPP-051-Organization`
 a|
 
@@ -2939,7 +3131,7 @@ a|
 not(OPT-200-Organization-Company in OPT-300-Procedure-Buyer)
 ----
 |`ERROR`
-h|`BR-OPP-00052-0027`
+h|`R-I8W-45W`
 h|`OPP-052-Organization`
 a|
 
@@ -2951,91 +3143,91 @@ a|
 not(OPT-200-Organization-Company in OPT-300-Procedure-Buyer)
 ----
 |`ERROR`
-h|`BR-OPP-00080-0027`
+h|`R-Z2D-H2M`
 h|`OPP-080-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00100-0027`
+h|`R-U9Q-9KI`
 h|`OPP-100-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00105-0027`
+h|`R-VO5-UMH`
 h|`OPP-105-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00110-0027`
+h|`R-1SU-H0Z`
 h|`OPP-110-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00111-0027`
+h|`R-0GM-R5N`
 h|`OPP-111-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00112-0027`
+h|`R-OBP-NI6`
 h|`OPP-112-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00113-0027`
+h|`R-YOA-CP2`
 h|`OPP-113-Business-European`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00120-0027`
+h|`R-N1X-GFK`
 h|`OPP-120-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00121-0027`
+h|`R-A7Z-PII`
 h|`OPP-121-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00122-0027`
+h|`R-MQH-DC9`
 h|`OPP-122-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00123-0027`
+h|`R-0KZ-PFZ`
 h|`OPP-123-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00124-0027`
+h|`R-8SB-LZJ`
 h|`OPP-124-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00130-0027`
+h|`R-4HZ-RTR`
 h|`OPP-130-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPP-00131-0027`
+h|`R-RK4-5U3`
 h|`OPP-131-Business`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00030-0076`
+h|`R-TVJ-963`
 h|`OPT-030-Procedure-SProvider`
 a|
 
@@ -3047,13 +3239,13 @@ a|
 OPT-300-Procedure-SProvider is not present
 ----
 |`ERROR`
-h|`BR-OPT-00036-0027`
+h|`R-7F5-YKB`
 h|`OPA-36-Part-Number`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00036-0078`
+h|`R-34M-B6S`
 h|`OPA-36-Lot-Number`
 a|
 
@@ -3065,37 +3257,37 @@ a|
 (BT-537-Lot is present and BT-536-Lot is present) or (BT-538-Lot is present)
 ----
 |`ERROR`
-h|`BR-OPT-00070-0077`
+h|`R-C4U-H2T`
 h|`OPT-070-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00071-0027`
+h|`R-PBE-9PM`
 h|`OPT-071-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00072-0027`
+h|`R-PFT-77Y`
 h|`OPT-072-Lot`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00080-0027`
+h|`R-JL6-U64`
 h|`OPT-080-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00081-0027`
+h|`R-VBG-K5N`
 h|`OPT-081-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00098-0027`
+h|`R-NLB-1WP`
 h|`OPA-98-Lot-Number`
 a|
 
@@ -3104,58 +3296,58 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-105-Procedure not in ('open','oth-single')
+BT-105-Procedure not in ['open','oth-single']
 ----
 |`ERROR`
-h|`BR-OPT-00100-0027`
+h|`R-31Q-902`
 h|`OPT-100-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00110-0027`
+h|`R-6ME-7ZQ`
 h|`OPT-110-Part-FiscalLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00111-0027`
+h|`R-2A0-7R6`
 h|`OPT-111-Part-FiscalLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00112-0027`
+h|`R-61Z-YOK`
 h|`OPT-112-Part-EnvironLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00113-0027`
+h|`R-KJ6-DAI`
 h|`OPT-113-Part-EmployLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00120-0027`
+h|`R-07R-ZIN`
 h|`OPT-120-Part-EnvironLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00130-0027`
+h|`R-FL7-QGQ`
 h|`OPT-130-Part-EmployLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00140-0027`
+h|`R-QZO-2Q1`
 h|`OPT-140-Part`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00140-0116`
+h|`R-ULK-ZF1`
 h|`OPT-140-Lot`
 a|
 
@@ -3167,187 +3359,187 @@ a|
 BT-14-Lot is not present
 ----
 |`ERROR`
-h|`BR-OPT-00155-0027`
+h|`R-7C4-XPJ`
 h|`OPT-155-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00156-0027`
+h|`R-2Q8-9O7`
 h|`OPT-156-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00160-0027`
+h|`R-FIS-JDP`
 h|`OPT-160-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00170-0027`
+h|`R-G20-A9T`
 h|`OPT-170-Tenderer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00202-0027`
+h|`R-JTF-OH5`
 h|`OPT-202-UBO`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00210-0027`
+h|`R-70Y-D2O`
 h|`OPT-210-Tenderer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00211-0027`
+h|`R-ZTY-1SB`
 h|`OPT-211-Tenderer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00300-0027`
+h|`R-GMY-FOZ`
 h|`OPT-300-Contract-Signatory`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00300-0077`
+h|`R-BOY-15T`
 h|`OPT-300-Tenderer`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0027`
+h|`R-Q5V-1SI`
 h|`OPT-301-LotResult-Financing`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0077`
+h|`R-03W-WHI`
 h|`OPT-301-LotResult-Paying`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0127`
+h|`R-U1Z-D3X`
 h|`OPT-301-Tenderer-SubCont`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0178`
+h|`R-BKW-HEW`
 h|`OPT-301-Tenderer-MainCont`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0228`
+h|`R-LJA-XCJ`
 h|`OPT-301-Part-FiscalLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0278`
+h|`R-E9P-2T2`
 h|`OPT-301-Part-EnvironLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0328`
+h|`R-K2J-AVL`
 h|`OPT-301-Part-EmployLegis`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0378`
+h|`R-WD3-531`
 h|`OPT-301-Part-AddInfo`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0429`
+h|`R-27K-YWA`
 h|`OPT-301-Part-DocProvider`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0480`
+h|`R-LYN-FA4`
 h|`OPT-301-Part-TenderReceipt`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0531`
+h|`R-I0K-T1V`
 h|`OPT-301-Part-TenderEval`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0582`
+h|`R-WJD-E05`
 h|`OPT-301-Part-ReviewOrg`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0633`
+h|`R-DLI-GMB`
 h|`OPT-301-Part-ReviewInfo`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00301-0684`
+h|`R-U26-QEH`
 h|`OPT-301-Part-Mediator`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00302-0027`
+h|`R-BEW-IR7`
 h|`OPT-302-Organization`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00310-0027`
+h|`R-5GA-C12`
 h|`OPT-310-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00315-0027`
+h|`R-5T7-BJ4`
 h|`OPT-315-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00316-0027`
+h|`R-IYT-3LL`
 h|`OPT-316-Contract`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00320-0027`
+h|`R-OWX-IL9`
 h|`OPT-320-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00321-0027`
+h|`R-W70-F9B`
 h|`OPT-321-Tender`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00322-0027`
+h|`R-9PC-WST`
 h|`OPT-322-LotResult`
 a|
 
 *Always forbidden* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00999-0027`
+h|`R-2XL-IMM`
 h|`OPT-999-notice`
 a|
 
@@ -3356,16 +3548,16 @@ a|
 |====
 
 == `mandatory`
-[cols="<3,3,<6,>1", role="fixed-layout"]
+[cols="<6,<10,<24,>5", role="fixed-layout"]
 |====
 h| Business Rule h| Field h|Details h|Severity
-h|`BR-BT-00001-0027`
+h|`R-PU3-KQK`
 h|`BT-01-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00001-0131`
+h|`R-S4N-ELQ`
 h|`BT-01(f)-Procedure`
 a|
 
@@ -3377,37 +3569,37 @@ a|
 not(BT-01(e)-Procedure is not present)
 ----
 |`ERROR`
-h|`BR-BT-00002-0027`
+h|`R-SCN-PMU`
 h|`BT-02-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00003-0027`
+h|`R-3VH-JHU`
 h|`BT-03-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00004-0027`
+h|`R-NQR-1YP`
 h|`BT-04-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00005-0027`
+h|`R-D75-CZO`
 h|`BT-05(a)-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00005-0079`
+h|`R-EL4-0YI`
 h|`BT-05(b)-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00009-0078`
+h|`R-OVZ-GEM`
 h|`BT-09(b)-Procedure`
 a|
 
@@ -3419,7 +3611,7 @@ a|
 not(BT-09(a)-Procedure is not present)
 ----
 |`ERROR`
-h|`BR-BT-00013-0260`
+h|`R-3VN-K7U`
 h|`BT-13(t)-Lot`
 a|
 
@@ -3431,7 +3623,7 @@ a|
 not(BT-13(d)-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00015-0134`
+h|`R-17O-45N`
 h|`BT-15-Lot`
 a|
 
@@ -3443,7 +3635,7 @@ a|
 BT-14-Lot == 'non-restricted-document'
 ----
 |`ERROR`
-h|`BR-BT-00019-0027`
+h|`R-O4U-5HC`
 h|`BT-19-Lot`
 a|
 
@@ -3455,43 +3647,43 @@ a|
 BT-17-Lot == 'not-allowed'
 ----
 |`ERROR`
-h|`BR-BT-00021-0027`
+h|`R-QUR-467`
 h|`BT-21-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00021-0183`
+h|`R-9JH-TQ7`
 h|`BT-21-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00023-0027`
+h|`R-TRD-396`
 h|`BT-23-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00023-0129`
+h|`R-JHH-W2J`
 h|`BT-23-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00024-0027`
+h|`R-7C5-56N`
 h|`BT-24-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00024-0183`
+h|`R-P6T-VSM`
 h|`BT-24-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00026-0027`
+h|`R-HLV-NX6`
 h|`BT-26(m)-Procedure`
 a|
 
@@ -3503,7 +3695,7 @@ a|
 not(BT-262-Procedure is not present)
 ----
 |`ERROR`
-h|`BR-BT-00026-0127`
+h|`R-FMV-V7N`
 h|`BT-26(m)-Lot`
 a|
 
@@ -3515,7 +3707,7 @@ a|
 not(BT-262-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00026-0327`
+h|`R-7VA-45V`
 h|`BT-26(a)-Procedure`
 a|
 
@@ -3527,7 +3719,7 @@ a|
 not(BT-263-Procedure is not present)
 ----
 |`ERROR`
-h|`BR-BT-00026-0427`
+h|`R-ZA1-JTF`
 h|`BT-26(a)-Lot`
 a|
 
@@ -3539,7 +3731,7 @@ a|
 not(BT-263-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00040-0151`
+h|`R-W67-ZZ1`
 h|`BT-40-Lot`
 a|
 
@@ -3548,10 +3740,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-(BT-661-Lot == TRUE) and (some text:$selectCritSource in BT-821-Lot satisfies $selectCritSource == 'epo-notice')
+(BT-661-Lot == TRUE) and (some text:$x in BT-821-Lot satisfies $x == 'epo-notice')
 ----
 |`ERROR`
-h|`BR-BT-00044-0068`
+h|`R-IGJ-D6S`
 h|`BT-44-Lot`
 a|
 
@@ -3563,7 +3755,7 @@ a|
 not(BT-644-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00051-0064`
+h|`R-7SM-IFO`
 h|`BT-51-Lot`
 a|
 
@@ -3575,7 +3767,7 @@ a|
 BT-661-Lot == TRUE
 ----
 |`ERROR`
-h|`BR-BT-00067-0027`
+h|`R-7G9-1I1`
 h|`BT-67(a)-Procedure`
 a|
 
@@ -3584,16 +3776,16 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-some text:$exclusGroundSource in BT-806-Procedure satisfies $exclusGroundSource == 'epo-notice'
+some text:$x in BT-806-Procedure satisfies $x == 'epo-notice'
 ----
 |`ERROR`
-h|`BR-BT-00071-0077`
+h|`R-HYE-SR4`
 h|`BT-71-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00076-0068`
+h|`R-PN7-L0O`
 h|`BT-76-Lot`
 a|
 
@@ -3605,19 +3797,19 @@ a|
 BT-761-Lot == 'true'
 ----
 |`ERROR`
-h|`BR-BT-00088-0027`
+h|`R-YWE-ZQA`
 h|`BT-88-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00097-0027`
+h|`R-JXQ-6J8`
 h|`BT-97-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00131-0027`
+h|`R-S3F-JT8`
 h|`BT-131(d)-Lot`
 a|
 
@@ -3626,10 +3818,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-105-Procedure not in ('open','oth-single'))
+not(BT-105-Procedure not in ['open','oth-single'])
 ----
 |`ERROR`
-h|`BR-BT-00131-0079`
+h|`R-DY9-ZHL`
 h|`BT-131(t)-Lot`
 a|
 
@@ -3641,13 +3833,13 @@ a|
 not(BT-131(d)-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00137-0129`
+h|`R-1RP-56J`
 h|`BT-137-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00140-0027`
+h|`R-39C-IYZ`
 h|`BT-140-notice`
 a|
 
@@ -3659,31 +3851,31 @@ a|
 not(BT-758-notice is not present)
 ----
 |`ERROR`
-h|`BR-BT-00262-0027`
+h|`R-Q2H-WIR`
 h|`BT-262-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00262-0128`
+h|`R-7EJ-UHL`
 h|`BT-262-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00500-0027`
+h|`R-4VJ-DRZ`
 h|`BT-500-Organization-Company`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00501-0027`
+h|`R-G77-EB8`
 h|`BT-501-Organization-Company`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00503-0027`
+h|`R-2YU-B6H`
 h|`BT-503-Organization-Company`
 a|
 
@@ -3695,7 +3887,7 @@ a|
 (OPT-200-Organization-Company in OPT-300-Procedure-Buyer)
 ----
 |`ERROR`
-h|`BR-BT-00506-0027`
+h|`R-W63-KCM`
 h|`BT-506-Organization-Company`
 a|
 
@@ -3707,7 +3899,7 @@ a|
 (OPT-200-Organization-Company in OPT-300-Procedure-Buyer)
 ----
 |`ERROR`
-h|`BR-BT-00507-0027`
+h|`R-6L0-71L`
 h|`BT-507-Organization-Company`
 a|
 
@@ -3716,10 +3908,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-514-Organization-Company not in (nuts-country))
+not(BT-514-Organization-Company not in [...nuts-country])
 ----
 |`ERROR`
-h|`BR-BT-00507-0078`
+h|`R-M1R-PVG`
 h|`BT-507-Organization-TouchPoint`
 a|
 
@@ -3728,10 +3920,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-514-Organization-TouchPoint not in (nuts-country))
+not(BT-514-Organization-TouchPoint not in [...nuts-country])
 ----
 |`ERROR`
-h|`BR-BT-00512-0027`
+h|`R-OO2-8CS`
 h|`BT-512-Organization-Company`
 a|
 
@@ -3740,10 +3932,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-514-Organization-Company in (postcode-country)
+BT-514-Organization-Company in [...postcode-country]
 ----
 |`ERROR`
-h|`BR-BT-00512-0078`
+h|`R-SAY-IDR`
 h|`BT-512-Organization-TouchPoint`
 a|
 
@@ -3752,16 +3944,16 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-514-Organization-TouchPoint in (postcode-country)
+BT-514-Organization-TouchPoint in [...postcode-country]
 ----
 |`ERROR`
-h|`BR-BT-00513-0027`
+h|`R-MMF-4ZF`
 h|`BT-513-Organization-Company`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00513-0078`
+h|`R-QBU-VVH`
 h|`BT-513-Organization-TouchPoint`
 a|
 
@@ -3773,13 +3965,13 @@ a|
 not(BT-514-Organization-TouchPoint is not present)
 ----
 |`ERROR`
-h|`BR-BT-00514-0027`
+h|`R-IXX-D71`
 h|`BT-514-Organization-Company`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00540-0027`
+h|`R-DL5-H9U`
 h|`BT-540-LotsGroup`
 a|
 
@@ -3791,7 +3983,7 @@ a|
 not(BT-539-LotsGroup is not present)
 ----
 |`ERROR`
-h|`BR-BT-00540-0079`
+h|`R-DTD-D7Q`
 h|`BT-540-Lot`
 a|
 
@@ -3803,7 +3995,7 @@ a|
 not(BT-539-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00615-0129`
+h|`R-57H-VSZ`
 h|`BT-615-Lot`
 a|
 
@@ -3815,7 +4007,7 @@ a|
 BT-14-Lot == 'restricted-document'
 ----
 |`ERROR`
-h|`BR-BT-00630-0027`
+h|`R-CBB-WWU`
 h|`BT-630(d)-Lot`
 a|
 
@@ -3824,10 +4016,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-105-Procedure not in ('restricted','neg-w-call','comp-dial','innovation','oth-mult') or (BT-1311(d)-Lot is present))
+not(BT-105-Procedure not in ['restricted','neg-w-call','comp-dial','innovation','oth-mult'] or (BT-1311(d)-Lot is present))
 ----
 |`ERROR`
-h|`BR-BT-00630-0079`
+h|`R-9Y5-X75`
 h|`BT-630(t)-Lot`
 a|
 
@@ -3839,19 +4031,19 @@ a|
 not(BT-630(d)-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00701-0027`
+h|`R-SXY-RXR`
 h|`BT-701-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00702-0027`
+h|`R-O32-XUP`
 h|`BT-702(a)-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00719-0027`
+h|`R-MSX-Q3H`
 h|`BT-719-notice`
 a|
 
@@ -3863,7 +4055,7 @@ a|
 BT-718-notice == TRUE
 ----
 |`ERROR`
-h|`BR-BT-00728-0174`
+h|`R-1PD-ARZ`
 h|`BT-728-Procedure`
 a|
 
@@ -3875,7 +4067,7 @@ a|
 (BT-727-Procedure is not present) and (BT-5071-Procedure is not present) and (BT-5131-Procedure is not present)
 ----
 |`ERROR`
-h|`BR-BT-00728-0214`
+h|`R-IB3-9L3`
 h|`BT-728-Lot`
 a|
 
@@ -3887,7 +4079,7 @@ a|
 (BT-727-Lot is not present) and (BT-5071-Lot is not present) and (BT-5131-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00732-0027`
+h|`R-YMY-VT1`
 h|`BT-732-Lot`
 a|
 
@@ -3899,13 +4091,13 @@ a|
 BT-578-Lot == 'true'
 ----
 |`ERROR`
-h|`BR-BT-00736-0078`
+h|`R-YLT-JHV`
 h|`BT-736-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00745-0027`
+h|`R-NU1-NV6`
 h|`BT-745-Lot`
 a|
 
@@ -3917,7 +4109,7 @@ a|
 BT-17-Lot == 'not-allowed'
 ----
 |`ERROR`
-h|`BR-BT-00750-0027`
+h|`R-V97-9NM`
 h|`BT-750-Lot`
 a|
 
@@ -3929,7 +4121,7 @@ a|
 not(BT-809-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-00755-0027`
+h|`R-IP8-TT8`
 h|`BT-755-Lot`
 a|
 
@@ -3941,13 +4133,13 @@ a|
 BT-754-Lot == 'n-inc-just'
 ----
 |`ERROR`
-h|`BR-BT-00757-0027`
+h|`R-EXI-MJD`
 h|`BT-757-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00772-0027`
+h|`R-JEY-DTT`
 h|`BT-772-Lot`
 a|
 
@@ -3959,7 +4151,7 @@ a|
 BT-771-Lot == 'late-some'
 ----
 |`ERROR`
-h|`BR-BT-00777-0027`
+h|`R-MCY-TNL`
 h|`BT-777-Lot`
 a|
 
@@ -3971,7 +4163,7 @@ a|
 not(BT-06-Lot is not present or BT-06-Lot == 'none')
 ----
 |`ERROR`
-h|`BR-BT-00803-0027`
+h|`R-7Z7-NUG`
 h|`BT-803(t)-notice`
 a|
 
@@ -3983,13 +4175,13 @@ a|
 not(BT-803(d)-notice is not present)
 ----
 |`ERROR`
-h|`BR-BT-00806-0027`
+h|`R-WJ6-IA3`
 h|`BT-806-Procedure`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00809-0077`
+h|`R-L5M-OM0`
 h|`BT-809-Lot`
 a|
 
@@ -3998,10 +4190,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-some text:$selectCritSource in BT-821-Lot satisfies $selectCritSource == 'epo-notice'
+some text:$x in BT-821-Lot satisfies $x == 'epo-notice'
 ----
 |`ERROR`
-h|`BR-BT-00811-0318`
+h|`R-3FX-HZ5`
 h|`BT-811(b)-Lot`
 a|
 
@@ -4013,13 +4205,13 @@ a|
 BT-810-Lot == 'true'
 ----
 |`ERROR`
-h|`BR-BT-00821-0027`
+h|`R-8OL-12G`
 h|`BT-821-Lot`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-01311-0026`
+h|`R-DNL-UIB`
 h|`BT-1311(d)-Lot`
 a|
 
@@ -4028,10 +4220,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-105-Procedure not in ('restricted','neg-w-call','comp-dial','innovation','oth-mult') or (BT-630(d)-Lot is present))
+not(BT-105-Procedure not in ['restricted','neg-w-call','comp-dial','innovation','oth-mult'] or (BT-630(d)-Lot is present))
 ----
 |`ERROR`
-h|`BR-BT-01311-0079`
+h|`R-1M8-D3H`
 h|`BT-1311(t)-Lot`
 a|
 
@@ -4043,7 +4235,7 @@ a|
 not(BT-1311(d)-Lot is not present)
 ----
 |`ERROR`
-h|`BR-BT-05071-0027`
+h|`R-7UU-QJ3`
 h|`BT-5071-Procedure`
 a|
 
@@ -4052,10 +4244,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-(BT-727-Procedure is not present) and BT-5141-Procedure in (nuts-country)
+(BT-727-Procedure is not present) and BT-5141-Procedure in [...nuts-country]
 ----
 |`ERROR`
-h|`BR-BT-05071-0129`
+h|`R-BCG-872`
 h|`BT-5071-Lot`
 a|
 
@@ -4064,10 +4256,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-(BT-727-Lot is not present) and BT-5141-Lot in (nuts-country)
+(BT-727-Lot is not present) and BT-5141-Lot in [...nuts-country]
 ----
 |`ERROR`
-h|`BR-BT-05121-0183`
+h|`R-DSD-XYA`
 h|`BT-5121-Procedure`
 a|
 
@@ -4076,10 +4268,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-5141-Procedure in (postcode-country) and BT-5101(a)-Procedure is present
+BT-5141-Procedure in [...postcode-country] and BT-5101(a)-Procedure is present
 ----
 |`ERROR`
-h|`BR-BT-05121-0280`
+h|`R-917-8WO`
 h|`BT-5121-Lot`
 a|
 
@@ -4088,10 +4280,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-BT-5141-Lot in (postcode-country) and BT-5101(a)-Lot is present
+BT-5141-Lot in [...postcode-country] and BT-5101(a)-Lot is present
 ----
 |`ERROR`
-h|`BR-BT-05141-0027`
+h|`R-GLH-4Y9`
 h|`BT-5141-Procedure`
 a|
 
@@ -4100,10 +4292,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-727-Procedure in ('anyw', 'anyw-eea'))
+not(BT-727-Procedure in ['anyw', 'anyw-eea'])
 ----
 |`ERROR`
-h|`BR-BT-05141-0129`
+h|`R-8E0-O11`
 h|`BT-5141-Lot`
 a|
 
@@ -4112,10 +4304,10 @@ a|
 .Condition in EFX
 [source, EFX]
 ----
-not(BT-727-Lot in ('anyw', 'anyw-eea'))
+not(BT-727-Lot in ['anyw', 'anyw-eea'])
 ----
 |`ERROR`
-h|`BR-BT-05421-0131`
+h|`R-9P2-FSN`
 h|`BT-5421-LotsGroup`
 a|
 
@@ -4127,7 +4319,7 @@ a|
 not(BT-541-LotsGroup-WeightNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-05421-0181`
+h|`R-33R-AJ7`
 h|`BT-5421-Lot`
 a|
 
@@ -4139,7 +4331,7 @@ a|
 not(BT-541-Lot-WeightNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-05422-0131`
+h|`R-1QD-1V5`
 h|`BT-5422-LotsGroup`
 a|
 
@@ -4151,7 +4343,7 @@ a|
 not(BT-541-LotsGroup-FixedNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-05422-0181`
+h|`R-ZCJ-DRX`
 h|`BT-5422-Lot`
 a|
 
@@ -4163,7 +4355,7 @@ a|
 not(BT-541-Lot-FixedNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-05423-0131`
+h|`R-NBA-6XZ`
 h|`BT-5423-LotsGroup`
 a|
 
@@ -4175,7 +4367,7 @@ a|
 not(BT-541-LotsGroup-ThresholdNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-05423-0181`
+h|`R-RJL-RC3`
 h|`BT-5423-Lot`
 a|
 
@@ -4187,7 +4379,7 @@ a|
 not(BT-541-Lot-ThresholdNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-07531-0079`
+h|`R-FH7-NDU`
 h|`BT-7531-Lot`
 a|
 
@@ -4199,7 +4391,7 @@ a|
 not(BT-752-Lot-WeightNumber is not present)
 ----
 |`ERROR`
-h|`BR-BT-07532-0079`
+h|`R-7G7-O54`
 h|`BT-7532-Lot`
 a|
 
@@ -4211,7 +4403,7 @@ a|
 not(BT-752-Lot-ThresholdNumber is not present)
 ----
 |`ERROR`
-h|`BR-OPP-00050-0027`
+h|`R-53R-6MC`
 h|`OPP-050-Organization`
 a|
 
@@ -4223,25 +4415,25 @@ a|
 not(not(OPT-200-Organization-Company in OPT-300-Procedure-Buyer) or (count(OPT-300-Procedure-Buyer) < 2))
 ----
 |`ERROR`
-h|`BR-OPP-00070-0027`
+h|`R-6TT-FMW`
 h|`OPP-070-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00001-0027`
+h|`R-ID6-SBY`
 h|`OPT-001-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00002-0027`
+h|`R-SXJ-I8X`
 h|`OPT-002-notice`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00030-0027`
+h|`R-PL0-I58`
 h|`OPT-030-Procedure-SProvider`
 a|
 
@@ -4253,7 +4445,7 @@ a|
 not(OPT-300-Procedure-SProvider is not present)
 ----
 |`ERROR`
-h|`BR-OPT-00140-0078`
+h|`R-IT7-IYE`
 h|`OPT-140-Lot`
 a|
 
@@ -4265,13 +4457,13 @@ a|
 not(BT-14-Lot is not present)
 ----
 |`ERROR`
-h|`BR-OPT-00200-0027`
+h|`R-2F3-U3P`
 h|`OPT-200-Organization-Company`
 a|
 
 *Always mandatory* in notice sub-type 20.
 |`ERROR`
-h|`BR-OPT-00300-0127`
+h|`R-CQO-BZK`
 h|`OPT-300-Procedure-Buyer`
 a|
 
@@ -4280,16 +4472,16 @@ a|
 |====
 
 == `value_check`
-[cols="<3,3,<6,>1", role="fixed-layout"]
+[cols="<6,<10,<24,>5", role="fixed-layout"]
 |====
 h| Business Rule h| Field h|Details h|Severity
-h|`BR-BT-00001-0230`
+h|`R-RO9-37X`
 h|`BT-01-notice`
 a|
 Codelist: `legal-basis-20`
 *Always applies* in notice sub-type 20.
 |`ERROR`
-h|`BR-BT-00105-0140`
+h|`R-2GY-EQZ`
 h|`BT-105-Procedure`
 a|
 Codelist: `procedure-type-20`
