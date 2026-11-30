@@ -1,250 +1,389 @@
 = Understanding the eForms SDK
 
-The eForms regulation mandates the creation and submission for publication of several different types of public procurement notices. An eForms application developer needs to create applications that:
+The eForms regulation requires the creation, and the submission for publication, of several types of public
+procurement notices. A developer of eForms applications needs to create applications that:
 
-* allow a user to *fill in* the proper form for the type of notice they want to publish
-* *validate* the data entered by the user to ensure they comply with eForms business rules
-* *save* in eForms UBL/XML format the notice data entered by the user
-* *submit* the XML for publication through an API
+* let a user *fill in* the right form for the type of notice that they want to publish;
+* *validate* the data that the user enters, to make sure that it complies with the eForms business rules;
+* *save* the data of the notice in the eForms UBL/XML format;
+* *submit* the XML for publication through an API.
 
-Additionally, an eForms application developer may want to add to their application the ability to: 
+A developer of eForms applications may also want their application to:
 
-* *search*, retrieve 
-* and *visualise* published or draft notices.
+* *search for* and retrieve notices;
+* *visualise* published notices or draft notices.
 
 == The purpose of the eForms SDK
 
-The eForms SDK is an effort to model and formalise the eForms specification in a way that allows the Publications Office to manage change and mitigate its impact.
+The eForms SDK models the eForms specification in a formal way, so that the Publications Office can manage change
+and limit its impact.
 
-NOTE: The premise is that the information systems of the Publications Office, together with the eForms applications of eSenders, form a large public procurement notification network, which needs to be functioning in unison and kept up-to-date with our evolving legal and business environment. To minimise the impact of change on this network, the idea is to allow the network to apply changes declaratively rather than programmatically (to the maximum extent possible).  
+NOTE: The information systems of the Publications Office, together with the eForms applications of eSenders, form a
+large network for the notification of public procurement. This network needs to work as one, and to follow the
+changes of the legal and business environment. To limit the impact of change on this network, the idea is that the
+network applies changes, as far as possible, by updating metadata rather than by changing programs.
 
-The reason that the eForms SDK is being publicly shared with eForms application developers is to allow the developer community to capitalise on the work that is being done by the Publications Office for its own eForms implementation.
+The Publications Office shares the eForms SDK publicly, so that the community of developers can benefit from the work
+that it does for its own implementation of eForms.
 
-
-IMPORTANT: As an application developer, you can choose to analyse the latest regulation and eForms schemas, study and code the various business rules and notice forms, and have the full freedom to model the eForms specification into your application as you think best fits your own purposes and particular business environment. This is of course a valid approach, although a "traditional application" requires several times the effort to create and maintain, compared to a "metadata-driven application". As long as you manage to create and submit valid notices, and  keep up with the changing business environment, any solution you choose for the implementation of eForms is valid. +
+IMPORTANT: As an application developer, you can choose to analyse the latest regulation and eForms schemas yourself,
+and to program the business rules and notice forms. You can then model the eForms specification in your application
+in the way that best fits your purposes and your business environment. This is a valid approach. However, a
+"traditional application" takes several times the effort to create and maintain that an "application driven by
+metadata" takes. As long as you create and submit valid notices, and follow the changes of the business environment,
+any solution that you choose for the implementation of eForms is valid. +
  +
-If you decide to implement eForms without using the eForms SDK, you can xref:implementing-eforms-without-the-sdk.adoc[follow this link to get some guidance].
+If you decide to implement eForms without the eForms SDK, see
+xref:implementing-eforms-without-the-sdk.adoc[Implementing eForms without using the eForms SDK].
 
-=== Deriving a Technical Specification from the eForms Regulation
-The eForms regulation is a legal document; not a technical specification. However, the regulation and its annexes define some high level technical requirements for the data that eForms notices should collect and publish. For example, they define specific Business Terms and associate them with specific data types. They also define certain business requirements on whether, for example, these Business Terms should be mandatory or optional or even forbidden in certain circumstances.
+=== From the eForms regulation to a technical specification
 
-During the implementation of the regulation into an information system, we needed to address certain ambiguities that could not have been resolved by the regulation itself. One of the goals of the eForms SDK is to resolve these ambiguities in a formal way.
+The eForms regulation is a legal document, not a technical specification. However, the regulation and its annexes
+define some high-level technical requirements for the data that eForms notices collect and publish. For example,
+they define business terms and give each of them a data type. They also define business requirements, for example
+whether these business terms are mandatory, optional or even forbidden in certain cases.
 
-=== The impact of UBL/XML  
-The choice of basing the implementation of the eForms regulation on UBL also places certain restrictions on the implementation choices. For example certain Business Terms defined by the regulation had to be introduced as extensions to UBL, whereas others were already defined by UBL and could be reused. One of the goals of the eForms SDK is to add a layer of abstraction on top of the eForms regulation as well as the UBL specification in such a way that would allow us to unify the two independent standardisation initiatives into one unambiguous implementation.  
+When the Publications Office implemented the regulation in an information system, it had to resolve some points that
+the regulation itself leaves open. One of the aims of the eForms SDK is to settle these points in a formal way.
 
-== Business Terms vs *_Fields_*: Codifying the XML Structure 
-The Business Terms defined by the regulation are high level concepts. They are meant to classify different types of information. However the same Business Term might behave very differently depending on the context in which it is used. To resolve such ambiguities, the eForms SDK introduces the concept of a *_field_*. A Business Term is instantiated (represented) by different *_fields_* in different contexts. 
+=== The impact of UBL/XML
 
-Unlike a Business Term, a *_field_* can be associated with an XPath as it always represents a specific location in the notice XML file. A *_field_* can be associated with Business Rules because, unlike a Business Term, a *_field_* points to a specific location in the XML and therefore, its value can be located and validated.
+The choice of UBL as the basis for the implementation of the eForms regulation also limits the choices of
+implementation. For example, some business terms of the regulation had to be added as extensions to UBL, while UBL
+already defined others, which could be reused. One of the aims of the eForms SDK is to add a layer of abstraction on
+top of both the eForms regulation and the UBL specification. This layer brings these two separate standards together
+into one implementation that leaves no room for different readings.
 
-Using the *_fields_* defined in the SDK, you can create an application that is agnostic of the specific XPath of each *_field_*. 
+== Business terms and *_fields_*: the XML structure in code
 
-=== Repeatability, *_Fields_* & *_Nodes_*
-*_Fields_* correspond to Business Terms. They are therefore entities that contain actual data entered by the user. In XML terms, this means that *_fields_* point to leaf elements in the hierarchical XML structure.
+The business terms of the regulation are high-level concepts, which classify kinds of information. However, the same
+business term can behave very differently depending on where it is used. To resolve this, the eForms SDK introduces
+the concept of a *_field_*. A business term is represented by different *_fields_* in different contexts.
 
-The eForms regulation defines specific Business Terms as being repeatable. The actual XML specification however, which is based on UBL, does not allow certain XML elements that correspond to *_fields_* to be repeatable; in these cases, ancestor elements are repeatable. The introduction of the notion of *_fields_* is therefore not enough in order to construct the entire XML structure. This is why the notion of a *_node_* has been introduced.
+Unlike a business term, a *_field_* always stands for one specific place in the XML file of the notice, so it has an
+XPath. So a *_field_* can also have business rules: the validation can find its value and check it.
+
+With the *_fields_* of the SDK, you can create an application that does not depend on the specific XPath of each
+*_field_*.
+
+=== Repeatability, *_fields_* and *_nodes_*
+
+*_Fields_* correspond to business terms, so they contain the data that the user enters. In XML terms, *_fields_*
+point to the end elements of the XML hierarchy, the elements that have no child elements.
+
+The eForms regulation defines some business terms as repeatable. However, the XML specification, which is based on
+UBL, does not let some of the XML elements that correspond to *_fields_* repeat. In these cases, an XML element that
+contains them repeats instead. So *_fields_* alone are not enough to build the whole XML structure. This is why the
+SDK also introduces the concept of a *_node_*.
 
 === The conceptual model
-Based on the short analysis presented above, the eForms SDK recognises the need to abstract and reconcile the high level requirements introduced by the eForms regulation with the low level implementation restrictions imposed by UBL into a conceptual model that allows us to recreate the physical structure of the notice data inside an XML file, while at the same time allowing us to remain at the conceptual level of the business domain. 
 
-This abstraction, termed for simplicity "the conceptual model", is based on the idea that an eForms notice is a hierarchical structure of *_nodes_* and *_fields_*. Each *_field_* has a parent *_node_*. All *_nodes_*, except the root *_node_*, also have a parent *_node_*. The location of each *_field_* and *_node_* is defined *relative to its parent* using XPath as the physical representation of notices in XML. A *_node_* can be repeatable, meaning that it can occur more than once within its parent *_node_*. A *_field_* can also be repeatable. Given the conceptual model, one can construct the XML file of a notice without considering at all which specific fields participate in it or what rules may or may not apply to them.
+The eForms SDK needs to bring together the high-level requirements of the eForms regulation and the low-level limits
+of UBL. It does so in a conceptual model. With this model, an application can build the physical structure of the
+notice data in an XML file, while it stays at the conceptual level of the business domain.
 
-You can find the *conceptual model* in the `fields.json` file inside the `fields` folder of the eForms SDK. You can xref:eforms:fields:index.adoc[read more about it here]. 
+In this model, an eForms notice is a hierarchy of *_nodes_* and *_fields_*. Each *_field_* has a parent *_node_*.
+All *_nodes_*, except the root *_node_*, also have a parent *_node_*. The place of each *_field_* and *_node_* is
+defined *relative to its parent*, with XPath, because notices are stored in XML. A *_node_* can be repeatable, which
+means that it can occur more than once in its parent *_node_*. A *_field_* can also be repeatable. With the
+conceptual model, you can build the XML file of a notice without considering which specific fields it contains, or
+which rules apply to them.
 
-
-====
-What is the benefit of the conceptual model abstraction?:: The conceptual model is the central component that enables us to create metadata-driven applications which are agnostic to business terms, eForms schema, notice forms and business rules. This allows us to  adapt to future changes in the eForms specification without having to modify our existing applications. By applying all changes declaratively (through the SDK) rather than programmatically, the impact of change is minimized. 
-====
-
-== Notice Types: Putting a fillable form on the screen
-The first goal of an eForms application that creates and submits notices is, of course, to collect the notice data from the user. The eForms Regulation defines several different types of notice that can be created for different purposes.
-
-To collect the data the appropriate form needs to be presented to the user. To allow an application to create a notice form dynamically, the eForms SDK introduces the notion of the *_notice-type-definition_*. A *_notice-type-definition_* file is provided for each different type of notice. The file format is JSON. 
-
-A *_notice-type-definition_* is a collection of *_input-fields_*, organized in a hierarchy of *_display-groups_*. This provides a *visual structure* for the notice. The visual structure cannot be the same as the physical structure used to store the data in an XML file because the visual structure needs to adhere to the concept of a notice from the perspective of the user that is filling in a notice form, rather than the perspective of normalised data storage in an XML file.
-
-You can find the *_notice-type-definitions_* in JSON format, inside the `notice-types` folder in the eForms SDK. An index file providing metadata about each *_notice-type_* is also included in `notice-types/notice-types.json`. You can learn xref:eforms:notice-types:index.adoc[more about *_notice-type-definitions_* here].
-
-==== 
-Why create the forms dynamically?:: Hardcoding the forms did not seem like a good idea to us. Creating the forms dynamically allows us to make changes to the forms without having to modify our existing applications. By applying all changes declaratively (through the SDK) rather than programmatically, the impact of change is minimized. 
-====
-
-== Business Rules: Validating Notices
-
-One of the central goals of the eForms regulation was to provide a foundation for increased data orientation and improved data quality in the public procurement notification process. Enforcing data quality controls through validation has also become a central component of the eForms implementation by the Publications Office.
-
-To this end, a comprehensive set of Business Rules to which all submitted notices must adhere to is maintained and enforced through the TED Central Validation Service. These rules are applied to the XML files using the  Schematron validation engine.
-
-=== Types of Business Rules
-
-There are several types of business rules. 
-
-* Some business rules control the composition of XML notices. For example they verify whether a particular *_field_* is allowed to be used in a particular *_notice-type_*. 
-* Other business rules verify that all mandatory *_fields_* have been filled in. 
-* Business rules can also apply restrictions to the submitted values. For example some business rules are used to control the "shape" of text *_field_* values (using patterns), or the range of numeric *_field_* values. 
-* Business rules are also used to restrict the possible values of one *_field_* in relation to the value entered in another *_field_*. We call these rules "co-constraints". Co-constraints may depend on the values of *_fields_* present within the same notice but they can also lookup and use *_field_* values submitted in other notices. 
-
-=== Business Rules in the SDK
-
-The eForms SDK tries to formalise the definition of what a business rule is, how it is expressed and what it can do. 
-
-* Each Business Rule applies to a *_field_*. This is the *_field_* that each rule tries to validate. 
-* Every Business Rule is applicable to a specific *_notice-type_*. 
-* Every Business Rule has a pre-condition associated with it. The rule only applies when the pre-condition is `true`. 
-* Every Business Rule is associated with a Test. This Test is a logical operation that determines if the rule is satisfied or not.
-
-A Business Rule is enforced by evaluating its Test. The Test is evaluated:
-
-* only for instances of the *_field_* to which the rule applies
-* only in the *_notice-types_* to which the rule applies
-* only if the pre-condition evaluates to `true`
-
-=== Validation Environments
-
-All Business Rules are enforced at the XML level by the Central Validation Service (TED CVS). Since TED CVS uses the Schematron validation engine, all Business Rules are formally expressed as Schematron rules for this validation environment.   
-
-However, the TED Central Validation Service is not the only validation environment in which business rules need to be executed and enforced.
-
-Many Business Rules can also be useful in guiding the user while filling in their notice. For example a business rule that checks if a mandatory value has been supplied by the user while the user is filling in their form can improve user experience. Likewise, being able to evaluate co-constraints  while the user is filling in their form, would improve the user's understanding of the information they are expected to provide depending on the values they are currently entering.
-
-The eForms SDK therefore recognises the need for two distinct validation environments:
-
-* The environment of a form-filling tool
-* The environment of an XML validation service
-
-In the environment of a form-filling tool, validation occurs while the user is still filling in their notice form. A complete notice XML file therefore is not yet available to the validation engine. As a result, the set of business rules that can be evaluated in such a validation environment is only the subset of rules which do not assume the presence of a fully formed notice. These rules are shared in the eForms SDK as constraints attached to each *_field_* (in `fields/fields.json`). 
-
-In the environment of a validation service, a fully formed notice XML file is being validated. In this environment all business rules can be applied. Since validation is always applied on XML in this scenario, the SDK assumes that validation will be based on XSLT (either directly or indirectly through a validation engine like Schematron).
-
-=== Formal expression of Business Rules
-
-The eForms SDK recognises that a business rule should be made available for execution in different validation environments. To make this possible a formal representation of each business rule is necessary, in a form that is portable between different execution environments. For this portable formal representation, the eForms SDK introduces a domain specific language (DSL) for eForms, named "eForms Expression Language" (EFX).
+You find the *conceptual model* in the file `fields.json`, in the folder `fields` of the eForms SDK (see
+xref:eforms:fields:index.adoc[Field metadata]).
 
 ====
-What is the benefit of formalising business rules?::
-Business rules are originally expressed in plain English. For a validation engine to execute them however, they need to be expressed in a language specific to that validation engine. Formally expressing the business rules in EFX has the following concrete benefits:
-
-* Removes any and all ambiguity.
-* Allows us to verify the rules (through syntax checking and type checking).
-* Allows us to express the rules only once, but reuse them in any execution environment.
-* Allows you to reuse the rules.
+What is the benefit of the conceptual model?:: The conceptual model is the central part that makes applications
+driven by metadata possible: applications that do not depend on business terms, eForms schemas, notice forms or
+business rules. So these applications can follow future changes of the eForms specification without being modified.
+Because all changes come through the SDK, as metadata, rather than as changes to programs, their impact is as small
+as possible.
 ====
 
-=== Schematron based validation
+== Notice types: putting a form on the screen
 
-The TED Central Validation Service, as we discussed above, uses Schematron to validate submitted notice XML files. The `/schematrons` folder has been added to the SDK to provide to you full access to all the Schematron validation rules used by TED CVS.
+The first aim of an eForms application that creates and submits notices is to collect the data of the notice from
+the user. The eForms regulation defines several types of notice, which serve different purposes.
 
-Schematron rules essentially use an XSLT transformation to create the validation reports that TED CVS returns. Each rule applies to a specific *_context_* which is defined in XPath, and contains a number of *_assertions_* that test whether specific conditions are met. These conditions (*_tests_*) are also expressed in XPath. 
+To collect the data, the application needs to show the user the right form. So that an application can create a
+notice form from metadata, the eForms SDK introduces the concept of the *_notice type definition_*. The SDK contains
+one *_notice type definition_* file, in JSON format, for each type of notice.
 
-NOTE: As already discussed, these XPath expressions provided in the Schematron files are not maintained in XPath. Instead, they are maintained in EFX and translated to XPath automatically at the time a new version of the SDK is being generated.
+A *_notice type definition_* is a set of *_input fields_*, organised in a hierarchy of *_display groups_*. This gives
+the notice a *visual structure*. The visual structure cannot be the same as the physical structure that stores the
+data in an XML file. The visual structure must follow how the user who fills in the form sees a notice, not how an
+XML file stores data.
 
-== The EFX Grammar
+You find the *_notice type definitions_*, in JSON format, in the folder `notice-types` of the eForms SDK. An index
+file, `notice-types/notice-types.json`, gives metadata about each *_notice type_* (see
+xref:eforms:notice-types:index.adoc[Notice Types]).
 
-As just discussed in the previous section, EFX was introduced to allow us to formally express the business rules in only one language, while retaining the ability to translate them to any other language as needed by each different application in the TED public procurement notification network.
+====
+Why create the forms from metadata?:: Forms programmed by hand would have to change each time that the
+specification changes. When applications create the forms from metadata, the forms can change without any change to
+the applications. Because all changes come through the SDK, as metadata, rather than as changes to programs, their
+impact is as small as possible.
+====
+
+== Business rules: validating notices
+
+One of the main aims of the eForms regulation was to lay the basis for better use of data, and for better quality of
+data, in the notification of public procurement. Checks of the quality of data, through validation, have become a
+central part of the implementation of eForms by the Publications Office.
+
+To this end, the TED Central Validation Service maintains and applies a complete set of business rules, which all
+submitted notices must meet. It applies these rules to the XML files with the Schematron validation engine.
+
+=== Types of business rules
+
+There are several types of business rules:
+
+* Some business rules check how XML notices are made up. For example, they check whether a particular *_field_* is
+  allowed in a particular *_notice type_*.
+* Other business rules check that the user has filled in all mandatory *_fields_*.
+* Business rules can also limit the values submitted. For example, some business rules check the form of the values
+  of text *_fields_*, with patterns, or the range of the values of numeric *_fields_*.
+* Business rules also limit the possible values of one *_field_* according to the value entered in another
+  *_field_*. These rules are called "co-constraints". Co-constraints can depend on the values of other *_fields_* of
+  the same notice, but they can also look up values submitted in other notices.
+
+=== Business rules in the SDK
+
+The eForms SDK defines in a formal way what a business rule is, how it is written and what it can do:
+
+* Each business rule applies to a *_field_*: the *_field_* that the rule validates.
+* Each business rule applies to specific *_notice types_*.
+* Each business rule has a precondition. The rule applies only when the precondition is `true`.
+* Each business rule has a test. This test is a logical operation that decides whether the notice meets the rule.
+
+The validation applies a business rule by evaluating its test. It evaluates the test only:
+
+* for the occurrences of the *_field_* to which the rule applies;
+* in the *_notice types_* to which the rule applies;
+* when the precondition is `true`.
+
+=== Validation environments
+
+The Central Validation Service (TED CVS) applies all business rules to the XML of notices. TED CVS uses the
+Schematron validation engine, so for this environment all business rules are written as Schematron rules.
+
+However, the TED Central Validation Service is not the only environment in which business rules need to run.
+
+Many business rules can also guide the user while they fill in their notice. For example, a business rule that
+checks, while the user fills in the form, whether the user has given a mandatory value makes the form easier to use.
+In the same way, if the form evaluates co-constraints while the user fills it in, the user better understands what
+information they must give, according to the values that they are entering.
+
+So the eForms SDK recognises two separate validation environments:
+
+* the environment of a tool for filling in forms;
+* the environment of a service that validates XML.
+
+In the environment of a tool for filling in forms, validation happens while the user is still filling in the notice
+form. So the validation does not yet have a complete XML file of the notice. In such an environment, the validation
+can evaluate only the business rules that do not need a complete notice. The eForms SDK shares these rules as
+constraints attached to each *_field_*, in `fields/fields.json`.
+
+In the environment of a validation service, the validation checks a complete XML file of a notice, and can apply all
+business rules. In this case, the validation always works on XML, so the SDK assumes that it is based on XSLT, either
+directly or through a validation engine such as Schematron.
+
+=== Formal expression of business rules
+
+The eForms SDK needs to make each business rule available to different validation environments. For this, each
+business rule needs a formal form that can move from one environment to another. For this formal form, the eForms
+SDK introduces a language made for the domain of eForms, called "eForms Expression Language" (EFX).
+
+====
+What is the benefit of writing business rules formally?::
+Business rules are first written in plain English. However, for a validation engine to run them, they need to be
+written in the language of that validation engine. Writing the business rules in EFX has these benefits:
+
+* It leaves no room for different readings.
+* The rules can be checked, through syntax checking and type checking.
+* The rules are written only once, but can be reused in any environment.
+* You can reuse the rules too.
+====
+
+=== Validation with Schematron
+
+As described above, the TED Central Validation Service uses Schematron to validate the submitted XML files of
+notices. The folder `/schematrons` of the SDK gives you all the Schematron validation rules that TED CVS uses.
+
+Schematron rules use an XSLT transformation to produce the validation reports that TED CVS returns. Each rule
+applies to a specific *_context_*, defined in XPath, and contains *_assertions_* that test whether specific
+conditions are met. These conditions (*_tests_*) are also written in XPath.
+
+NOTE: The Publications Office does not maintain the XPath expressions of the Schematron files in XPath. It maintains
+them in EFX, and translates them into XPath automatically each time that it generates a new version of the SDK.
+
+== The EFX grammar
+
+As the previous section explains, EFX exists so that the business rules are written in only one language, and can
+still be translated into any other language that each application of the TED network needs.
 
 [NOTE]
 ====
-Defining a new language involves the definition of its lexical and syntactical rules in an unambiguous way so that a processor for the new language can be created. A language processor is an application component that reads an expression (or program) written in that language, and either executes it directly, or translates it to an intermediate language which some other processor can execute. 
+To define a new language, you must define its rules of spelling and of syntax in a precise way, so that a processor
+for the new language can be built. A language processor is a part of an application that reads an expression, or a
+program, written in that language. It either runs it directly, or translates it into another language, which another
+processor can run.
 ====
 
-To simplify the task of creating a parser for EFX and make it possible for anyone who wants to create their own EFX processor, we chose to define EFX using ANTLR4, which is a widely used parser generator. ANTLR4 takes as input the grammar of any language and generates a parser for that language ready for use in several target development platforms (Java, .NET etc.). Developers can then extend the generated parser in order to process EFX expressions (i.e. execute them or translate them to an other language that fits the systems they create).
+To make it simpler to build a parser for EFX, so that anyone can build their own EFX processor, the Publications
+Office defined EFX with ANTLR 4, a widely used parser generator. ANTLR 4 takes the grammar of a language as input,
+and generates a parser for that language, ready for use on several development platforms, such as Java and .NET.
+Developers can then extend the generated parser to process EFX expressions, that is, to run them or to translate
+them into another language that fits their systems.
 
 ====
 What is a parser?::
-The task of breaking-down and recognising the instructions given in any computer language is called *_parsing_*, and it is the core activity of every language processor. 
+*_Parsing_* is the task of breaking down a text written in a computer language and recognising its instructions. It
+is the core activity of every language processor. A parser is the program that does it.
 ====
 
-The EFX grammar is included in the eForms SDK to ensure that applications always interpret EFX expressions using the correct version of the grammar.
+The eForms SDK includes the EFX grammar, so that applications always read EFX expressions with the right version of
+the grammar.
 
-Several resources included in the SDK depend on the EFX syntax:
- 
-* EFX expressions are used to express constraints (in `fields/fields.json`).
-* EFX templates are used to define notice visualisation templates (in `view-templates` folder).
-* The Schematron rules (included in the `schematrons` folder) are also generated by translating EFX expressions to XPath.
+Several resources of the SDK depend on the syntax of EFX:
+
+* EFX expressions express the constraints, in `fields/fields.json`.
+* EFX templates define the templates for the visualisation of notices, in the folder `view-templates`.
+* The Schematron rules, in the folder `schematrons`, are also generated by translating EFX expressions into XPath.
 
 ====
 Why create EFX instead of using an existing language?::
-We considered using one of the available expression languages like SpEL. However we found that these languages were too generic and introduce unresolvable ambiguities in the formalisation of business rules. Using an existing non-domain-specific language would force us to introduce conventions and semantics that are outside the scope of the language itself.
-Creating a domain specific language was therefore the best way to go. It is as open and as portable as any existing expression language, it gives us more control of its semantics and can be tailored to the needs of eForms as needed.
+The Publications Office considered existing expression languages, such as SpEL. However, these languages were too
+general, and would have left some business rules open to different readings. With an existing language that is not
+made for the domain, the Publications Office would have had to add conventions and meanings that the language itself
+does not cover. So a language made for the domain was the best choice. It is as open, and as easy to move between
+environments, as any existing expression language. It also gives more control over what each part of the language
+means, and can be adapted to the needs of eForms.
 ====
 
-IMPORTANT: The EFX grammar can *only* change with new *major versions* of the SDK. Therefore it is guaranteed that the EFX syntax will remain the same across minor versions and patch releases of the eForms SDK. This, in turn, guaranties that no changes to EFX parsers will be needed across minor versions and patch releases of the SDK.  
+IMPORTANT: Changes to the EFX grammar that would make existing expressions invalid come *only* with a new *major
+version* of the SDK. So every EFX expression that is valid in one minor version or patch of the eForms SDK stays
+valid in the later minor versions and patches of the same major version.
 
-To learn more about EFX you can xref:eforms:efx:index.adoc[follow this link].
+To learn more about EFX, see xref:eforms:efx:index.adoc[eForms Expression Language (EFX)].
 
-== View Templates
+== View templates
 
-The obvious solution for rendering an XML notice in a form that can be read and shared by end-users, is to use a styling language built for XML. The eXtensible Stylesheet Language (*XSL*) was designed for this purpose and has become the de-facto standard since its introduction by W3C in 1999. 
+The obvious way to present an XML notice in a form that people can read and share is a style language built for XML.
+The eXtensible Stylesheet Language (*XSL*) was designed for this purpose. It has been the common standard since the
+W3C introduced it in 1999.
 
-Although an XSL transformation (XSLT) would typically be enough to visualise a notice XML file in just about any target format, there is a problem that an XSLT-only solution would create in a scenario like ours. TED is a network of information systems that is comprised of several applications built independently by different organisations with different business and operational environments across all EU Member States. The problem with XSLT is that it fuses "style" with "form" and "logic" into one transformation. This is too restrictive for a scenario like the TED ecosystem because it would mean that all visualisations across all Member States would be either identical or not reusable. 
+An XSL transformation (XSLT) would usually be enough to visualise an XML file of a notice in almost any format.
+However, a solution based only on XSLT would cause a problem in a network such as TED. TED is a network of
+information systems, made of many applications that different organisations build separately, with different
+business and operational environments, in all the Member States of the EU. The problem with XSLT is that it mixes
+"style", "form" and "logic" into one transformation. This does not suit the TED network, because all visualisations
+in all Member States would then be either identical or not reusable.
 
-What is needed therefore is a way of separating these three elements of any transformation (style, form and logic) in a way that allows us to share and reuse a common "logic" while being able to customise the "form" and "style" across applications and Member States. And this is where the idea of using templates comes in, because templates allow you to make this separation. 
+So the network needs a way to separate these three parts of a transformation (style, form and logic). Applications
+and Member States can then share and reuse a common "logic", and still adapt the "form" and "style". Templates make
+this separation possible.
 
-Having created EFX to cover the need of addressing (finding and retrieving the values of) *_fields_* in an XML file and using them to make calculations, we were in a position to separate the "logic" component from the transformation and fully encapsulate it in an EFX template. By making some basic assumptions about "form", an EFX template can be used to share the necessary information for visualising a notice XML file, while allowing substantial freedom to customise and embed the visualisations in different applications.   
+EFX already covered the need to find and read the values of *_fields_* in an XML file, and to compute with them. So
+the Publications Office could take the "logic" out of the transformation, and put it entirely in an EFX template.
+An EFX template makes a few basic assumptions about "form", and gives the information needed to visualise an XML
+file of a notice. Applications can reuse this information, and still adapt the presentation freely.
 
-NOTE: The assumption that EFX templates make about "form" is that a visualised notice is a text document with a hierarchical structure which arises from the need to arrange information in different notice sections and to group relevant information together under different levels of headings. EFX templates make no restrictions on what these elements would look like or how they should behave in different applications.
+NOTE: The assumption that EFX templates make about "form" is that a visualised notice is a text document with a
+hierarchical structure. This structure comes from the need to arrange the information in the sections of the notice,
+and to group related information under different levels of headings. EFX templates set no limits on how these parts
+look or behave in different applications.
 
-An EFX template is therefore a series of *_template rows_* that can be hierarchically nested as needed using indentation. Each row encapsulates all visualisation logic by providing two pieces of information: 
+So an EFX template is a series of *_template lines_*, which you can nest with indentation. Each line holds all the
+logic of the visualisation, with two pieces of information:
 
-* "where to go" in the XML document. This is called the *_context_* and is needed by any XML processor (including XSLT) to maintain a current position in the XML document.
-* "what to display" on the screen. This is a combination of EFX expressions, label references (from `/translations`), and free text.
+* "where to go" in the XML document. This is called the *_context_*. Any XML processor, including XSLT, needs it to
+  keep a current position in the XML document.
+* "what to display" on the screen. This is a combination of EFX expressions, references to labels (from
+  `/translations`) and fixed text.
 
-For more information on EFX view templates you can xref:eforms:viewer-templates:index.adoc[follow this link].
+For more information on EFX view templates, see xref:eforms:viewer-templates:index.adoc[Notice View Templates].
 
 == Translations
 
-During our effort to implement eForms at the Publications Office, we defined, collected and organised in the eForms SDK, all the different types of elements that comprise the eForms specification. We had defined conceptual  and visual model elements, formalized business rules, and so on. The need to clearly label these elements in all official EU languages was also one of our requirements for the implementation. 
+While it implemented eForms, the Publications Office defined, collected and organised in the eForms SDK all the kinds
+of parts that make up the eForms specification: the parts of the conceptual and visual models, the formal business
+rules, and so on. It also needed clear labels for these parts in all the official languages of the EU.
 
-In this context, our goal was to identify all the terms that needed to be labelled, formalise the different types of labels that were needed for each type of term and centrally organise and manage this information so that it can be shared across all eForms applications.
+So the aim was to find all the terms that needed a label, and to define the kinds of labels that each kind of term
+needed. The Publications Office then organised and managed this information centrally, so that all eForms
+applications can share it.
 
-The result of this work became the content of the `/translations` folder provided within the eForms SDK. The logic on which these translations are organised is quite simple:
+The result of this work became the content of the folder `/translations` of the eForms SDK. The translations are
+organised in a simple way:
 
-* Every different type of element provided within the eForms SDK is labelled. We call these different types of elements "*_asset-types_*".  
-* Every asset-type is assigned one or more labels from a standard, predefined set of labels. We call these *_label-types_*. For every *_asset-type_* we provide a *_name_*, *_description_* and *_hint_* label. We also provide some additional label types to cover some exceptional cases. 
-* Each label has an identifier associated with it. These identifiers are designed so that a developer can "predict" (construct) the correct identifier of any label they need. +  
-+ 
+* Every kind of part of the eForms SDK has labels. These kinds of parts are called *_asset types_*.
+* Every asset type has one or more labels, from a fixed set of labels called *_label types_*. Every *_asset type_*
+  has a *_name_*, a *_description_* and a *_hint_* label. Some additional label types cover special cases.
+* Each label has an identifier. These identifiers are designed so that a developer can work out the identifier of any
+  label that they need. +
++
 ====
-If you want to find the description of a specific *_field_* for example, you can figure out the label identifier by putting together the *_asset-type_*, *_label-type_* and *_asset-id_*. In the case of a field's description the *_asset-type_* is `field`, the *_label-type_* is `description` and the *_asset-id_* is the identifier of the *_field_*.
+For example, to find the description of a specific *_field_*, you build the label identifier from the *_asset
+type_*, the *_label type_* and the *_asset identifier_*. For the description of a field, the *_asset type_* is
+`field`, the *_label type_* is `description`, and the *_asset identifier_* is the identifier of the *_field_*.
 ====
-* Each label is assigned a text translated in all official EU languages. Using the label identifier and the language identifier you can retrieve and reuse any label provided in the eForms SDK.
+* Each label has a text translated into all the official languages of the EU. With the label identifier and the
+  language identifier, you can find and reuse any label of the eForms SDK.
 
-
-To find out more about translations of procurement labels please xref:eforms:translations:index.adoc[follow this link].
+To find out more about the translations of procurement labels, see
+xref:eforms:translations:index.adoc[Procurement labels and translations].
 
 == Examples
 
-Access to sample notices (often used as test data) during development is very helpful, and has been one of the topics that has caused many difficulties during our own implementation. The `/examples` folder has been added to the SDK to allow us to share with you examples of eForms notice XML files which we have also been using during our tests. We will be enriching the provided examples shared through the SDK as we create more notice XML files.
+Example notices, often used as test data, are very helpful during development. During its own implementation, the
+Publications Office found it difficult to obtain them. The folder `/examples` of the SDK shares examples of XML files
+of eForms notices, which the Publications Office also uses in its tests. The Publications Office adds more examples
+to the SDK as it creates more XML files of notices.
 
-The `/examples/notices` folder also contains some notice XML files that are intentionally invalid and cannot successfully pass validation through the Central Validation Service (TED CVS). These examples are intended to point out errors and are accompanied by the relevant TED CVS validation reports (under `/examples/reports` folder).   
+The folder `/examples/notices` also contains some XML files of notices that are invalid on purpose, and fail
+validation by the Central Validation Service (TED CVS). These examples show errors, and come with the matching TED CVS
+validation reports, in the folder `/examples/reports`.
 
-TIP: If you have any additional examples from which you think others can benefit, you are welcome to share them with us so that we can distribute them through future releases of the SDK. Use Github pull requests to submit any such suggestions for review and inclusion in the SDK.
+TIP: If you have other examples that you think others can benefit from, you are welcome to share them, so that the
+Publications Office can distribute them in future releases of the SDK. Submit them for review and inclusion in the
+SDK through GitHub pull requests.
 
-== eForms SDK versioning
+== eForms SDK versions
 
-At the core of management, maintenance and evolution of the eForms specification sits the eForms SDK versioning scheme. It is so crucial because it provides a framework for channelling as well as managing change.
+The way in which the eForms SDK numbers its versions is at the core of the management, maintenance and evolution of
+the eForms specification. It is so important because it gives a framework both to channel change and to manage it.
 
-The basic premise of the SDK version numbering is that all changes fall into one of the following three categories:
+The basic idea of the version numbers of the SDK is that all changes fall into one of the following three
+categories:
 
-* Changes that require adaptations in metadata-driven applications. 
-** Indicated by changing the *_major_* version number of the SDK.
-** Impact: All applications are impacted.
-** Handling: A new version of your application adds support for the new SDK.
-* Changes that affect notice validation results. 
-** Indicated by changing the *_minor_* version number of the SDK.
-** Impact: No impact for metadata-driven applications.
-** Handling: Added as a new separate version to the pool of SDK versions available to the application.
-* Every other change. 
-** Indicated by changing the *_revision_* (_patch_) number of the SDK.
-** Impact: No impact for metadata-driven applications.
-** Handling: Replaces previous revision.
+* Changes that require adaptations in applications driven by metadata.
+** Shown by a change of the *_major_* version number of the SDK.
+** Impact: all applications.
+** Handling: a new version of your application adds support for the new SDK.
+* Changes that affect the results of notice validation.
+** Shown by a change of the *_minor_* version number of the SDK.
+** Impact: none for applications driven by metadata.
+** Handling: added as a new, separate version to the SDK versions available to the application.
+* All other changes.
+** Shown by a change of the *_revision_* (_patch_) number of the SDK.
+** Impact: none for applications driven by metadata.
+** Handling: replaces the previous revision.
 
-IMPORTANT: Make sure you read the xref:eforms::versioning.adoc[*eForms SDK Versioning*] page to understand how SDK versioning works. 
+IMPORTANT: Make sure that you read the page xref:eforms::versioning.adoc[*eForms SDK Versioning*] to understand how
+the versions of the SDK work.
 
-== How we build and maintain the SDK
+== How the Publications Office builds and maintains the SDK
 
-The eForms metadata included in the SDK are not maintained in the plain text format in which they are distributed. The Publications Office maintains a relational database where all eForms metadata is stored, organised and curated. A web based "eForms Metadata Management" application is used to curate the metadata and prepare future releases.
+The Publications Office does not maintain the eForms metadata of the SDK in the text formats in which it distributes
+them. It stores, organises and maintains all eForms metadata in a relational database. A web application, "eForms
+Metadata Management", serves to maintain the metadata and prepare future releases.
 
-When a new SDK release is ready to ship, a specialised application is used to read the metadata from the eForms metadata database, convert them into the textual formats in which they are distributed and package them for distribution. The release process is not as automated as "clicking a button", but it is a fairly streamlined process, subject to human control but not human intervention.
+When a new release of the SDK is ready, a dedicated application reads the metadata from the eForms metadata
+database, converts it into the text formats of the SDK, and packages it for distribution. The release process is not
+fully automatic, but it is well organised: people check it, but do not change the data by hand.
 
-NOTE: The file formats that we have chosen for distributing eForms Metadata came about through the practical needs of our own applications. Currently JSON and XML are the predominant file formats in the SDK. If you need us to include different file formats (like YAML for example) or have any suggestions for relevant improvements please share them with us in the link:https://github.com/OP-TED/eForms-SDK/discussions/categories/ideas[eForms SDK Discussions] on Github.
+NOTE: The file formats of the eForms metadata come from the practical needs of the applications of the Publications
+Office. Today, JSON and XML are the main file formats of the SDK. If you need other file formats, such as YAML, or
+have suggestions for improvements, please share them in the
+link:https://github.com/OP-TED/eForms-SDK/discussions/categories/ideas[eForms SDK Discussions] on GitHub.

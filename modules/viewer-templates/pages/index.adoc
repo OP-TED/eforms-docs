@@ -1,13 +1,15 @@
 = Notice View Templates
 
-To standardise the way a notice can be visualised, independently of the media format used (PDF, HTML etc.), we have decided to create and share with our developer community a set of "view templates".
+The view templates of the SDK describe how to display a notice, whatever the format of the display, such as PDF or
+HTML. They give every application the same standard display of each notice.
 
-Every notice subtype can be associated with one or more different view templates. These templates are available in the `view-templates` folder in the eForms SDK. To create these template files, we use the EFX template language.
+Each notice subtype can have one or more view templates. You find these templates in the folder `view-templates` of
+the eForms SDK. The template files are written in EFX.
 
 == View templates
-The view templates are available in the `view-templates` folder of the SDK and have the extension `.efx`.
+The view templates are in the folder `view-templates` of the SDK, and have the extension `.efx`.
 
-The file named `view-templates.json` provides information on each view template.
+The file `view-templates.json` gives information on each view template.
 
 .Structure of view-templates.json
 [source,json]
@@ -32,39 +34,46 @@ The file named `view-templates.json` provides information on each view template.
 }
 ----
 <1> Version of the UBL standard used.
-<2> Version of the eForms SDK the file belongs to.
-<3> Version number and date of the data used to create this file.
+<2> Version of the eForms SDK to which the file belongs.
+<3> Version number and date of the data from which this file was created.
 <4> Identifier of the view template.
 <5> Name of the file containing the view template.
 <6> Description of the view template.
-<7> List of the notice subtypes that can be visualised with this view template.
-<8> Identifier of the label for the name of the view template. The label is available in the xref:translations:index.adoc[translations] folder.
+<7> List of the notice subtypes that can be displayed with this view template.
+<8> Identifier of the label for the name of the view template. You find the label in the folder
+xref:translations:index.adoc[translations].
 
-NOTE: The properties `ublVersion`, `sdkVersion`, and `metadataDatabase` are deprecated.
-The values in those properties may not be updated if the file is not modified, for example in a patch version, so they might differ from the exact version of the SDK.
-You should use the version of the SDK package, or the content of the VERSION file in the top-level folder of the SDK.
+NOTE: The properties `ublVersion`, `sdkVersion` and `metadataDatabase` are deprecated. When the file does not
+change, for example in a patch version, the values of these properties are not always updated, so they can differ
+from the exact version of the SDK. Use the version of the SDK package instead, or the content of the file `VERSION`
+in the top folder of the SDK.
 
-
-For this version of the eForms SDK there is only one template available for every notice subtype. In addition, there is a `summary` template that can be used for any notice subtype, and, as the name implies, it generates a summarised view of the notice.
+In this version of the eForms SDK, there is only one template for each notice subtype. There is also a `summary`
+template, which you can use for any notice subtype, and which gives a short view of the notice.
 
 == Template language syntax
-As the `.efx` file extension implies, the language used to write the template is EFX. 
+As the file extension `.efx` shows, the templates are written in EFX.
 
-EFX, short for "eForms expression language", is a domain specific language that we have developed to allow us to easily and unambiguously express the eForms business rules, as well as to enable us to define these view templates. EFX templates provide the structural information necessary to visualise the notice. The template uses EFX expressions to convey content information.
+EFX, the eForms Expression Language, is a language made for the domain of eForms. The SDK writes in it both the
+business rules of eForms and the view templates, so that both have a precise meaning. A template describes the
+structure of the displayed notice, and uses EFX expressions to give its content.
 
-For details on the EFX template language syntax xref:efx:template-syntax.adoc[follow this link].
+For the syntax of template files, see xref:efx:language-reference/templates/template-file.adoc[Template file].
 
 == How to reuse the templates
-If you could take advantage of these view templates to automatically visualise any notice, you would avoid having to recode your hardcoded visualisations every time a new version of eForms is released. Moreover, you could even aim at reusing the same template system for the visualisation of notices tailored for you Member State. So how can that be achieved?
+If your application displays notices with the view templates, you do not need to change its display code each time
+that a new version of eForms is released. You can also use the same templates to display notices adapted to your
+Member State.
 
-The general idea is that you would need to automatically translate the eForms view templates to the templating system of your choice. Then use the automatically generated templates to visualise any notice.
+To do so, translate the view templates of the SDK into the template language of your choice, and display notices
+with the translated templates.
 
-
-For details on how to translate the provided EFX templates to the template language of your choice, see xref:efx:transpiling-efx.adoc[Transpiling EFX].
+For guidance on translating the view templates into the template language of your choice, see
+xref:efx:efx-grammar.adoc[EFX grammar] and xref:efx-toolkit:index.adoc[EFX Toolkit].
 
 
 '''
 *See also:*
 
 * xref:efx-toolkit:index.adoc[EFX Toolkit for Java]
-* xref:notice-viewer:index.adoc[Notice Viewer sample application]
+* xref:eforms-common:notice-viewer:index.adoc[Notice Viewer sample application]
