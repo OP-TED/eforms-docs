@@ -121,13 +121,15 @@ ND-Root
 ----
 
 Field identifiers have the form `BT-<n>-<type>`. The number shows where the field is, and so whether a reference to
-it from the root gives a single value (scalar) or a sequence of values:
+it from the root gives a single value (scalar) or a sequence of values. The fields `BT-00-<type>-In-Repeatable-Node`
+are the exception. The end of their identifier gives their node:
 
 [cols="1,2,2"]
 |===
 | Fields | Located in | From the root, a reference gives
 
 | `BT-00-…` | `ND-Root` | a single value
+| `BT-00-…-In-Repeatable-Node` | `ND-RepeatableNode` | a sequence
 | `BT-11-…`, `BT-12-…` | `ND-SubSubNode`, `ND-SubSubNode2` | a single value
 | `BT-13-…`, `BT-14-…` | `ND-RepeatableInSubNode`, `ND-RepeatableInSubNode2` | a sequence
 | `BT-21-…`, `BT-22-…` | `ND-NonRepeatableSubNode`, `ND-NonRepeatableSubNode2` | a sequence (their ancestor repeats)
@@ -135,9 +137,11 @@ it from the root gives a single value (scalar) or a sequence of values:
 | `BT-25-…` | `ND-RepeatableSubSubNode` | a sequence
 |===
 
-The last part of the identifier gives the type. For example, `BT-00-Text`, `BT-00-Number`, `BT-00-Indicator`,
-`BT-00-StartDate`, `BT-00-StartTime`, `BT-00-Duration`, `BT-00-Code` and `BT-00-Text-Multilingual` are fields of
-`ND-Root`, and `BT-13-Text` is a text field of the repeatable node `ND-RepeatableInSubNode`.
+The last part of the identifier, or the part before `-In-Repeatable-Node`, usually gives the type. For example,
+`BT-00-Text`, `BT-00-Number`, `BT-00-Indicator`, `BT-00-StartDate`, `BT-00-StartTime`, `BT-00-Duration`, `BT-00-Code`
+and `BT-00-Text-Multilingual` are fields of `ND-Root`, and `BT-13-Text` is a text field of the repeatable node
+`ND-RepeatableInSubNode`. `BT-00-Conditional-In-Repeatable-Node`, a text field with a withholding condition, is an
+exception.
 
 [[intro-versions]]
 == Versions

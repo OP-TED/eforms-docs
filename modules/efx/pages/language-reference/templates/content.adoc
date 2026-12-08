@@ -230,6 +230,12 @@ When the block contains only a field identifier, as in `+${BT-00-Number}+`, the 
 formatting. When it contains any other expression, as in `+${BT-00-Number * 2}+`, the type of the result decides it.
 So a calculation with an amount is a number, without a unit.
 
+When the block contains only a field that can be withheld from publication, or `$value` for such a field, the
+application that displays the notice also receives the privacy of the field, and can show that its value is not
+disclosed. A calculation from the field is displayed as calculated. To show the non-disclosure information in its
+place, use `UNLESS MASKED` or `WHEN MASKED` (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]).
+
 *Format options.* A format option, after a vertical bar, chooses another formatting:
 
 `<decimals>`:: a digit from `0` to `9`. A number, or the number of an amount, a measure or a duration, has exactly
