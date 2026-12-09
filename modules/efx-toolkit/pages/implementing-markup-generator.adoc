@@ -191,6 +191,29 @@ gives its target.
 `renderLineBreak(TranslatorContext translatorContext)`::
 Renders a line break, such as `<br/>` in HTML.
 
+`renderWithholdableField(Markup value, FieldPrivacy privacy, TranslatorContext translatorContext)`::
+Renders a field that can be withheld from publication, where a block displays its value: an expression block such as
+`+${BT-00-Text}+`, `+${BT-00-Text[BT-00-Code == 'x']}+`, `+${BT-00-Text-Multilingual:preferredLanguageText}+` or
+`$value`, or a label block that displays the label of its value, such as `#value` or `+#{BT-00-Code}+`. `value` is the
+markup already rendered for the value, with its unit if it has one, or the label of the value. `privacy`, a
+`FieldPrivacy` from the package `eu.europa.ted.efx.model.templates`, holds, as expressions, what each privacy property
+of the field gives where the block displays the field: `wasWithheld()`, `isWithheld()`, `isMasked()`, `isDisclosed()`,
+`privacyCode()`, `publicationDate()`, `justificationCode()` and `justificationDescription()`. With a predicate,
+`isMasked()` and `isDisclosed()` concern only the occurrences that the predicate selects. For a field with a
+withholding condition, all four indicators concern only the occurrences that the block displays and that meet the
+condition. Your markup generator decides from them whether to display the value or something else, for example a text
+that says that the value is not disclosed. A value computed from the field is rendered as usual. The translator calls
+this method only for EFX-2 templates.
+
+`renderNonDisclosureInformation(List<FieldPrivacy> privacies, TranslatorContext translatorContext)`::
+Renders the non-disclosure information of the fields that a template line names after `MASKED` (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]). `privacies`
+holds the privacy of each field, in the order the line names them. Your markup generator decides what the
+information shows, for example that the value is not disclosed, and the justification and the publication date of
+each group of fields withheld together (the fields that share a privacy code). The translator passes the result as
+the markup of the first alternative of the line, with the caption of that alternative (see
+<<composeFragmentDefinition>>). The translator calls this method only for EFX-2 templates.
+
 The `TranslatorContext` shows which section the translator is translating: `getCurrentSection()` gives `SUMMARY`,
 `NAVIGATION` or `HEADER` in those sections, and `DEFAULT` in the main section and in the callable templates. The
 translator translates a callable template once, and the template is displayed wherever it is invoked. So the current
@@ -218,7 +241,10 @@ number, its levels and the body of its navigation id. See <<The outline of a fra
 xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]), in the
 order in which they are written. Each `Conditional` has a condition, `getCondition()`, the caption of its template,
 `getCaption()`, and the markup to display when the condition is true, `getMarkup()`. The first alternative whose
-condition is true is displayed. The list is empty for a line without `WHEN`.
+condition is true is displayed. The list is empty for a line without `WHEN` or `UNLESS MASKED`. On a line with
+`UNLESS MASKED` or `WHEN MASKED`, the first alternative is the one that checks the fields: its condition is that any of
+them is masked, and its markup is the non-disclosure information that `renderNonDisclosureInformation` rendered. This
+alternative has a caption even in a heading.
 `caption`:: The caption of `content`: what its template displays before the colon that separates it from the content
 (see xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]). It is an empty markup when the
 template has no caption, and always for a heading and in EFX-1. The translator does not pass the colon. Your markup
@@ -226,7 +252,7 @@ generator decides how to display the caption and the content after it, for examp
 separator that depends on the language of the display.
 `content`:: For a line without alternatives, what the line displays, after its caption if it has one. For a line
 with alternatives, what it displays when no condition is true: the `OTHERWISE` alternative, or an empty markup when
-there is none.
+there is none. For a line with `UNLESS MASKED`, it is the template of the line.
 `children`:: The calls of the fragments of the lines nested under this one, already rendered, one after the other.
 Display them after the content.
 `parameters`:: The parameters that the fragment receives: the parameters of a callable template, and the variables

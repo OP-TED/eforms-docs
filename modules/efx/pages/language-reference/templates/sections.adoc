@@ -220,7 +220,9 @@ line that displays that part. You write these lines in the order of the syntax, 
 <heading-display>:: what the part displays: `DISPLAY` and a template, or a conditional display, with an optional
 `WITH` and a context declaration before it. You write it as in a heading, so a colon in it is text (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-heading[Heading]).
-<normal-display>:: the same, written as in a normal line. A colon can separate a caption from the content (see
+<normal-display>:: the same, written as in a normal line, or `UNLESS MASKED` (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]). A colon can
+separate a caption from the content (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]).
 <normal-line>:: optional, any number: normal lines, which can have normal lines nested under them (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Template line]).
@@ -271,8 +273,8 @@ decides where and how to show each part and each line.
 * The lines of the parts come in the order of the syntax, each at most once, before the normal lines of the section.
 * You write the names of the parts in upper case, at the beginning of the line: a line of a part has no
   indentation, and no line can be nested under it.
-* A line of a part displays its content with `DISPLAY` or with a conditional display. It cannot invoke a callable
-  template.
+* A line of a part displays its content with `DISPLAY`, with a conditional display or, except in `+#HEADING+` and
+  `+#SUBHEADING+`, with `UNLESS MASKED`. It cannot invoke a callable template.
 * After the parts, the section contains normal lines only. A heading, a bulleted line, or a line that invokes a
   callable template, is an error.
 * You can write the names of the parts only in the header section.

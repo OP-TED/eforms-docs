@@ -155,10 +155,10 @@ xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Pr
 ----
 <field-identifier>:privacyCode
 <field-identifier>:isWithholdable
-<field-identifier>:wasWithheld
-<field-identifier>:isWithheld
-<field-identifier>:isDisclosed
-<field-identifier>:isMasked
+<field>:wasWithheld
+<field>:isWithheld
+<field>:isDisclosed
+<field>:isMasked
 ----
 
 xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[Preferred language property]::
@@ -441,8 +441,10 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Temp
 ----
 WITH <context-declaration> DISPLAY <template>;
 WITH <context-declaration> <conditional-display>;
+WITH <context-declaration> UNLESS MASKED <field>, … DISPLAY <template>;
 DISPLAY <template>;
 <conditional-display>;
+UNLESS MASKED <field>, … DISPLAY <template>;
 WITH <context-declaration> <template-invocation>;
 <template-invocation>;
 ----
@@ -497,6 +499,15 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-displa
 WHEN <condition> DISPLAY <template> … OTHERWISE DISPLAY <template>
 WHEN <condition> DISPLAY <template> … OTHERWISE <template>
 WHEN <condition> INVOKE <template-name>(<argument>, …) … OTHERWISE INVOKE <template-name>(<argument>, …)
+----
+
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]::
++
+----
+UNLESS MASKED <field>, … DISPLAY <caption>: <content>
+WHEN MASKED <field>, … DISPLAY <masked-caption> WHEN <condition> DISPLAY <template> … OTHERWISE DISPLAY <template>
+WHEN MASKED <field>, … DISPLAY <masked-caption> WHEN <condition> DISPLAY <template> …
+WHEN MASKED <field>, … DISPLAY <masked-caption> OTHERWISE DISPLAY <template>
 ----
 
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]::

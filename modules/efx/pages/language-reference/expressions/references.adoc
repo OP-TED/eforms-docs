@@ -441,8 +441,9 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 [[expr-field-property]]
 == Field property
 
-A field property gives information about a field other than its value: its content exactly as written, the privacy
-fields that accompany it, whether it is withheld from publication, or its text in the preferred language.
+A field property gives information about a field other than its value: its content exactly as written, its privacy
+(whether it can be withheld and whether the notice withheld it, why and until when), or its text in the preferred
+language.
 
 .Syntax
 ----
@@ -465,13 +466,14 @@ fields that accompany it, whether it is withheld from publication, or its text i
 | `wasWithheld` | whether the field was withheld from publication | indicator | <<expr-privacy-property>>
 | `isWithheld` | whether the field is still withheld | indicator | <<expr-privacy-property>>
 | `isDisclosed` | whether the field was withheld and its value has since been disclosed | indicator | <<expr-privacy-property>>
-| `isMasked` | whether the value of the field has been replaced by a masking value | indicator | <<expr-privacy-property>>
+| `isMasked` | whether the notice withheld the field and holds its masking value | indicator | <<expr-privacy-property>>
 | `preferredLanguage` | the language of the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
 | `preferredLanguageText` | the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
 |===
 
 The linked properties `publicationDate`, `justificationCode` and `justificationDescription` follow a field identifier
-and then work like field references. The privacy properties follow a field identifier only. `rawValue`,
+and then work like field references. The privacy properties follow a field identifier; `wasWithheld`, `isWithheld`,
+`isDisclosed` and `isMasked` can also follow one predicate or one index. `rawValue`,
 `preferredLanguage` and `preferredLanguageText` follow any field reference: it can start with a slash, have predicates
 and an index, and follow a context override. You can put spaces around the colon.
 
@@ -481,8 +483,8 @@ Field properties are new in EFX-2.
 [[expr-linked-field-property]]
 == Linked field property
 
-A linked field property reads one of the privacy fields that accompany a field that can be withheld from
-publication.
+A linked field property reads one of the fields of the notice that record why a field is withheld and from when it
+can be published.
 
 .Syntax
 ----
@@ -496,19 +498,19 @@ publication.
 <linked-property>:: one of `publicationDate`, `justificationCode`, `justificationDescription`.
 <condition>:: optional. See <<expr-predicate>>.
 
-In eForms, the publication of some information in a notice can be postponed: the field is _withheld from
-publication_. For each field that can be withheld, the SDK defines a privacy code and four companion fields, which
-record in the notice that the field is withheld, why, and until when. The linked properties read three of these
-companion fields without naming them:
+In eForms, a notice can withhold some information from publication. It records, at notice level, why it withholds the
+information and from when the information can be published (see <<expr-privacy-property>>). For each field that can be
+withheld, the SDK links the field to the fields of the notice that hold these records. The linked properties read
+these fields without naming them:
 
 `publicationDate`:: the date from which the field can be published. Type date.
 `justificationCode`:: the code of the justification for withholding the field. Type text.
 `justificationDescription`:: the description of the justification. It is a multilingual text, so it gives one value
 for each language.
 
-A linked property works like a field reference to the companion field. EFX reads it from the context, and the same
-rules decide whether it gives a single value or a sequence. You can use it wherever you can use a field reference:
-with predicates and an index, after a slash, after a context override, before `/@`, `:rawValue` or
+A linked property works like a field reference to the linked field. The linked fields are fields of the notice itself,
+so a linked property gives the same values in any context. You can use it wherever you can use a field reference: with
+predicates and an index, after a slash, after a context override, before `/@`, `:rawValue` or
 `:preferredLanguageText`, and in presence conditions.
 
 *Restrictions*
@@ -534,58 +536,86 @@ WITH ND-RepeatableNode DISPLAY ${BT-00-Text-In-Repeatable-Node:justificationDesc
 In a template, the justification in the preferred language.
 
 [NOTE,caption="EFX-1"]
-In EFX-1, you could refer to the companion fields only by their own identifiers.
+In EFX-1, you could refer to the linked fields only by their own identifiers.
 
 *See also:* <<expr-privacy-property>>
 
 [[expr-privacy-property]]
 == Privacy property
 
-A privacy property says whether a field can be withheld from publication and, if so, whether it was withheld, is still
-withheld, or has been disclosed.
+A privacy property describes the privacy of a field, not its value: whether the field can be withheld from
+publication and, if so, whether the notice withheld it, whether it is still withheld, and whether the notice holds its
+masking value or its real value.
 
 .Syntax
 ----
 <field-identifier>:privacyCode
 <field-identifier>:isWithholdable
-<field-identifier>:wasWithheld
-<field-identifier>:isWithheld
-<field-identifier>:isDisclosed
-<field-identifier>:isMasked
+<field>:wasWithheld
+<field>:isWithheld
+<field>:isDisclosed
+<field>:isMasked
 ----
 
-<field-identifier>:: the field. The privacy property follows the field identifier directly.
+<field-identifier>:: the field. `privacyCode` and `isWithholdable` follow the field identifier directly.
+<field>:: the field identifier, optionally followed by a predicate or an index (see <<expr-predicate>> and
+xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]), which selects occurrences of the field.
 
-The properties mean the following (the companion fields are described in <<expr-linked-field-property>>):
+A notice records at notice level which information it withholds: the groups of fields that it withholds, why, and the
+date from which the information can be published, if it gives one (see xref:schema:withheld-publication.adoc[Withheld
+publication of information]). Each field that can be withheld belongs to a group of the codelist
+`undisclosed-data-group`, and its privacy code is the code of that group. Until the value of a withheld field is
+disclosed, the notice holds a _masking value_ in its place. The SDK defines one for each data type, for example
+`unpublished` for texts and codes, `-1` for numbers and `1970-01-01Z` for dates.
 
-`privacyCode`:: the privacy code that the SDK gives to the field. A notice names its withheld fields by this code.
-Type text. The value comes from the SDK and does not depend on the content of the notice.
-`isWithholdable`:: `TRUE` when the field can be withheld from publication, that is, when the SDK gives it a privacy
-code; `FALSE` otherwise. The value comes from the SDK and does not depend on the content of the notice.
-`wasWithheld`:: `TRUE` when the notice states that the field is withheld from publication, that is, when the privacy
-code of the field is among its withheld fields. It remains `TRUE` after the publication date has passed.
-`isWithheld`:: `TRUE` when the field was withheld and is still withheld: either no publication date is given, or the
-publication date is later than the current date.
-`isDisclosed`:: `TRUE` when the field was withheld, is no longer withheld because its publication date has been
-reached, and its value is not the masking value.
-`isMasked`:: `TRUE` when the field was withheld and its value is the masking value. The masking value takes the place
-of the real value of a withheld field; the SDK defines one for each data type, for example `unpublished` for texts
-and codes, `-1` for numbers and `1970-01-01Z` for dates.
+The properties give the following:
+
+`privacyCode`:: the privacy code of the field: the code of its group in the codelist `undisclosed-data-group`. Type
+text. The value comes from the SDK and does not depend on the notice.
+`isWithholdable`:: `TRUE` when the SDK gives the field a privacy code, so that a notice can withhold it; `FALSE`
+otherwise. The value comes from the SDK and does not depend on the notice.
+`wasWithheld`:: `TRUE` when the notice lists the privacy code of the field among the groups that it withholds. It stays
+`TRUE` after the date from which the information can be published.
+`isWithheld`:: `TRUE` when `wasWithheld` is `TRUE` and the information is still withheld: the notice gives no date
+from which it can be published, or this date is later than the current date.
+`isDisclosed`:: `TRUE` when `wasWithheld` is `TRUE`, `isWithheld` is `FALSE`, and no occurrence of the field in the
+context holds the masking value. For a field without a withholding condition, this is also `TRUE` when the field has
+no occurrence in the context.
+`isMasked`:: `TRUE` when `wasWithheld` is `TRUE` and any of the occurrences of the field holds the masking value.
 
 All the privacy properties except `privacyCode` are indicators, which you can combine with logical operators.
 
-`wasWithheld`, `isWithheld`, `isDisclosed` and `isMasked` read the privacy information of the notice from the
-context. To get the status of each occurrence of a repeatable field, use them in the context of the field or of its
-node, for example in a template line or a rule-set whose context is the field.
+`isMasked` and `isDisclosed` look at the occurrences of the field that EFX reads from the context. When the context
+reaches several occurrences, `isMasked` is `TRUE` when any of them holds the masking value, and `isDisclosed` only
+when none of them does. A predicate or an index after the field selects the occurrences that `isMasked` and
+`isDisclosed` look at: `BT-00-Text-In-Repeatable-Node[BT-00-Number-In-Repeatable-Node > 0]:isMasked` is `TRUE` when
+any of the selected occurrences is masked. To get the status of each occurrence of a repeatable field, you can also
+use the property in the context of the field or of its node, for example in a template line or a rule-set whose
+context is the field.
 
-A privacy property can also follow a linked property, as in
-`BT-00-Text-In-Repeatable-Node:publicationDate:isWithholdable`. It then applies to the companion field, which cannot
+Some fields are withheld only for some of their occurrences. For these fields, the SDK gives a _withholding
+condition_: for example, the name of an organisation is withheld only for tenderers and subcontractors, never for
+buyers. For such a field, `wasWithheld`, `isWithheld`, `isMasked` and `isDisclosed` look only at the occurrences that
+meet the condition, and, with a predicate or an index, only at the selected occurrences that meet it. `wasWithheld` is
+then `TRUE` only when the notice lists the privacy code and at least one of these occurrences exists in the context.
+So `isMasked` never looks at the name of a buyer. For any other field, `wasWithheld` and `isWithheld` depend only on
+what the notice withholds, whatever the predicate or the index selects.
+
+To decide whether a template can display the value of a field, use `MASKED` in a template line, which also gives the
+non-disclosure information to the application. Use `isMasked` only where `MASKED` is not allowed (see
+xref:efx:language-reference/templates/undisclosed-fields.adoc#tpl-undisclosed-ismasked[Why not a condition of your
+own?]).
+
+`isWithholdable` can also follow a linked property, as in
+`BT-00-Text-In-Repeatable-Node:publicationDate:isWithholdable`. It is then `FALSE`, because the linked field cannot
 itself be withheld.
 
 *Restrictions*
 
 * Except for `isWithholdable`, the field must be one that can be withheld from publication.
-* The field identifier cannot have a predicate or an index, start with a slash or follow a context override.
+* The field cannot start with a slash or follow a context override.
+* `wasWithheld`, `isWithheld`, `isDisclosed` and `isMasked` take at most one predicate or one index. `privacyCode` and
+  `isWithholdable` take neither.
 
 *Examples*
 
@@ -598,7 +628,7 @@ WITH ND-RepeatableNode COMPUTE BT-00-Text-In-Repeatable-Node:isWithheld
 ----
 WITH ND-RepeatableNode COMPUTE BT-00-Date-In-Repeatable-Node:wasWithheld and not(BT-00-Date-In-Repeatable-Node:isWithheld)
 ----
-True when the date was withheld and its publication date has been reached.
+True when the date was withheld and the date from which it can be published is today or earlier.
 
 [source,efx]
 ----
@@ -609,17 +639,33 @@ WITH ND-RepeatableNode
 ----
 A rule that allows a masking value only while the field is withheld.
 
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-Text-In-Repeatable-Node[BT-00-Number-In-Repeatable-Node > 0]:isMasked
+----
+`TRUE` when the notice withheld the text and any text in a node with a positive number holds the masking value.
+
+[source,efx]
+----
+WITH ND-RepeatableNode COMPUTE BT-00-Conditional-In-Repeatable-Node:isMasked
+----
+The example field `BT-00-Conditional-In-Repeatable-Node` has a withholding condition: it is withheld only when
+`BT-00-Text-In-Repeatable-Node` is `x` in the same node. The property is `TRUE` only for a node that meets this
+condition and where the field holds the masking value.
+
 .From the SDK (`view-templates/1.efx`, indentation removed)
 [source,efx]
 ----
 WITH BT-16-Organization-Company WHEN BT-16-Organization-Company:isMasked DISPLAY #{name}: #{auxiliary|text|undisclosed} OTHERWISE DISPLAY #{name}: $value; // Organization Part Name
 ----
-The line displays a label instead of a masked value.
+The line displays a label instead of a masked value. To display the non-disclosure information of the field instead,
+see xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields].
 
 [NOTE,caption="EFX-1"]
 Privacy properties are new in EFX-2.
 
-*See also:* <<expr-field-property>>
+*See also:* <<expr-field-property>>,
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]
 
 [[expr-preferred-language-property]]
 == Preferred language property

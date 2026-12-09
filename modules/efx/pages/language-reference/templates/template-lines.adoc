@@ -6,8 +6,8 @@ template line declares a context, and the content to display for each occurrence
 notice. With indentation, you nest template lines under other template lines. A template line together with the
 template lines nested under it forms a template block.
 
-This page describes a template line and its parts: indentation, outline marker, context declaration, and the three
-ways to give its content (`DISPLAY`, conditional display and `INVOKE`). For the content itself, see
+This page describes a template line and its parts: indentation, outline marker, context declaration, and the four
+ways to give its content (`DISPLAY`, conditional display, `UNLESS MASKED` and `INVOKE`). For the content itself, see
 xref:efx:language-reference/templates/content.adoc[Template content].
 
 [[tpl-template-line]]
@@ -19,15 +19,17 @@ A template line displays content once for each occurrence that its context match
 ----
 WITH <context-declaration> DISPLAY <template>;
 WITH <context-declaration> <conditional-display>;
+WITH <context-declaration> UNLESS MASKED <field>, … DISPLAY <template>;
 DISPLAY <template>;
 <conditional-display>;
+UNLESS MASKED <field>, … DISPLAY <template>;
 WITH <context-declaration> <template-invocation>;
 <template-invocation>;
 ----
 
-A template line that displays content (the first four forms) can start with an indentation, and with an outline
-marker or a bullet. A template line that invokes a callable template (the last two forms) can start with an
-indentation only:
+A template line that displays content (the first six forms) can start with an indentation, and with an outline marker
+or a bullet. A line with `UNLESS MASKED` cannot have an outline marker. A template line that invokes a callable
+template (the last two forms) can start with an indentation only:
 
 ----
 <indentation><outline-marker> WITH <context-declaration> DISPLAY <template>;
@@ -46,7 +48,10 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-bulleted-line[Bull
 xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration]).
 <template>:: the content to display (see xref:efx:language-reference/templates/template-lines.adoc#tpl-display[`DISPLAY`]).
 <conditional-display>:: `WHEN` clauses and an optional `OTHERWISE` clause (see
-xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]).
+xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]). The first
+clause can be `WHEN MASKED`.
+<field>:: the identifier of a field that can be withheld from publication, with an optional predicate or index. The
+line checks whether the field is masked (see xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]).
 <template-invocation>:: `INVOKE` and the name of a callable template with its arguments, or `WHEN` clauses that each
 invoke a callable template (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]).
@@ -62,7 +67,7 @@ once. Nested under another template line, it is displayed once each time that te
 A template line ends with a semicolon. It can take several lines of the file (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-line-terminator-and-line-joining[Line terminator and line joining]).
 
-You write the keywords `WITH`, `DISPLAY`, `WHEN`, `OTHERWISE` and `INVOKE` in upper case.
+You write the keywords `WITH`, `DISPLAY`, `WHEN`, `OTHERWISE`, `UNLESS`, `MASKED` and `INVOKE` in upper case.
 
 EFX displays a template line nested under another template line after it, for each occurrence of the context of the
 parent template line. It reads the context of the nested line from the context of the parent template line (see
@@ -314,7 +319,7 @@ bulleted line when it starts with a bullet: `+*+`.
 xref:efx:language-reference/templates/template-lines.adoc#tpl-indentation[Indentation]).
 `+*+`:: the bullet. White space separates it from the rest of the line.
 <rest-of-template-line>:: a template line that displays content: an optional `WITH` and a context declaration, then
-`DISPLAY` and a template, or a conditional display.
+`DISPLAY` and a template, `UNLESS MASKED`, or a conditional display.
 
 Apart from its bullet, a bulleted line is like a normal line. Its template can have a caption (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]). EFX displays it once for each
@@ -552,6 +557,9 @@ A template has no caption in the following cases:
   xref:efx:language-reference/templates/template-lines.adoc#tpl-heading[Heading]): the colons of a heading are
   displayed as written.
 
+The clause `WHEN MASKED` is the exception: the whole template after its `DISPLAY` is a caption, also in a heading. It
+has no separator, so its text cannot contain a colon without a backslash (see xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]).
+
 For a colon that is part of the text, such as the colon in a time or in a web address, write `+\:+`, as in
 `+10\:30+` or `+https\://example.com+`. EFX displays it as a colon, and it does not start a caption.
 
@@ -586,7 +594,7 @@ An expression block as caption.
 ----
 WITH BT-00-Number WHEN BT-00-Number > 0 DISPLAY #{name}: positive OTHERWISE DISPLAY #{name}: other;
 ----
-Each clause has a caption and a content.
+Each clause has a caption and content.
 
 [source,efx]
 ----
@@ -628,9 +636,11 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[indicator
 <template-name>, <argument>:: an invocation of a callable template (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]).
 
-A conditional display is made of one or more `WHEN` clauses, followed by at most one `OTHERWISE` clause. It takes
-the place of `DISPLAY <template>` in a template line, and the semicolon follows the last clause. Either all its
-clauses display content, or all of them invoke a callable template.
+A conditional display is made of one or more `WHEN` clauses, followed by at most one `OTHERWISE` clause. The first
+`WHEN` clause can check whether fields are masked (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]). A conditional
+display takes the place of `DISPLAY <template>` in a template line, and the semicolon follows the last clause. Either
+all its clauses display content, or all of them invoke a callable template.
 
 For each occurrence of the context, EFX evaluates the conditions in order, with that occurrence as context. It
 displays the content of the first clause whose condition is true. When no condition is true, it displays the content
@@ -647,8 +657,7 @@ whatever the result of the conditions.
 
 * A conditional display starts with a `WHEN` clause. An `OTHERWISE` clause on its own is an error.
 * A conditional display has at most one `OTHERWISE` clause, and it is the last clause.
-* A template line has either a `DISPLAY` or a conditional display: `DISPLAY <template>` followed by a `WHEN` clause
-  is an error.
+* A `WHEN` clause cannot follow `DISPLAY <template>`.
 * A conditional display cannot mix `DISPLAY` and `INVOKE`: `WHEN … INVOKE t() OTHERWISE DISPLAY …` is an error. A
   template line either displays content or invokes a callable template, in all its clauses.
 
@@ -696,11 +705,135 @@ Clauses that invoke callable templates.
 ----
 A template line nested two levels deep in its file. It displays a text that stands in for the value of the field
 when that value is masked (see xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]).
+To display the non-disclosure information of the field instead, see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields].
 
 [NOTE,caption="EFX-1"]
 Conditional display is new in EFX-2.
 
 *See also:* xref:efx:language-reference/expressions/conditional.adoc#expr-conditional-expression[Conditional expression]
+
+[[tpl-undisclosed-fields]]
+== Undisclosed fields
+
+A template line can check whether fields that can be withheld from publication are masked. When one of them is, the
+line displays a caption followed by the non-disclosure information of these fields, instead of the content of its
+template.
+
+.Syntax
+----
+UNLESS MASKED <field>, … DISPLAY <caption>: <content>
+WHEN MASKED <field>, … DISPLAY <masked-caption> WHEN <condition> DISPLAY <template> … OTHERWISE DISPLAY <template>
+WHEN MASKED <field>, … DISPLAY <masked-caption> WHEN <condition> DISPLAY <template> …
+WHEN MASKED <field>, … DISPLAY <masked-caption> OTHERWISE DISPLAY <template>
+----
+
+<field>:: the identifier of a field that can be withheld from publication, optionally followed by a predicate (see
+xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]) or an index (see
+xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). It selects the occurrences of the field that
+the line checks.
+<caption>, <content>:: the two parts of the template, separated by its first colon (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]).
+<masked-caption>:: optional: the caption to display when a field is masked. It can contain the same blocks as any
+template, such as labels and expression blocks. It has no separator: write `+\:+` for a colon in its text.
+<condition>, <template>:: the clauses of a conditional display (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]).
+
+In eForms, a notice can withhold the value of a field from publication, indefinitely or until a given date. Such a
+field is an _undisclosed field_. Until the value is disclosed, the notice holds a masking value in its place. The
+notice also holds non-disclosure information: why the field is withheld and, if a date is given, from when it can be
+published. The keyword `MASKED` checks what the privacy property `isMasked` checks: whether the field was withheld and
+its value is the masking value. This property decides whether a template can show the value of an undisclosed field
+(see xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Privacy property]).
+
+EFX checks the fields for each occurrence of the context: a field is masked when the notice lists its privacy code and
+at least one of the occurrences that the line checks holds the masking value. For a field with a withholding
+condition, only the occurrences that meet the condition count. When any of the fields is masked, the line displays its
+caption, followed by the non-disclosure information of the fields, in the order the line names them. The application
+that displays the notice decides what this information shows, for example the justification and the publication date.
+
+A predicate or an index after a field selects the occurrences of the field that the line checks. EFX checks only these
+occurrences, in the same way as for an expression block that displays the field (see
+xref:efx:language-reference/templates/undisclosed-fields.adoc#tpl-undisclosed-one-field[A line that displays one
+field]). Select the same occurrences that the content of the line uses. If you select fewer, a masked value in an
+occurrence that you did not select can reach the result. `WHEN MASKED F[…]` means the same as `WHEN F[…]:isMasked`,
+except that it also gives the non-disclosure information to the application.
+
+`UNLESS MASKED … DISPLAY` takes the place of `DISPLAY` in a template line. When none of the fields is masked, the line
+displays its template as `DISPLAY` would. The template must have a caption and content, so that the reader always
+knows what is not disclosed.
+
+`WHEN MASKED … DISPLAY` is the first clause of a conditional display. It is followed by `WHEN` clauses, an
+`OTHERWISE` clause, or both. What follows its `DISPLAY` is the caption, which can be empty. When none of the fields is
+masked, EFX evaluates the clauses that follow, as in any conditional display.
+
+You can use `UNLESS MASKED` in a normal line, a bulleted line and a line of the header section other than `+#HEADING+`
+and `+#SUBHEADING+`. You can also use `WHEN MASKED` in a heading, and in the parts `+#HEADING+` and `+#SUBHEADING+`
+of the header section. Their template has no caption, so the caption of `WHEN MASKED` is the only caption there.
+
+*Restrictions*
+
+* Each field must be one that can be withheld from publication.
+* A field takes at most one predicate or one index.
+* A field cannot start with a slash, follow a context override (see
+  xref:efx:language-reference/expressions/references.adoc#expr-context-override[Context override]), or have a
+  property, such as `:publicationDate`.
+* `UNLESS MASKED` displays a single template: it cannot be followed by a `WHEN` or an `OTHERWISE` clause. It cannot be
+  used in a heading, or in the parts `+#HEADING+` and `+#SUBHEADING+` of the header section, because their template
+  has no caption.
+* `WHEN MASKED` can only be the first clause of a conditional display, and at least one other clause must follow it.
+* The template after the `DISPLAY` of `WHEN MASKED` is all caption, so it has no separator: a colon in its text is an
+  error. For a colon that is part of the text, write `+\:+`. A colon inside a block, such as a text literal in an
+  expression block, is allowed.
+* A line that invokes a callable template cannot use `UNLESS MASKED` or `WHEN MASKED`. Its `WHEN` conditions can
+  still use the privacy property `isMasked`.
+
+*Examples*
+
+[source,efx]
+----
+WITH BT-00-Number-In-Repeatable-Node UNLESS MASKED BT-00-Number-In-Repeatable-Node DISPLAY #{name}: ${BT-00-Number-In-Repeatable-Node * 2};
+----
+When the number is masked, the line displays the name of the field followed by its non-disclosure information.
+Otherwise, it displays the name and twice the number.
+
+[source,efx]
+----
+WITH BT-00-Indicator-In-Repeatable-Node
+  WHEN MASKED BT-00-Indicator-In-Repeatable-Node DISPLAY #{name}
+  WHEN BT-00-Indicator-In-Repeatable-Node == TRUE DISPLAY #{name}: yes
+  OTHERWISE DISPLAY #{name}: no;
+----
+Three cases: the indicator is masked, true, or false.
+
+[source,efx]
+----
+WITH ND-RepeatableNode UNLESS MASKED BT-00-Text-In-Repeatable-Node, BT-00-Date-In-Repeatable-Node DISPLAY Award: ${BT-00-Text-In-Repeatable-Node} on ${BT-00-Date-In-Repeatable-Node};
+----
+When either field is masked, the line displays `Award` and the non-disclosure information of both fields, instead of
+the sentence with a replaced value inside it.
+
+[source,efx]
+----
+1 WHEN MASKED BT-00-Number-In-Repeatable-Node DISPLAY Total OTHERWISE DISPLAY Total ${sum(BT-00-Number-In-Repeatable-Node)};
+----
+A heading that displays a total. When a number is masked, the heading displays `Total` followed by the
+non-disclosure information.
+
+[source,efx]
+----
+WITH ND-Root UNLESS MASKED BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Repeatable-Node == TRUE] DISPLAY Total: ${sum(BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Repeatable-Node == TRUE])};
+----
+Only the numbers whose indicator is true are checked. A masked number whose indicator is false does not change what
+the line displays.
+
+[NOTE,caption="EFX-1"]
+`UNLESS MASKED` and `WHEN MASKED` are new in EFX-2. The SDK 1 view templates used two template lines whose contexts
+compared the field with its masking value: one displayed the value, and the other a fixed text.
+
+*See also:* xref:efx:language-reference/templates/undisclosed-fields.adoc[Working with undisclosed fields],
+xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Privacy property],
+xref:efx:language-reference/expressions/references.adoc#expr-linked-field-property[Linked field property]
 
 [[tpl-template-invocation]]
 == Template invocation

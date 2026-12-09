@@ -1,0 +1,221 @@
+= Working with undisclosed fields
+:page-toclevels: 1
+
+A notice can withhold some information from publication, such as the value of a contract. It can withhold it until a
+given date, or indefinitely. The fields that hold such information are _undisclosed fields_. In the published notice,
+a masking value, such as `unpublished` or `-1`, takes their place. The notice also states why the information is
+withheld and, if there is a date, from when it can be published. Together, these facts are the _non-disclosure
+information_ of the field.
+
+The eForms specification describes this mechanism in detail: which groups of fields a notice can withhold, and how
+the notice records them (see xref:schema:withheld-publication.adoc[Withheld publication of information]). This page
+explains how you display undisclosed fields in a view template. The goal is that readers never take a masking value
+for real information.
+
+The examples on this page use the example fields of this reference, whose identifiers start with `BT-00` (see
+xref:efx:language-reference/index.adoc#intro-example-fields[Example fields]).
+
+[[tpl-undisclosed-approach]]
+== How EFX handles undisclosed fields
+
+EFX shares the work between the SDK, the template translator and the application that displays the notice, such as
+the Notice Viewer:
+
+. The field metadata of the SDK says which fields a notice can withhold (see xref:fields:index.adoc[Field metadata]).
+. The template translator reads this metadata. Where a template line displays such a field, the translator gives the
+  application the non-disclosure information of the field.
+. The application decides how to present it. For example, it displays a tag that says "undisclosed" in the place of
+  the value.
+
+The application replaces a value only when the field is _masked_: the notice withheld the field, and its value is
+still the masking value.
+
+So the rule for your template lines is short. When a line displays one field directly, you write nothing special.
+When a line does more with undisclosed fields, you name the fields on which it depends. The next two parts explain
+each half of this rule.
+
+[[tpl-undisclosed-one-field]]
+== A line that displays one field
+
+When a line displays the value of one undisclosed field directly, you write nothing special. The application displays
+the caption of the line, and a tag that says "undisclosed" in the place of the value:
+
+[source,efx]
+----
+WITH BT-00-Text-In-Repeatable-Node DISPLAY #{name}: $value;
+----
+When the text is masked, the line displays the name of the field, then the tag.
+
+This works however the template displays the value: with an expression block such as `+${BT-00-Text}+`, with `$value`,
+or with a label block that displays the label of a code, such as `+#{BT-00-Code}+` (see
+xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block] and
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]). It also covers the formatting that
+EFX adds to a value, such as the currency of an amount:
+
+[source,efx]
+----
+WITH BT-00-Amount-In-Repeatable-Node DISPLAY #{name}: ${BT-00-Amount-In-Repeatable-Node};
+----
+When the amount is masked, the application replaces the amount together with its currency.
+
+When one block displays several values of the field, for example one for each lot, the Notice Viewer shows one tag
+for the whole block if any of these values is masked. To treat each value on its own, give the field as the context
+of the line, after `WITH`, and display `$value`, as in the first example. The line is then displayed once for each
+value: a masked value shows the tag, and the other values show as they are.
+
+A predicate in the block selects which values the block displays (see
+xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]):
+
+[source,efx]
+----
+WITH ND-Root DISPLAY Selected numbers: ${BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Repeatable-Node == TRUE]};
+----
+The tag appears only if any of the selected numbers is masked. A masked number that the predicate does not select
+does not make the tag appear. So, when a line only lists some values of a field, display the field with a predicate.
+For example, the names of buyers and of tenderers are values of the same field. A line that displays the names of
+the buyers with a predicate shows them, even when the notice masks the name of a tenderer.
+
+All of this works because the line displays the field itself. When a line uses the field in any other way, the
+application cannot see which value to replace. The next part covers these lines.
+
+[[tpl-undisclosed-combine]]
+== A line that combines fields
+
+A line combines fields when it does more than display the value of one field directly. For example, it calculates a
+total, it displays several fields together, it chooses what to display from the value of a field, or it displays a
+variable to which you gave the value of a field. In a calculation, a choice or a variable, the masking value enters
+the result, and nothing shows the reader that the result is wrong. In a total, for example, a masked number counts as
+`-1`. When the line displays several fields directly, the application still replaces each masked field on its own,
+but the reader then sees a sentence with gaps in it.
+
+In such a line, you name the undisclosed fields on which the line depends. When any of them is masked, the line
+displays a caption followed by the non-disclosure information of these fields, instead of its content. EFX gives you
+two ways to name the fields:
+
+* `UNLESS MASKED`, when the line keeps the same caption whether the fields are masked or not;
+* `WHEN MASKED`, when the line needs another caption for masked fields, or chooses between several templates.
+
+[[tpl-undisclosed-unless-masked]]
+=== Same caption: `UNLESS MASKED`
+
+Write `UNLESS MASKED` and the fields before `DISPLAY`:
+
+[source,efx]
+----
+WITH ND-RepeatableNode UNLESS MASKED BT-00-Number-In-Repeatable-Node, BT-00-Amount-In-Repeatable-Node DISPLAY Per unit: ${BT-00-Amount-In-Repeatable-Node / BT-00-Number-In-Repeatable-Node};
+----
+When the number or the amount is masked, the line displays `Per unit`, then the non-disclosure information of both
+fields. Otherwise, it displays `Per unit` and the result.
+
+The template must have a caption, which is the text before the first colon. In this way, the reader always knows
+which information is not disclosed.
+
+The same applies to a value calculated from one field:
+
+[source,efx]
+----
+UNLESS MASKED BT-00-Number-In-Repeatable-Node DISPLAY Total: ${sum(BT-00-Number-In-Repeatable-Node)};
+----
+
+When the caption must change, or when the line chooses between several templates, `UNLESS MASKED` is not enough. Use
+`WHEN MASKED` instead.
+
+[[tpl-undisclosed-when-masked]]
+=== Another caption or several choices: `WHEN MASKED`
+
+`WHEN MASKED` is the first clause of a choice of templates (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]). After its
+`DISPLAY`, you write the caption to display when a field is masked. Then come other `WHEN` clauses, an `OTHERWISE`
+clause, or both, as in any choice:
+
+[source,efx]
+----
+WITH BT-00-Number-In-Repeatable-Node
+  WHEN MASKED BT-00-Number-In-Repeatable-Node DISPLAY Level of competition
+  WHEN BT-00-Number-In-Repeatable-Node > 10 DISPLAY Competition: strong
+  OTHERWISE DISPLAY Competition: weak;
+----
+When the number of tenders is masked, the line displays `Level of competition`, then the non-disclosure information.
+Otherwise, EFX evaluates the other clauses as usual. Without `WHEN MASKED`, the masking value `-1` would make the line
+display `Competition: weak`.
+
+The caption of `WHEN MASKED` is followed by no content, so it has no separating colon. To display a colon in its text,
+write `+\:+`.
+
+Both clauses check every value of the named fields that the line can reach from its context. Often, the line uses
+only some of these values.
+
+[[tpl-undisclosed-some-values]]
+=== Checking only the values that the line uses
+
+After `MASKED`, a field can have a predicate or an index, as in an expression block. It selects the values that the
+line checks. A masked value that it does not select does not replace the content of the line:
+
+[source,efx]
+----
+WITH ND-Root UNLESS MASKED BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Repeatable-Node == TRUE] DISPLAY Total: ${sum(BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Repeatable-Node == TRUE])};
+----
+Only the numbers whose indicator is true are checked. A masked number whose indicator is false does not change what
+the line displays. In the same way, a line about one organisation still displays its content when the notice masks
+the name of another organisation.
+
+Use the same predicate after `MASKED` as in the content of the line. If it selects fewer values than the content uses,
+a masked value can reach the result without a check.
+
+For the forms that a field cannot take after `MASKED`, see the restrictions in
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields].
+
+Not every kind of template line accepts both clauses.
+
+[[tpl-undisclosed-kinds-of-lines]]
+== Kinds of template lines
+
+Normal and bulleted lines:: You can use both `UNLESS MASKED` and `WHEN MASKED`.
+Headings:: A heading has no caption, so it cannot use `UNLESS MASKED`. Use `WHEN MASKED`: its caption is what the
+heading displays before the non-disclosure information.
++
+[source,efx]
+----
+1 WHEN MASKED BT-00-Number-In-Repeatable-Node DISPLAY Total OTHERWISE DISPLAY Total ${sum(BT-00-Number-In-Repeatable-Node)};
+----
+Lines that invoke a callable template:: They cannot use `UNLESS MASKED` or `WHEN MASKED`. Name the fields in the lines
+of the callable template instead.
+Lines of the header section:: The header section shows no non-disclosure information: the application does not
+display the "undisclosed" tag there (see
+xref:efx:language-reference/templates/sections.adoc#tpl-header-section[Header section]).
+
+In the view templates of the SDK, you may still find a condition with the privacy property `isMasked` instead of these
+two clauses. The last part explains why the clauses are better.
+
+[[tpl-undisclosed-ismasked]]
+== Why not a condition of your own?
+
+You can write the check yourself, with the privacy property `isMasked` in an ordinary `WHEN` clause (see
+xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Privacy property]):
+
+[source,efx]
+----
+WITH BT-00-Number-In-Repeatable-Node
+  WHEN BT-00-Number-In-Repeatable-Node:isMasked DISPLAY Size: #{auxiliary|text|undisclosed}
+  WHEN BT-00-Number-In-Repeatable-Node > 100 DISPLAY Size: large
+  OTHERWISE DISPLAY Size: small;
+----
+This line hides the masking value, but it displays a fixed text. The application receives no non-disclosure
+information, so it cannot show why the value is withheld, or until when. With `WHEN MASKED`, the application receives
+this information and presents it in the same way everywhere. Use `isMasked` only where the clauses are not allowed,
+for example to choose which callable template a line invokes.
+
+Other conditions give wrong results:
+
+* A comparison with the masking value, such as `BT-00-Number-In-Repeatable-Node == -1`, does not check that the notice
+  withheld the field. Each data type also has its own masking value.
+* `isWithheld` becomes false on the date from which the information can be published. But a notice published before
+  that date keeps its masking value, so the line above would classify `-1` as `small`.
+* `wasWithheld` stays true when a notice is published again with the real value, so the line would hide a value that
+  is now public.
+
+Only `isMasked`, and so `MASKED`, gives the right answer in all these cases.
+
+For the exact syntax and all the rules of `UNLESS MASKED` and `WHEN MASKED`, see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields] in the
+reference.
