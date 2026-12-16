@@ -336,6 +336,9 @@ A single method handles all comparison operators. The parameter `operator` is th
 `>`, `\<=`, `>=`). EFX compares values as XPath does:
 
 * dates and times are compared with their time zones: `2024-01-01Z` and `2024-01-01+01:00` are not equal;
+* two durations are compared by adding both to the same moment, the current date and time, and comparing the
+  results. If they were added to a date without a time, the hours would be lost, and 1 hour and 23 hours would
+  compare as equal;
 * a duration of one year is longer than one of eleven months;
 * a comparison with a missing value is false, whatever the operator: if a field has no value, both
   `BT-00-Text == 'a'` and `BT-00-Text != 'a'` are false.

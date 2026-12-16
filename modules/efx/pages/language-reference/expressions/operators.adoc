@@ -241,10 +241,11 @@ The order that `<`, `+<=+`, `>` and `>=` use depends on the type:
   dictionary. Every upper-case letter of the Latin alphabet comes before every lower-case letter (`+'B' < 'a'+` is
   `TRUE`), and accented letters come after `z`.
 * Indicators: `FALSE` is less than `TRUE`.
-* Durations: EFX adds each duration to the current date and compares the two dates that result. So a duration in years
-  or months and a duration in weeks or days can compare differently on different dates. For example, `P1M > P30D` is
-  `TRUE` on 15 January, and `FALSE` on 15 February. Durations of the same kind always compare in the same way:
-  `P1Y == P12M` and `P1W == P7D` are `TRUE`.
+* Durations: EFX adds each duration to the current date and time, and compares the two moments that result. So a
+  duration in years or months and a duration in weeks or days can compare differently on different dates. For example,
+  `P1M > P30D` is `TRUE` on 15 January, and `FALSE` on 15 February. Durations of the same kind always compare in the
+  same way: `P1Y == P12M` and `P1W == P7D` are `TRUE`. The hours, minutes and seconds of a duration count: the
+  difference between two date-times that are 23 hours apart is less than `P1D`.
 
 Codes are texts, so you compare the value of a code field with a text, for example `+BT-00-Code == 'a'+`.
 
@@ -302,7 +303,9 @@ BT-00-Text is not present or BT-00-Text != 'a'
 [NOTE,caption="EFX-1"]
 In EFX-1, you could compare a field with several values with a single value, and the comparison was `TRUE` as soon as
 one of the values matched. Because of this, mistakes could remain unnoticed, so EFX-2 reports such a comparison as an
-error. Write `+'a' in BT-13-Text+` instead of `+BT-13-Text == 'a'+`, or use a quantified expression.
+error. Write `+'a' in BT-13-Text+` instead of `+BT-13-Text == 'a'+`, or use a quantified expression. EFX-1 compares
+two durations by adding them to the current date, which has no time of day, so only whole days count:
+`+day-time-duration('PT1H') == day-time-duration('PT23H')+` is `TRUE`.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-logical-operators[Logical operators],
 xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]

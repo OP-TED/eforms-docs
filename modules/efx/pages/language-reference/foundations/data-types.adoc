@@ -169,9 +169,10 @@ xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Dura
 two together as one duration.
 
 There are two kinds of duration. Days and weeks have a fixed length: a week is seven days. Months and years do not,
-because months differ in length. To compare a duration in months or years with one in days or weeks, EFX adds both to
-the current date and compares the two dates. So the result of such a comparison can depend on the day on which the
-expression is read.
+because months differ in length. To compare two durations, EFX adds both to the current date and time and compares the
+two moments. So the result of a comparison between a duration in months or years and one in days or weeks can depend
+on the day on which the expression is read. The difference between two date-times keeps its hours, minutes and
+seconds, and a comparison takes them into account.
 
 You can add and subtract durations, multiply them by a number, compare them, and add them to a date or subtract them
 from it (see
