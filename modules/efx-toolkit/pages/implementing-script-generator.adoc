@@ -484,7 +484,8 @@ A date-time is a date and a time of day together, with the time zone of the time
 `:dateTime` joins the value of a date field and the value of its paired time field (see
 xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]). The translator
 finds the paired field. It reads both values with your path methods and, for a repeatable field, builds the iteration
-over its occurrences with your iteration methods. The methods for date-times are:
+over its occurrences with your iteration methods. The methods for date-times, and for the display of calculated
+durations, are:
 
 * `composeDateTime(DateExpression, TimeExpression)` joins a date and a time into a date-time. The date-time has the
   time zone of the time: ignore the time zone of the date, even when the two differ. When the date or the time has
@@ -495,6 +496,17 @@ over its occurrences with your iteration methods. The methods for date-times are
 * `composeSubtraction(DateTimeExpression, DateTimeExpression)` gives the duration from the first date-time to the
   second, that is, the second minus the first, in days, hours, minutes and seconds. For `$end - $start`, the
   translator passes `$start` first.
+* `composeDivision(DurationExpression, DurationExpression)` gives the dividend divided by the divisor, as a number
+  with decimals: `PT36H` divided by `P1D` is 1.5. The template translator divides a calculated duration by one day,
+  to display it as a number of days.
+* `composeToDayTimeDurationConversion(DurationExpression)` converts a duration to a duration in days, hours, minutes
+  and seconds. A duration in years and months has none of these, so it gives zero. The template translator converts
+  a calculated duration before it divides it, because only two durations of the same kind can be divided.
+* `composeRoundFunction(NumericExpression, int)` rounds a number to the given number of decimals. A number exactly
+  half-way is rounded up, as with `composeRoundFunction(NumericExpression)`: 1.25 gives 1.3. When an expression
+  block gives a number of decimals, and for a calculated duration, the template translator rounds the number to the
+  decimals displayed before it formats it. So the label of a unit agrees with the number that the reader sees. Any
+  other number is not rounded first: it is formatted with up to nine decimals.
 * `composeFormatDateTimeShort`, `composeFormatDateTimeMedium` and `composeFormatDateTimeLong` format a date-time as
   its date followed by its time, separated by a space, each in the same form as the methods for dates and times.
 
