@@ -1,9 +1,9 @@
 = Template-only functions
 :page-toclevels: 1
 
-Some built-in functions prepare values for human readers. They format numbers (`format-number`), format dates and
-times (`format-short`, `format-medium`, `format-long`), and select the language version of a multilingual text
-(`preferred-language`, `preferred-language-text`). Their result depends on the visualisation of the notice: its
+Some built-in functions prepare values for human readers. They format numbers (`format-number`), format dates, times
+and date-times (`format-short`, `format-medium`, `format-long`), and select the language version of a multilingual
+text (`preferred-language`, `preferred-language-text`). Their result depends on the visualisation of the notice: its
 language, its number format and its order of preferred languages. So you can use them only in template files, which
 display a notice. To select the language, they use functions that the visualisation provides when it displays the
 notice.
@@ -99,17 +99,20 @@ xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expressi
 [[fn-format-short]]
 == format-short
 
-Formats a date, a time, or a date and a time, in a short form made of numbers.
+Formats a date, a time, a date and a time, or a date-time, in a short form made of numbers.
 
 .Syntax
 ----
 format-short(<date>) → text
 format-short(<time>) → text
 format-short(<date>, <time>) → text
+format-short(<date-time>) → text
 ----
 
 <date>:: date. The date to format.
 <time>:: time. The time to format.
+<date-time>:: date-time. The date-time to format (see
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time]).
 
 The forms are:
 
@@ -117,14 +120,13 @@ The forms are:
 * a time: `hh:mm` on a 24-hour clock, followed by a space and the time zone as `{plus}hh:mm` or `-hh:mm`, for example
   `14:30 {plus}01:00`. The time zone `Z` is shown as `{plus}00:00`. A time without time zone is followed by a space
   only.
-* a date and a time: the date and the time as above, separated by a space.
+* a date and a time, or a date-time: the date and the time as above, separated by a space.
 
-If the date or the time has no value, nothing is shown for it.
+If the date, the time or the date-time has no value, nothing is shown for it.
 
-A template also uses this form for a date or a time that you do not format yourself. In an
-xref:efx:language-reference/templates/content.adoc#tpl-expression-block[expression block], EFX formats a date or a
-time with `format-short`, unless a format option of the block, such as `+${BT-00-StartDate|long}+`, chooses another
-form.
+A template also uses this form for a date, a time or a date-time that you do not format yourself. In an
+xref:efx:language-reference/templates/content.adoc#tpl-expression-block[expression block], EFX formats it with
+`format-short`, unless a format option of the block, such as `+${BT-00-StartDate|long}+`, chooses another form.
 
 *Restrictions*
 
@@ -153,17 +155,20 @@ xref:efx:language-reference/functions/conversion.adoc#fn-text[text]
 [[fn-format-medium]]
 == format-medium
 
-Formats a date, a time, or a date and a time, in a medium form, with a short month name.
+Formats a date, a time, a date and a time, or a date-time, in a medium form, with a short month name.
 
 .Syntax
 ----
 format-medium(<date>) → text
 format-medium(<time>) → text
 format-medium(<date>, <time>) → text
+format-medium(<date-time>) → text
 ----
 
 <date>:: date. The date to format.
 <time>:: time. The time to format.
+<date-time>:: date-time. The date-time to format (see
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time]).
 
 The forms are:
 
@@ -171,9 +176,9 @@ The forms are:
   `05 Feb 2026`. The name of the month is in the language of the visualisation. The time zone of the date is not
   shown.
 * a time: `hh:mm:ss` on a 24-hour clock, for example `14:30:00`. Decimal seconds and the time zone are not shown.
-* a date and a time: the date and the time as above, separated by a space.
+* a date and a time, or a date-time: the date and the time as above, separated by a space.
 
-If the date or the time has no value, nothing is shown for it.
+If the date, the time or the date-time has no value, nothing is shown for it.
 
 *Restrictions*
 
@@ -192,6 +197,13 @@ WITH ND-Root DISPLAY ${format-medium(BT-00-StartDate, BT-00-StartTime)};
 ----
 Shows a date and a time such as `05 Feb 2026 14:30:00`.
 
+[source,efx]
+----
+WITH ND-Root DISPLAY ${format-medium(BT-00-StartTime:dateTime)};
+----
+Shows the same, from the date-time that joins the start date and the start time, when both fields have a value.
+When one of them has no value, there is no date-time, and nothing is shown.
+
 [NOTE,caption="EFX-1"]
 New in EFX-2.
 
@@ -201,17 +213,21 @@ xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-l
 [[fn-format-long]]
 == format-long
 
-Formats a date, a time, or a date and a time, in a long form, with the full name of the month and the time zone.
+Formats a date, a time, a date and a time, or a date-time, in a long form, with the full name of the month and the
+time zone.
 
 .Syntax
 ----
 format-long(<date>) → text
 format-long(<time>) → text
 format-long(<date>, <time>) → text
+format-long(<date-time>) → text
 ----
 
 <date>:: date. The date to format.
 <time>:: time. The time to format.
+<date-time>:: date-time. The date-time to format (see
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time]).
 
 The forms are:
 
@@ -219,9 +235,9 @@ The forms are:
   of the month is in the language of the visualisation. The time zone of the date is not shown.
 * a time: `hh:mm:ss` on a 24-hour clock, followed by a space and the time zone as `{plus}hh:mm` or `-hh:mm`, for
   example `14:30:00 {plus}01:00`. The time zone `Z` is shown as `{plus}00:00`.
-* a date and a time: the date and the time as above, separated by a space.
+* a date and a time, or a date-time: the date and the time as above, separated by a space.
 
-If the date or the time has no value, nothing is shown for it.
+If the date, the time or the date-time has no value, nothing is shown for it.
 
 *Restrictions*
 

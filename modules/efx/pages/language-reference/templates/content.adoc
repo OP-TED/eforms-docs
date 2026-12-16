@@ -217,11 +217,11 @@ matches. The expression can return a single value or a sequence. EFX displays al
 *Formatting.* Without a format option, EFX formats the value according to its type:
 
 * A number has up to nine decimal places, with the decimal and grouping separators of the visualisation.
-* A date or a time has the short form, as with
-  xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short].
+* A date, a time or a date-time has the short form, as with
+  xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short]. A date-time appears as its
+  date followed by its time.
 * The value of a field of type `amount`, `measure` or `duration` appears as a number, followed by the label of its
-  unit: the currency of an amount, or the unit of a measure or of a duration. The label has the right singular or
-  plural form for the number.
+  unit: the currency of an amount, or the unit of a measure or of a duration.
 * A duration that is calculated, such as the difference between two dates, appears as a number of months or of days,
   followed by the label of that unit.
 * Any other value, such as a text or a code, appears as it is.
@@ -242,7 +242,7 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields
 that number of decimal places. `+${BT-00-Number|2}+` displays the same as
 `+${format-number(BT-00-Number, '#,##0.00')}+`.
 `<decimals> no-unit`:: the same, without the unit of an amount, a measure or a duration.
-`short`, `medium`, `long`:: a date or a time has that form, as with
+`short`, `medium`, `long`:: a date, a time or a date-time has that form, as with
 xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short],
 xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[format-medium] and
 xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long].

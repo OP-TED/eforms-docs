@@ -198,6 +198,9 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 * A sequence value contains at least one literal, and all its literals have the same type: `[]` and `+['works', 1]+`
   are errors.
 * `context` is not a parameter type.
+* A parameter of a single expression cannot be a date-time, because there is no date-time literal to give its value:
+  `WITH ND-Root, date-time:$since COMPUTE BT-00-StartTime:dateTime >= $since` is an error. The parameters of
+  user-defined functions and callable templates can be date-times.
 
 *Examples*
 

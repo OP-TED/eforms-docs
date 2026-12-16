@@ -144,6 +144,7 @@ lower case.
 * You can call a dynamic function only in the clauses of a rule, or as the value of a dynamic variable. You cannot
   call it in the value of any other variable.
 * The value of a dynamic variable is exactly one call to a dynamic function. It cannot be a larger expression.
+* A parameter cannot be a date-time, because the API that a dynamic function calls takes no date-time values.
 
 *Examples*
 
@@ -204,8 +205,8 @@ LET <type>:$<variable-name> = <expression>;
 LET dynamic:$<variable-name> = ?<function-name>(<arguments>);
 ----
 
-<type>:: the data type of the variable: `text`, `number`, `indicator`, `date`, `time` or `duration`, followed by
-`+*+` for a sequence (see
+<type>:: the data type of the variable: `text`, `number`, `indicator`, `date`, `time`, `date-time` or `duration`,
+followed by `+*+` for a sequence (see
 xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]).
 <variable-name>:: the name of the variable (see
 xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[Identifiers]).

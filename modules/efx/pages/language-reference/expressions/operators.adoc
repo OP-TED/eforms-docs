@@ -3,7 +3,7 @@
 
 Operators combine values into new values or into conditions. This page describes:
 
-* the arithmetic operators, including those that compute with dates and durations;
+* the arithmetic operators, including those that compute with dates, date-times and durations;
 * the comparison and logical operators;
 * the operators that test a value or a sequence: membership, pattern matching, presence, emptiness, uniqueness and
   duplicates.
@@ -65,8 +65,9 @@ that is, no minus sign that you can put before any expression to change its sign
   as `BT-13-Number` from `ND-Root`, is an error. To compute with all the values of a sequence, use a function such as
   xref:efx:language-reference/functions/numeric.adoc#fn-sum[sum], or an
   xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[iteration].
-* Apart from numbers, `{plus}`, `-` and `{asterisk}` accept only the combinations of dates and durations described
-  in xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic].
+* Apart from numbers, `{plus}`, `-` and `{asterisk}` accept only the combinations of dates, date-times and durations
+  described in
+  xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic].
 
 *Examples*
 
@@ -106,12 +107,14 @@ xref:efx:language-reference/functions/numeric.adoc[Numeric functions]
 [[expr-date-and-duration-arithmetic]]
 == Date and duration arithmetic
 
-The operators `-`, `{plus}` and `{asterisk}` also compute with dates and durations. With them, you can compute the
-time between two dates, move a date by a duration, add or subtract two durations, and multiply a duration.
+The operators `-`, `{plus}` and `{asterisk}` also compute with dates, date-times and durations. With them, you can
+compute the time between two dates or two date-times, move a date by a duration, add or subtract two durations, and
+multiply a duration.
 
 .Syntax
 ----
 <date> - <date>
+<date-time> - <date-time>
 <date> + <duration>
 <duration> + <date>
 <date> - <duration>
@@ -122,6 +125,8 @@ time between two dates, move a date by a duration, add or subtract two durations
 ----
 
 <date>:: an expression that gives a single date.
+<date-time>:: an expression that gives a single
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[date-time].
 <duration>:: an expression that gives a single duration.
 <number>:: an expression that gives a single number.
 
@@ -129,6 +134,10 @@ The difference between two dates is the duration from the second date to the fir
 first date is later than the second: `2024-03-01Z - 2024-02-01Z` is `P29D`. You usually compare such a duration with a
 limit, for example to check that the time between two dates is not longer than one year (see
 xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators[Comparison operators]).
+
+The difference between two date-times is also a duration in days, and it keeps the hours, minutes and seconds. For
+example, from 1 March 2024 at 10:00 to 2 March 2024 at 16:30, in the same time zone, is 1 day, 6 hours and 30
+minutes. A comparison takes the hours, minutes and seconds into account: that duration is greater than `P1D`.
 
 The sum or difference of two durations is a duration: `P3W - P1D` is `P20D`. The product of a number and a duration
 is the duration multiplied by that number, in either order: `3 {asterisk} P1W` is `P21D`, and `P1M {asterisk} 2` is
@@ -147,6 +156,8 @@ results.
   duration: `P1D - BT-00-StartDate` is an error.
 * You cannot add or subtract times, or combine a time with a duration: `BT-00-StartTime - BT-00-EndTime` and
   `BT-00-StartTime {plus} P1D` are errors.
+* You cannot move a date-time by a duration, or subtract a date from a date-time:
+  `BT-00-StartTime:dateTime {plus} P1D` and `BT-00-StartTime:dateTime - BT-00-StartDate` are errors.
 * You cannot divide a duration: `P2D / 2` is an error.
 // EFX-11: the toolkit accepts P1Y + P2D when checking and fails only at evaluation. Remove this comment when it is
 // rejected when checked.
@@ -167,6 +178,13 @@ The number of days from `BT-00-StartDate` to `BT-00-EndDate`, as a duration.
 BT-00-EndDate - BT-00-StartDate <= P1Y
 ----
 `TRUE` when the period from `BT-00-StartDate` to `BT-00-EndDate` is not longer than one year.
+
+[source,efx]
+----
+current-date-time() - BT-00-StartTime:dateTime <= P1D
+----
+`TRUE` when the start was at most 24 hours ago, or is in the future. The difference between the two
+date-times keeps the hours.
 
 [source,efx]
 ----
@@ -195,7 +213,8 @@ BT-00-EndDate - P30D > BT-00-StartDate
 [NOTE,caption="EFX-1"]
 EFX-1 could subtract two dates, and add or subtract two durations. To add a duration to a date, or to subtract it,
 EFX-1 needed the functions `add-measure` and `subtract-measure`, now called `add-duration` and `subtract-duration`.
-EFX-2 also accepts `{plus}` and `-` for this. In EFX-1, the type `duration` was called `measure`.
+EFX-2 also accepts `{plus}` and `-` for this. In EFX-1, the type `duration` was called `measure`. Date-times are new
+in EFX-2.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators[Arithmetic operators],
 xref:efx:language-reference/foundations/data-types.adoc#type-date[Date],
@@ -218,8 +237,8 @@ A comparison compares two values of the same type and gives an indicator: `TRUE`
 <value> >= <value>
 ----
 
-<value>:: an expression that gives a single value (scalar) of type text, number, indicator, date, time or duration.
-Both values must have the same type.
+<value>:: an expression that gives a single value (scalar) of type text, number, indicator, date, time, date-time or
+duration. Both values must have the same type.
 
 [cols="1,3"]
 |===
@@ -236,7 +255,7 @@ Both values must have the same type.
 The order that `<`, `+<=+`, `>` and `>=` use depends on the type:
 
 * Numbers: by value.
-* Dates and times: in order of time.
+* Dates, times and date-times: in order of time.
 * Texts: character by character, in the order of the Unicode codes of the characters. This is not the order of a
   dictionary. Every upper-case letter of the Latin alphabet comes before every lower-case letter (`+'B' < 'a'+` is
   `TRUE`), and accented letters come after `z`.
@@ -765,8 +784,8 @@ Operators on the same row have the same precedence.
 
 | 1
 | Parentheses `( … )`; function calls; and what follows a reference or another expression: predicates `[ … ]`,
-indexes `[at …]`, attributes `/@…`, context overrides `::` and the properties `:rawValue`, `:preferredLanguage` and
-`:preferredLanguageText`
+indexes `[at …]`, attributes `/@…`, context overrides `::` and the properties `:rawValue`, `:preferredLanguage`,
+`:preferredLanguageText` and `:dateTime`
 | from left to right
 
 | 2

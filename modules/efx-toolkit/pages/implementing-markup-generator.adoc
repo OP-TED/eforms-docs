@@ -57,7 +57,7 @@ Two methods are helpers that the translator calls whenever it needs them:
 `getEfxDataTypeEquivalent(Class<? extends EfxDataType>)`::
 Gives, as a `Markup`, the name of the type in your target language that matches an EFX data type, such as
 `xs:decimal` for `EfxDataType.Number` in XSLT. The translator uses it for the types of variables, parameters and
-arguments.
+arguments. Give an equivalent for every data type, including `EfxDataType.DateTime`, such as `xs:dateTime`.
 
 `escapeSpecialCharacters(String)`::
 Escapes the characters of a fixed text that have a special meaning in your target language, such as `<` and `&` in
@@ -170,7 +170,8 @@ Renders a fixed text. `escapeSpecialCharacters` has already escaped the text.
 Renders the value of an expression block, such as `+${BT-00-Number}+` or `$value`. The expression can give a single
 value or a sequence. `fieldType`, from the package `eu.europa.ted.efx.model.types`, is the eForms type of the value.
 A reference to a field, such as `+${BT-505-Organization}+` or `$value`, has the type of its field, such as `url`.
-A computed value has the type named like its EFX type: `text`, `number`, `indicator`, `date`, `time` or `duration`.
+A computed value has the type named like its EFX type: `text`, `number`, `indicator`, `date`, `time`, `date-time` or
+`duration`.
 With it, your markup generator can, for example, display an internet address as a link.
 
 `renderLabelFromKey(StringExpression key, TranslatorContext translatorContext)`::
