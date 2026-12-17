@@ -496,6 +496,13 @@ durations, are:
 * `composeSubtraction(DateTimeExpression, DateTimeExpression)` gives the duration from the first date-time to the
   second, that is, the second minus the first, in days, hours, minutes and seconds. For `$end - $start`, the
   translator passes `$start` first.
+* `composeAddition(DateTimeExpression, DurationExpression)` and `composeSubtraction(DateTimeExpression,
+  DurationExpression)` move a date-time forward or back by a duration. A duration in years and months moves it by
+  that number of months, and keeps the day of the month, or gives the last day of the month when that day does not
+  exist: 31 January 2024 plus `P1M` is 29 February 2024. Any other duration moves it by that period of time, hours,
+  minutes and seconds included.
+  The result keeps the time zone of the date-time. The translator uses them for `+` and `-`, and for the functions
+  `add-duration` and `subtract-duration`.
 * `composeDivision(DurationExpression, DurationExpression)` gives the dividend divided by the divisor, as a number
   with decimals: `PT36H` divided by `P1D` is 1.5. The template translator divides a calculated duration by one day,
   to display it as a number of days.

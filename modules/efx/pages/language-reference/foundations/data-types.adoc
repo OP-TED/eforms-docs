@@ -172,16 +172,14 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-ti
 current moment. There is no date-time literal.
 
 You compare date-times with the comparison operators, in order of time. The difference between two date-times is a
-duration in days that keeps the hours, minutes and seconds (see
+duration in days that keeps the hours, minutes and seconds. A date-time plus or minus a duration is a date-time (see
 xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]).
 In a template, a date-time is displayed as its date followed by its time (see
 xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]).
 
 *Restrictions*
 
-* You cannot add a duration to a date-time, or subtract one from it: `BT-00-StartTime:dateTime {plus} P1D` is an
-  error.
-* You cannot compare a date-time with a date or a time.
+* You cannot compare a date-time with a date or a time, or subtract a date from a date-time.
 * The functions that read the parts of a date or a time, such as `year` and `hours`, do not take a date-time. Apply
   them to the date field or the time field instead.
 * There is no conversion to or from a date-time: `text(BT-00-StartTime:dateTime)` is an error.
@@ -199,6 +197,12 @@ WITH ND-Root COMPUTE BT-00-StartTime:dateTime < current-date-time()
 WITH ND-Root COMPUTE current-date-time() - BT-00-StartTime:dateTime <= P1D
 ----
 `TRUE` when the start was at most 24 hours ago, or is in the future.
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartTime:dateTime + P1D >= current-date-time()
+----
+The same check: one day after the start is now or later.
 
 [NOTE,caption="EFX-1"]
 New in EFX-2.
@@ -222,8 +226,8 @@ two moments. So the result of a comparison between a duration in months or years
 on the day on which the expression is read. The difference between two date-times keeps its hours, minutes and
 seconds, and a comparison takes them into account.
 
-You can add and subtract durations, multiply them by a number, compare them, and add them to a date or subtract them
-from it (see
+You can add and subtract durations, multiply them by a number, compare them, and add them to a date or a date-time or
+subtract them from it (see
 xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]).
 
 *Examples*

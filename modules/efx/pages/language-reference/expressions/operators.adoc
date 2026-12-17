@@ -108,8 +108,8 @@ xref:efx:language-reference/functions/numeric.adoc[Numeric functions]
 == Date and duration arithmetic
 
 The operators `-`, `{plus}` and `{asterisk}` also compute with dates, date-times and durations. With them, you can
-compute the time between two dates or two date-times, move a date by a duration, add or subtract two durations, and
-multiply a duration.
+compute the time between two dates or two date-times, move a date or a date-time by a duration, add or subtract two
+durations, and multiply a duration.
 
 .Syntax
 ----
@@ -118,6 +118,9 @@ multiply a duration.
 <date> + <duration>
 <duration> + <date>
 <date> - <duration>
+<date-time> + <duration>
+<duration> + <date-time>
+<date-time> - <duration>
 <duration> + <duration>
 <duration> - <duration>
 <number> * <duration>
@@ -150,14 +153,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[ad
 xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration] give the same
 results.
 
+A date-time plus a duration, or a date-time minus a duration, is a date-time, with the same rules. A duration that
+includes hours, minutes or seconds moves the date-time by that period of time. For example,
+`current-date-time() - P1D` is the same time of day yesterday, and `BT-00-StartTime:dateTime {plus} P2W` is two weeks
+after the start.
+
 *Restrictions*
 
 * You cannot add two dates: `BT-00-StartDate {plus} BT-00-EndDate` is an error. You cannot subtract a date from a
   duration: `P1D - BT-00-StartDate` is an error.
 * You cannot add or subtract times, or combine a time with a duration: `BT-00-StartTime - BT-00-EndTime` and
   `BT-00-StartTime {plus} P1D` are errors.
-* You cannot move a date-time by a duration, or subtract a date from a date-time:
-  `BT-00-StartTime:dateTime {plus} P1D` and `BT-00-StartTime:dateTime - BT-00-StartDate` are errors.
+* You cannot subtract a date from a date-time, or a date-time from a duration:
+  `BT-00-StartTime:dateTime - BT-00-StartDate` and `P1D - BT-00-StartTime:dateTime` are errors.
 * You cannot divide a duration: `P2D / 2` is an error.
 // EFX-11: the toolkit accepts P1Y + P2D when checking and fails only at evaluation. Remove this comment when it is
 // rejected when checked.
@@ -185,6 +193,12 @@ current-date-time() - BT-00-StartTime:dateTime <= P1D
 ----
 `TRUE` when the start was at most 24 hours ago, or is in the future. The difference between the two
 date-times keeps the hours.
+
+[source,efx]
+----
+BT-00-StartTime:dateTime >= current-date-time() - P1D
+----
+The same check, written with the current date-time moved back by one day.
 
 [source,efx]
 ----

@@ -2,8 +2,8 @@
 :page-toclevels: 1
 
 These functions return the current date and time (`current-date`, `current-time`, `current-date-time`), move a date
-by a duration (`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`, `day`), of a time
-(`hours`, `minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
+or a date-time by a duration (`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`,
+`day`), of a time (`hours`, `minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
 
 Related functions and operators have their entries elsewhere:
 
@@ -129,15 +129,17 @@ xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[
 [[fn-add-duration]]
 == add-duration
 
-Adds a duration to a date.
+Adds a duration to a date or to a date-time.
 
 .Syntax
 ----
 add-duration(<date>, <duration>) → date
+add-duration(<date-time>, <duration>) → date-time
 ----
 
 <date>:: date. The date to start from.
-<duration>:: duration. The duration to add. A negative duration moves the date back.
+<date-time>:: date-time. The date-time to start from.
+<duration>:: duration. The duration to add. A negative duration moves the date or the date-time back.
 
 A duration in years and months moves the date by that number of months, and keeps the day of the month. When that
 day does not exist in the new month, the result is the last day of the month: adding `P1M` to 31 January 2024 gives
@@ -148,9 +150,14 @@ a period of time, and the result keeps only the date: adding 36 hours gives the 
 
 The result keeps the time zone of `<date>`, if it has one.
 
+A date-time moves in the same way. With a duration in years, months, weeks or days, the date-time keeps its time of
+day: adding `P1M` to 31 January 2024 at 10:00 gives 29 February 2024 at 10:00. A duration that includes hours,
+minutes or seconds, such as the difference between two date-times, moves it by that period of time: adding 36 hours to
+1 March 2024 at 10:00 gives 2 March 2024 at 22:00. The result keeps the time zone of `<date-time>`, if it has one.
+
 *Restrictions*
 
-* The first argument must be a date and the second a duration.
+* The first argument must be a date or a date-time, and the second a duration.
 
 *Examples*
 
@@ -159,6 +166,12 @@ The result keeps the time zone of `<date>`, if it has one.
 add-duration(BT-00-StartDate, P6M) <= BT-00-EndDate
 ----
 Checks that the end date is at least six months after the start date.
+
+[source,efx]
+----
+add-duration(BT-00-StartTime:dateTime, P2D) < current-date-time()
+----
+`TRUE` when the start was more than two days ago.
 
 [source,efx]
 ----
@@ -173,7 +186,7 @@ add-duration(2024-01-31Z, P1M)
 Gives `2024-02-29Z`.
 
 [NOTE,caption="EFX-1"]
-Renamed. In EFX-1, this function was called `add-measure`.
+Renamed. In EFX-1, this function was called `add-measure`. Its form for date-times is new in EFX-2.
 
 *See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration],
 xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic],
@@ -182,24 +195,29 @@ xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Dura
 [[fn-subtract-duration]]
 == subtract-duration
 
-Subtracts a duration from a date.
+Subtracts a duration from a date or from a date-time.
 
 .Syntax
 ----
 subtract-duration(<date>, <duration>) → date
+subtract-duration(<date-time>, <duration>) → date-time
 ----
 
 <date>:: date. The date to start from.
-<duration>:: duration. The duration to subtract. A negative duration moves the date forward.
+<date-time>:: date-time. The date-time to start from.
+<duration>:: duration. The duration to subtract. A negative duration moves the date or the date-time forward.
 
 `subtract-duration` moves the date back by the duration, with the same rules as
 xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration]: subtracting `P1M` from
 31 March 2024 gives 29 February 2024. A duration that includes hours, minutes or seconds counts as a period of time,
 and the result keeps only the date: subtracting 12 hours gives the previous day.
 
+A date-time moves back in the same way, by the whole period of time: subtracting 12 hours from 1 March 2024 at 10:00
+gives 29 February 2024 at 22:00.
+
 *Restrictions*
 
-* The first argument must be a date and the second a duration.
+* The first argument must be a date or a date-time, and the second a duration.
 
 *Examples*
 
@@ -215,8 +233,14 @@ BT-00-StartDate >= subtract-duration(current-date(), P1Y)
 ----
 Checks that a date is at most one year in the past.
 
+[source,efx]
+----
+BT-00-StartTime:dateTime >= subtract-duration(current-date-time(), P1D)
+----
+`TRUE` when the start was at most 24 hours ago, or is in the future.
+
 [NOTE,caption="EFX-1"]
-Renamed. In EFX-1, this function was called `subtract-measure`.
+Renamed. In EFX-1, this function was called `subtract-measure`. Its form for date-times is new in EFX-2.
 
 *See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[add-duration],
 xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]
