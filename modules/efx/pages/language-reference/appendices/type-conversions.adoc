@@ -25,7 +25,8 @@ conversion function (see xref:efx:language-reference/foundations/typing.adoc#typ
 | text | duration (months, years) | xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[`year-month-duration`] | for example from `+'P2Y'+`
 |===
 
-There is no conversion from text to indicator, from date to number or from number to date.
+There is no conversion from text to indicator, from date to number or from number to date, and no conversion to or
+from a date-time.
 
 [[app-other-type-changes]]
 == Operators and functions whose result has another type
@@ -38,6 +39,8 @@ their operands.
 | From | To | Operator or function
 
 | date and date | duration | `<date> - <date>` (see xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic])
+| date-time and date-time | duration | `<date-time> - <date-time>` (see xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic])
+| date field or time field | date-time | the property xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[`:dateTime`], which joins the field with its paired field
 | date and duration | date | `<date> {plus} <duration>`, `<duration> {plus} <date>`, `<date> - <duration>`, xref:efx:language-reference/functions/date-time-duration.adoc#fn-add-duration[`add-duration`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[`subtract-duration`]
 | number and duration | duration | `+<number> * <duration>+`, `+<duration> * <number>+`
 | text | number | xref:efx:language-reference/functions/text.adoc#fn-string-length[`string-length`], xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[`index-of-substring`]
@@ -48,7 +51,7 @@ their operands.
 | sequence of texts | text | xref:efx:language-reference/functions/text.adoc#fn-string-join[`string-join`]
 | text | sequence of texts | xref:efx:language-reference/functions/sequence.adoc#fn-split[`split`]
 | number | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-number[`format-number`]
-| date or time | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-short[`format-short`], xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[`format-medium`], xref:efx:language-reference/functions/template-only.adoc#fn-format-long[`format-long`]
+| date, time or date-time | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-short[`format-short`], xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[`format-medium`], xref:efx:language-reference/functions/template-only.adoc#fn-format-long[`format-long`]
 | text-multilingual field | text (templates only) | the property xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[`:preferredLanguageText`], the function xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language-text[`preferred-language-text`]
 | any field | text | the property xref:efx:language-reference/expressions/references.adoc#expr-raw-value[`:rawValue`], which gives the value as written in the notice
 |===

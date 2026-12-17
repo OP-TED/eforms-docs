@@ -47,7 +47,7 @@ count(<sequence>) → number
 count(<node-reference>) → number
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <node-reference>:: a reference to a node, which can be absolute, have predicates and an index, or follow a context
 override.
 
@@ -94,7 +94,7 @@ Returns the number of values in a sequence that repeat an earlier value.
 count-duplicates(<sequence>) → number
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 
 The result is the number of values in the sequence minus the number of different values: `+['a', 'b', 'a', 'a']+`
 gives `2`. A sequence without duplicates, and an empty sequence, give `0`.
@@ -129,7 +129,7 @@ Returns the values of a sequence without duplicates.
 distinct-values(<sequence>) → sequence
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 
 The result contains each different value of the sequence once. The order of the values in the result is not
 defined. When the order matters, use xref:efx:language-reference/functions/sequence.adoc#fn-sort[sort].
@@ -167,7 +167,7 @@ Returns the values that occur more than once in a sequence.
 get-duplicates(<sequence>) → sequence
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 
 The result contains, once, each value that occurs at least twice in the sequence. A sequence without duplicates gives
 an empty sequence. The order of the values in the result is not defined.
@@ -203,7 +203,7 @@ Returns the values that occur in either of two sequences.
 value-union(<sequence-1>, <sequence-2>) → sequence
 ----
 
-<sequence-1>:: sequence of text, number, indicator, date, time or duration values.
+<sequence-1>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <sequence-2>:: sequence of values of the same type as `<sequence-1>`.
 
 The result contains each different value of the two sequences once, as in the union of two sets. The order of the
@@ -240,7 +240,7 @@ Returns the values that occur in both of two sequences.
 value-intersect(<sequence-1>, <sequence-2>) → sequence
 ----
 
-<sequence-1>:: sequence of text, number, indicator, date, time or duration values.
+<sequence-1>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <sequence-2>:: sequence of values of the same type as `<sequence-1>`.
 
 The result contains, once, each value of `<sequence-1>` that also occurs in `<sequence-2>`, as in the intersection of
@@ -284,7 +284,7 @@ Returns the values of a sequence that do not occur in another sequence.
 value-except(<sequence-1>, <sequence-2>) → sequence
 ----
 
-<sequence-1>:: sequence of text, number, indicator, date, time or duration values.
+<sequence-1>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <sequence-2>:: sequence of values of the same type as `<sequence-1>`.
 
 The result contains, once, each value of `<sequence-1>` that does not occur in `<sequence-2>`, as in the difference of
@@ -322,7 +322,7 @@ Returns the values of a sequence in ascending order.
 sort(<sequence>) → sequence
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 
 `sort` puts the values in ascending order, and keeps the duplicates. The order depends on the type:
 
@@ -331,7 +331,7 @@ sort(<sequence>) → sequence
   language. Digits come before upper-case letters, upper-case letters before lower-case letters, and accented letters
   after `z`. The text `+'10'+` comes before `+'9'+`.
 * Indicators: `FALSE` comes before `TRUE`.
-* Dates and times: from the earliest to the latest.
+* Dates, times and date-times: from the earliest to the latest.
 * Durations: from the shortest to the longest.
 
 For descending order, reverse the sorted sequence with
@@ -374,7 +374,7 @@ Returns the values of a sequence in reverse order.
 reverse(<sequence>) → sequence
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 
 The result contains the same values, from the last to the first.
 
@@ -407,7 +407,7 @@ subsequence(<sequence>, <start>) → sequence
 subsequence(<sequence>, <start>, <length>) → sequence
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <start>:: number. The position of the first value to keep, counting from 1.
 <length>:: number. Optional. The number of values to keep. Without it, the part extends to the end of the sequence.
 
@@ -446,7 +446,7 @@ Returns the position of the first occurrence of a value in a sequence.
 index-of(<sequence>, <value>) → number
 ----
 
-<sequence>:: sequence of text, number, indicator, date, time or duration values.
+<sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <value>:: a single value of the same type as the values of `<sequence>`.
 
 The result is the position, counting from 1, of the first value of `<sequence>` that is equal to `<value>`. If no

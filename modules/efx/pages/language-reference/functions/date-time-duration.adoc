@@ -1,9 +1,9 @@
 = Date, time and duration functions
 :page-toclevels: 1
 
-These functions return the current date and time (`current-date`, `current-time`), move a date by a duration
-(`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`, `day`), of a time (`hours`,
-`minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
+These functions return the current date and time (`current-date`, `current-time`, `current-date-time`), move a date
+by a duration (`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`, `day`), of a time
+(`hours`, `minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
 
 Related functions and operators have their entries elsewhere:
 
@@ -12,10 +12,10 @@ Related functions and operators have their entries elsewhere:
   xref:efx:language-reference/functions/conversion.adoc#fn-time[time],
   xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration] and
   xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration].
-* You compute the duration between two dates with the minus operator. You can also add, subtract and multiply
-  durations (see
+* You compute the duration between two dates, or between two date-times, with the minus operator. You can also add,
+  subtract and multiply durations (see
   xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]).
-* In templates, you present dates and times to readers with
+* In templates, you present dates, times and date-times to readers with
   xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-short],
   xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[format-medium] and
   xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long].
@@ -59,7 +59,8 @@ Checks that a date is at most ten years ahead.
 [NOTE,caption="EFX-1"]
 New in EFX-2.
 
-*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time]
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-time[current-date-time]
 
 [[fn-current-time]]
 == current-time
@@ -85,7 +86,45 @@ hours(current-time()) < 12
 [NOTE,caption="EFX-1"]
 New in EFX-2.
 
-*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date]
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-time[current-date-time]
+
+[[fn-current-date-time]]
+== current-date-time
+
+Returns the date and the time at which the expression is evaluated.
+
+.Syntax
+----
+current-date-time() → date-time
+----
+
+The function takes no argument. The result is the current moment as a
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[date-time], with the time zone of the system
+that evaluates the expression. In a rule, this is the moment at which the notice is validated. In a template, it is
+the moment at which the notice is displayed. All calls to `current-date-time` in one evaluation return the same
+moment.
+
+*Examples*
+
+[source,efx]
+----
+BT-00-StartTime:dateTime <= current-date-time()
+----
+Checks that the start date and time are not in the future.
+
+[source,efx]
+----
+current-date-time() - BT-00-StartTime:dateTime <= P1D
+----
+Checks that the start was at most 24 hours ago, or is in the future.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date[current-date],
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-time[current-time],
+xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]
 
 [[fn-add-duration]]
 == add-duration

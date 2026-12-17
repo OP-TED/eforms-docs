@@ -442,8 +442,8 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 == Field property
 
 A field property gives information about a field other than its value: its content exactly as written, its privacy
-(whether it can be withheld and whether the notice withheld it, why and until when), or its text in the preferred
-language.
+(whether it can be withheld and whether the notice withheld it, why and until when), its text in the preferred
+language, or the moment that it records together with its paired date or time field.
 
 .Syntax
 ----
@@ -469,13 +469,14 @@ language.
 | `isMasked` | whether the notice withheld the field and holds its masking value | indicator | <<expr-privacy-property>>
 | `preferredLanguage` | the language of the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
 | `preferredLanguageText` | the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
+| `dateTime` | the moment that a date field and its paired time field record, as one value | date-time | <<expr-date-time-property>>
 |===
 
 The linked properties `publicationDate`, `justificationCode` and `justificationDescription` follow a field identifier
 and then work like field references. The privacy properties follow a field identifier; `wasWithheld`, `isWithheld`,
 `isDisclosed` and `isMasked` can also follow one predicate or one index. `rawValue`,
-`preferredLanguage` and `preferredLanguageText` follow any field reference: it can start with a slash, have predicates
-and an index, and follow a context override. You can put spaces around the colon.
+`preferredLanguage`, `preferredLanguageText` and `dateTime` follow any field reference: it can start with a slash,
+have predicates and an index, and follow a context override. You can put spaces around the colon.
 
 [NOTE,caption="EFX-1"]
 Field properties are new in EFX-2.
@@ -772,6 +773,71 @@ The identifiers of all the lots, as written, held in a sequence variable.
 The raw value is new in EFX-2.
 
 *See also:* <<expr-field-property>>
+
+[[expr-date-time-property]]
+== Date-time property
+
+The property `:dateTime` joins the value of a date field and the value of its paired time field into one
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[date-time].
+
+.Syntax
+----
+<field-reference>:dateTime
+----
+
+<field-reference>:: a reference to a date field or a time field that has a paired field. It can start with a slash,
+have predicates and an xref:efx:language-reference/expressions/sequences.adoc#expr-index[index], and follow a
+context override.
+
+eForms records a date and a time in two fields, such as the date and the time of a deadline. The SDK pairs these
+fields: the date field names its time field, and the time field names its date field. `:dateTime` gives the moment
+that the pair records. You can write it after either field of the pair: `BT-00-StartDate:dateTime` and
+`BT-00-StartTime:dateTime` give the same date-time.
+
+For each occurrence of the field that you name, EFX reads the paired field of the same occurrence, and joins the date
+and the time. So the property gives a single value or a sequence by the same rules as a field reference. When the
+date or the time has no value, there is no date-time for that occurrence. So a sequence can have fewer date-times than
+the field has occurrences.
+
+The date-time has the time zone of the time, or no time zone when the time has none. EFX ignores the time zone of the
+date, even when the two differ. For example, the date `2024-03-01+02:00` and the time `10:00:00+01:00` give 1 March
+2024 at 10:00, one hour ahead of UTC.
+
+*Restrictions*
+
+* The field must be a date field or a time field: `BT-00-Text:dateTime` is an error.
+* The field must have a paired field: `BT-00-EndDate:dateTime` is an error, because `BT-00-EndDate` has no time
+  field.
+* `:dateTime` can only follow a field reference. It cannot follow a variable or another property:
+  `BT-00-StartTime:rawValue:dateTime` is an error.
+
+*Examples*
+
+[source,efx]
+----
+BT-00-StartTime:dateTime < current-date-time()
+----
+`TRUE` when the start date and time are in the past.
+
+[source,efx]
+----
+every date-time:$deadline in BT-13-Time:dateTime satisfies $deadline > current-date-time()
+----
+From the root, `BT-13-Time` gives a sequence, because its node `ND-RepeatableInSubNode` repeats. So `:dateTime`
+gives one date-time for each occurrence, joined with the `BT-13-Date` of the same node. An occurrence without a date
+gives no date-time, so `every` does not check it.
+
+[source,efx]
+----
+WITH ND-Root DISPLAY Starts on ${BT-00-StartTime:dateTime|long};
+----
+In a template file, displays the date and the time of the start in the long form.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* <<expr-field-property>>,
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-time[current-date-time]
 
 [[expr-codelist-reference]]
 == Codelist reference

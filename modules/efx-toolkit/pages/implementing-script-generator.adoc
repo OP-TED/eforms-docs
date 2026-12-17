@@ -335,7 +335,11 @@ parentheses: `!($a && $b)`.
 A single method handles all comparison operators. The parameter `operator` is the EFX operator (`==`, `!=`, `<`,
 `>`, `\<=`, `>=`). EFX compares values as XPath does:
 
-* dates and times are compared with their time zones: `2024-01-01Z` and `2024-01-01+01:00` are not equal;
+* dates, times and date-times are compared with their time zones: `2024-01-01Z` and `2024-01-01+01:00` are not
+  equal;
+* two durations are compared by adding both to the same moment, the current date and time, and comparing the
+  results. If they were added to a date without a time, the hours would be lost, and 1 hour and 23 hours would
+  compare as equal;
 * a duration of one year is longer than one of eleven months;
 * a comparison with a missing value is false, whatever the operator: if a field has no value, both
   `BT-00-Text == 'a'` and `BT-00-Text != 'a'` are false.
@@ -445,8 +449,8 @@ take the parts of dates and times (`composeYearFunction`, `composeMonthFunction`
 
 === Date, time and duration operations
 
-These methods compute with dates, times and durations, and take their parts. They depend the most on the target
-language:
+These methods compute with dates, times, date-times and durations, and take their parts. They depend the most on
+the target language:
 
 [source,java]
 ----
@@ -476,6 +480,36 @@ language. The medium format has two digits for the day, the abbreviated name of 
 digits for the year, as in `15 Feb 2026`. The JavaScript method `toLocaleDateString` does not give this format
 without options, so the example calls a helper.
 
+A date-time is a date and a time of day together, with the time zone of the time, if it has one. The EFX property
+`:dateTime` joins the value of a date field and the value of its paired time field (see
+xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]). The translator
+finds the paired field. It reads both values with your path methods and, for a repeatable field, builds the iteration
+over its occurrences with your iteration methods. The methods for date-times, and for the display of calculated
+durations, are:
+
+* `composeDateTime(DateExpression, TimeExpression)` joins a date and a time into a date-time. The date-time has the
+  time zone of the time: ignore the time zone of the date, even when the two differ. When the date or the time has
+  no value, the date-time has no value.
+* `getCurrentDateTime()` gives the current date and time.
+* `composeUniqueValueCondition(DateTimeExpression, DateTimeSequenceExpression)` is the form of the uniqueness
+  condition for date-times (see <<Containment and uniqueness checks>>).
+* `composeSubtraction(DateTimeExpression, DateTimeExpression)` gives the duration from the first date-time to the
+  second, that is, the second minus the first, in days, hours, minutes and seconds. For `$end - $start`, the
+  translator passes `$start` first.
+* `composeDivision(DurationExpression, DurationExpression)` gives the dividend divided by the divisor, as a number
+  with decimals: `PT36H` divided by `P1D` is 1.5. The template translator divides a calculated duration by one day,
+  to display it as a number of days.
+* `composeToDayTimeDurationConversion(DurationExpression)` converts a duration to a duration in days, hours, minutes
+  and seconds. A duration in years and months has none of these, so it gives zero. The template translator converts
+  a calculated duration before it divides it, because only two durations of the same kind can be divided.
+* `composeRoundFunction(NumericExpression, int)` rounds a number to the given number of decimals. A number exactly
+  half-way is rounded up, as with `composeRoundFunction(NumericExpression)`: 1.25 gives 1.3. When an expression
+  block gives a number of decimals, and for a calculated duration, the template translator rounds the number to the
+  decimals displayed before it formats it. So the label of a unit agrees with the number that the reader sees. Any
+  other number is not rounded first: it is formatted with up to nine decimals.
+* `composeFormatDateTimeShort`, `composeFormatDateTimeMedium` and `composeFormatDateTimeLong` format a date-time as
+  its date followed by its time, separated by a space, each in the same form as the methods for dates and times.
+
 === Containment and uniqueness checks
 
 The interface has two different methods named `composeContainsCondition`. Their parameters tell them apart:
@@ -500,14 +534,14 @@ public BooleanExpression composeContainsCondition(
 }
 ----
 
-`composeUniqueValueCondition` has six forms, one for each basic type that has values: text, number, indicator,
-date, time and duration. The forms exist so that Java can check the types. The code can be the same for all types, if
-it calls a helper that compares the values according to their type, as `compare` does in <<Comparisons>>. Put the
-code in a private method:
+`composeUniqueValueCondition` has seven forms, one for each basic type that has values: text, number, indicator, date,
+time, date-time and duration. The forms exist so that Java can check the types. The code can be the same for all
+types, if it calls a helper that compares the values according to their type, as `compare` does in <<Comparisons>>.
+Put the code in a private method:
 
 [source,java]
 ----
-// All six typed overloads delegate to one helper:
+// All seven typed overloads delegate to one helper:
 private BooleanExpression composeUniqueValue(Expression needle, Expression haystack) {
     return Expression.instantiate(
         "countValue(" + haystack.getScript() + ", " + needle.getScript() + ") === 1",
@@ -519,7 +553,7 @@ public BooleanExpression composeUniqueValueCondition(
         StringExpression needle, StringSequenceExpression haystack) {
     return composeUniqueValue(needle, haystack);
 }
-// ... same for Numeric, Boolean, Date, Time, Duration
+// ... same for Numeric, Boolean, Date, Time, DateTime, Duration
 ----
 
 NOTE: There is also an older form from EFX-1, `composeUniqueValueCondition(PathExpression, PathExpression)`. It has
@@ -755,16 +789,16 @@ In EFX, positions always start at 1, as in XPath. Adjust them in `composeSubstri
 `composeSubsequenceFunction` and `composeIndexOfFunction` if your language starts at 0.
 
 Operators that compare objects, not values::
-The equality operator of your language can compare two dates, times or durations by their identity, not by their
-value. Compare them according to their type, in comparisons, in conditions on membership and uniqueness, and when you
-remove duplicates.
+The equality operator of your language can compare two dates, times, date-times or durations by their identity, not by
+their value. Compare them according to their type, in comparisons, in conditions on membership and uniqueness, and
+when you remove duplicates.
 
 Operands without parentheses::
 An operand that is itself an operation can need parentheses. Use the precedence of the expressions (see
 <<Precedence of operations>>).
 
 Methods with several forms::
-Several methods have several forms, for example six typed forms of `composeUniqueValueCondition` and five of
+Several methods have several forms, for example seven typed forms of `composeUniqueValueCondition` and five of
 `composeToStringConversion`. Their implementations are usually the same: put the code in a private helper method,
 and call it from each form.
 
@@ -793,7 +827,7 @@ must do, and the XPath code shows one way to do it.
 === Put shared code in private helper methods
 
 The `XPathScriptGenerator` uses private helper methods to share code between the forms of a method. For example, a
-single `composeTypedUniqueValueCondition` handles the six typed forms of `composeUniqueValueCondition`. This avoids
+single `composeTypedUniqueValueCondition` handles the seven typed forms of `composeUniqueValueCondition`. This avoids
 repeated code, and leaves less code to maintain.
 
 === Take care with escape sequences in texts

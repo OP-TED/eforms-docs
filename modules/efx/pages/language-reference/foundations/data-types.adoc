@@ -1,14 +1,14 @@
 = Data types
 :page-toclevels: 1
 
-Every value in EFX has one of six data types: text, number, indicator, date, time or duration. An expression gives
-either a single value (scalar) or a sequence of values of one data type. A field takes its data type from its type in
-the SDK. Context variables are different: they hold a place in the notice, not a value. This page describes each data
-type, sequences, the type `context`, and the data type that each SDK field type gives.
+Every value in EFX has one of seven data types: text, number, indicator, date, time, date-time or duration. An
+expression gives either a single value (scalar) or a sequence of values of one data type. A field takes its data type
+from its type in the SDK. Context variables are different: they hold a place in the notice, not a value. This page
+describes each data type, sequences, the type `context`, and the data type that each SDK field type gives.
 
-You write the type names `text`, `number`, `indicator`, `date`, `time` and `duration` only where you declare
-something, such as a variable `number:$total`. A star after the name, as in `+text*+`, declares a sequence. Everywhere
-else, the translator finds the type itself (see
+You write the type names `text`, `number`, `indicator`, `date`, `time`, `date-time` and `duration` only where you
+declare something, such as a variable `number:$total`. A star after the name, as in `+text*+`, declares a sequence.
+Everywhere else, the translator finds the type itself (see
 xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]).
 
 [[type-text]]
@@ -113,12 +113,12 @@ xref:efx:language-reference/functions/indicator.adoc[Indicator functions]
 [[type-date]]
 == Date
 
-The data type `date` holds a calendar date with a time zone, without a time of day.
+The data type `date` holds a calendar date with an optional time zone, without a time of day.
 
 You write dates without quotes: `2024-03-01Z`, `2024-03-01+01:00` (see
 xref:efx:language-reference/expressions/literals.adoc#expr-date-literal[Date literal]). Fields of the SDK types `date`
-and `zoned-date` have date values. eForms keeps dates and times in separate fields, so EFX has no type that combines
-the two.
+and `zoned-date` have date values. eForms keeps dates and times in separate fields. To join a date with its time, use
+the property `:dateTime`, which gives a <<type-date-time,date-time>>.
 
 You compare dates with the comparison operators. The difference between two dates is a duration, and a date plus or
 minus a duration is another date (see
@@ -143,7 +143,7 @@ The duration between two dates.
 [[type-time]]
 == Time
 
-The data type `time` holds a time of day with a time zone, without a date.
+The data type `time` holds a time of day with an optional time zone, without a date.
 
 You write times without quotes: `09:00:00Z`, `17:30:00+01:00` (see
 xref:efx:language-reference/expressions/literals.adoc#expr-time-literal[Time literal]). Fields of the SDK types `time`
@@ -158,10 +158,58 @@ WITH ND-Root COMPUTE BT-00-StartTime >= 09:00:00+01:00
 
 *See also:* xref:efx:language-reference/functions/date-time-duration.adoc[Date, time and duration functions]
 
+[[type-date-time]]
+== Date-time
+
+The data type `date-time` holds a date and a time of day together: one moment in time. It has the time zone of its
+time, if the time has one.
+
+eForms keeps a date and a time in separate fields, and no field has the type `date-time`. When a date field and a
+time field record the same moment, such as the date and the time of a deadline, the SDK pairs them. You join the two
+values into a date-time with the property `:dateTime`, written after either field of the pair (see
+xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]). The function
+xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-time[current-date-time] gives the
+current moment. There is no date-time literal.
+
+You compare date-times with the comparison operators, in order of time. The difference between two date-times is a
+duration in days that keeps the hours, minutes and seconds (see
+xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic]).
+In a template, a date-time is displayed as its date followed by its time (see
+xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]).
+
+*Restrictions*
+
+* You cannot add a duration to a date-time, or subtract one from it: `BT-00-StartTime:dateTime {plus} P1D` is an
+  error.
+* You cannot compare a date-time with a date or a time.
+* The functions that read the parts of a date or a time, such as `year` and `hours`, do not take a date-time. Apply
+  them to the date field or the time field instead.
+* There is no conversion to or from a date-time: `text(BT-00-StartTime:dateTime)` is an error.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartTime:dateTime < current-date-time()
+----
+`TRUE` when the start date and time are in the past.
+
+[source,efx]
+----
+WITH ND-Root COMPUTE current-date-time() - BT-00-StartTime:dateTime <= P1D
+----
+`TRUE` when the start was at most 24 hours ago, or is in the future.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* <<type-date>>, <<type-time>>
+
 [[type-duration]]
 == Duration
 
-The data type `duration` holds a length of time, in days, weeks, months or years.
+The data type `duration` holds a length of time, in days, weeks, months or years. A duration in days can also have
+hours, minutes and seconds.
 
 You write durations without quotes: `P10D` (ten days), `P2W` (two weeks), `P6M` (six months), `P1Y` (one year) (see
 xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Duration literal]). A field of the SDK type
@@ -169,9 +217,10 @@ xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Dura
 two together as one duration.
 
 There are two kinds of duration. Days and weeks have a fixed length: a week is seven days. Months and years do not,
-because months differ in length. To compare a duration in months or years with one in days or weeks, EFX adds both to
-the current date and compares the two dates. So the result of such a comparison can depend on the day on which the
-expression is read.
+because months differ in length. To compare two durations, EFX adds both to the current date and time and compares the
+two moments. So the result of a comparison between a duration in months or years and one in days or weeks can depend
+on the day on which the expression is read. The difference between two date-times keeps its hours, minutes and
+seconds, and a comparison takes them into account.
 
 You can add and subtract durations, multiply them by a number, compare them, and add them to a date or subtract them
 from it (see
@@ -205,8 +254,8 @@ A sequence is an ordered series of zero or more values of the same data type.
 <type>*
 ----
 
-<type>:: one of the data types `text`, `number`, `indicator`, `date`, `time` and `duration`. With a star after it, it
-is the type of a sequence of such values, for example in a declaration: `+text*:$names+`.
+<type>:: one of the data types `text`, `number`, `indicator`, `date`, `time`, `date-time` and `duration`. With a star
+after it, it is the type of a sequence of such values, for example in a declaration: `+text*:$names+`.
 
 A value that is not a sequence is called a single value, or scalar.
 
@@ -322,6 +371,8 @@ The table gives the EFX data type of each SDK field type.
 | `indicator` | indicator |
 | `date`, `zoned-date` | date |
 | `time`, `zoned-time` | time |
+| `date-time` | date-time | No field has this type. A date field and its paired time field give a date-time with the
+property `:dateTime`.
 | `duration` | duration | A number and a unit (`DAY`, `WEEK`, `MONTH` or `YEAR`), read together as one duration.
 |===
 
