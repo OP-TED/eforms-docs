@@ -162,8 +162,8 @@ A parameter is a named value that a single expression or a selector receives fro
 <type>*:$<name>
 ----
 
-<type>:: the data type of the parameter: `text`, `number`, `indicator`, `date`, `time` or `duration`. With a star, the
-parameter is a sequence of values of that type.
+<type>:: the data type of the parameter: `text`, `number`, `indicator`, `date`, `time`, `date-time` or `duration`.
+With a star, the parameter is a sequence of values of that type.
 <name>:: the name of the parameter (see
 xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[Identifiers]).
 
@@ -179,7 +179,7 @@ declared type or, for a sequence parameter, literals in square brackets:
 [<literal>, <literal>, …]
 ----
 
-<literal>:: a text, number, indicator, date, time or duration literal (see
+<literal>:: a text, number, indicator, date, time, date-time or duration literal (see
 xref:efx:language-reference/expressions/literals.adoc[Literals]).
 
 A parameter value is a literal, not an expression: a field reference or a calculation such as `50 + 50` is an error,
@@ -198,9 +198,6 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 * A sequence value contains at least one literal, and all its literals have the same type: `[]` and `+['works', 1]+`
   are errors.
 * `context` is not a parameter type.
-* A parameter of a single expression cannot be a date-time, because there is no date-time literal to give its value:
-  `WITH ND-Root, date-time:$since COMPUTE BT-00-StartTime:dateTime >= $since` is an error. The parameters of
-  user-defined functions and callable templates can be date-times.
 
 *Examples*
 
@@ -215,6 +212,12 @@ With the value `100` for `$threshold`, the expression tests whether `BT-00-Numbe
 WITH ND-Root, date:$from, date:$to COMPUTE BT-00-StartDate >= $from and BT-00-StartDate <= $to
 ----
 Two parameters, with for example the values `2025-01-01Z` and `2025-12-31Z`, in that order.
+
+[source,efx]
+----
+WITH ND-Root, date-time:$since COMPUTE BT-00-StartTime:dateTime >= $since
+----
+A date-time parameter, with for example the value `2025-03-01T09:00:00Z`.
 
 [source,efx]
 ----
