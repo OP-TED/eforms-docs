@@ -3,7 +3,8 @@
 
 These functions return the current date and time (`current-date`, `current-time`, `current-date-time`), move a date
 or a date-time by a duration (`add-duration`, `subtract-duration`), and take the parts of a date (`year`, `month`,
-`day`), of a time (`hours`, `minutes`, `seconds`) and of a duration (`years`, `months`, `days`).
+`day`), of a time (`hours`, `minutes`, `seconds`), of a date-time (all six) and of a duration (`years`, `months`,
+`days`).
 
 Related functions and operators have their entries elsewhere:
 
@@ -248,16 +249,19 @@ xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-ar
 [[fn-year]]
 == year
 
-Returns the year of a date.
+Returns the year of a date or a date-time.
 
 .Syntax
 ----
 year(<date>) → number
+year(<date-time>) → number
 ----
 
 <date>:: date. The date to read.
+<date-time>:: date-time. The date-time to read.
 
-The result is the year as written in the date. The time zone of the date does not change it.
+The result is the year as written in the date. The time zone of the date does not change it. For a date-time, the
+result is the year in the time zone of the date-time, which is the time zone of its time.
 
 *Examples*
 
@@ -281,17 +285,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]
 [[fn-month]]
 == month
 
-Returns the month of a date, as a number from 1 to 12.
+Returns the month of a date or a date-time, as a number from 1 to 12.
 
 .Syntax
 ----
 month(<date>) → number
+month(<date-time>) → number
 ----
 
 <date>:: date. The date to read.
+<date-time>:: date-time. The date-time to read.
 
 The result is the month as written in the date: `1` for January, `12` for December. The time zone of the date does not
-change it.
+change it. For a date-time, the result is the month in the time zone of the date-time.
 
 *Examples*
 
@@ -315,16 +321,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months]
 [[fn-day]]
 == day
 
-Returns the day of the month of a date, as a number from 1 to 31.
+Returns the day of the month of a date or a date-time, as a number from 1 to 31.
 
 .Syntax
 ----
 day(<date>) → number
+day(<date-time>) → number
 ----
 
 <date>:: date. The date to read.
+<date-time>:: date-time. The date-time to read.
 
-The result is the day as written in the date. The time zone of the date does not change it.
+The result is the day as written in the date. The time zone of the date does not change it. For a date-time, the
+result is the day in the time zone of the date-time.
 
 *Examples*
 
@@ -349,16 +358,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]
 [[fn-hours]]
 == hours
 
-Returns the hours of a time, as a number from 0 to 23.
+Returns the hours of a time or a date-time, as a number from 0 to 23.
 
 .Syntax
 ----
 hours(<time>) → number
+hours(<date-time>) → number
 ----
 
 <time>:: time. The time to read.
+<date-time>:: date-time. The date-time to read.
 
-The result is the hours as written in the time. The time zone of the time does not change it.
+The result is the hours as written in the time. The time zone of the time does not change it. For a date-time, the
+result is the hours in the time zone of the date-time: the hours of 15 December 2026 at 10:00+02:00 are `10`.
 
 *Examples*
 
@@ -366,6 +378,12 @@ The result is the hours as written in the time. The time zone of the time does n
 ----
 hours(BT-00-StartTime) >= 9
 ----
+
+[source,efx]
+----
+hours(current-date-time()) < 12
+----
+`TRUE` in the morning, in the time zone of the system that evaluates the expression.
 
 [NOTE,caption="EFX-1"]
 New in EFX-2.
@@ -376,16 +394,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds
 [[fn-minutes]]
 == minutes
 
-Returns the minutes of a time, as a number from 0 to 59.
+Returns the minutes of a time or a date-time, as a number from 0 to 59.
 
 .Syntax
 ----
 minutes(<time>) → number
+minutes(<date-time>) → number
 ----
 
 <time>:: time. The time to read.
+<date-time>:: date-time. The date-time to read.
 
-The result is the minutes as written in the time. The time zone of the time does not change it.
+The result is the minutes as written in the time. The time zone of the time does not change it. For a date-time, the
+result is the minutes in the time zone of the date-time.
 
 *Examples*
 
@@ -410,17 +431,19 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds
 [[fn-seconds]]
 == seconds
 
-Returns the seconds of a time.
+Returns the seconds of a time or a date-time.
 
 .Syntax
 ----
 seconds(<time>) → number
+seconds(<date-time>) → number
 ----
 
 <time>:: time. The time to read.
+<date-time>:: date-time. The date-time to read.
 
 The result is the seconds as written in the time, from 0 to less than 60. It can have a decimal part: the seconds of
-`09:30:15.5` are `15.5`.
+`09:30:15.5` are `15.5`. For a date-time, the result is the seconds in the time zone of the date-time.
 
 *Examples*
 

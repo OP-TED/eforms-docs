@@ -14,7 +14,7 @@ one to three lines of code. The methods fall into these groups:
 * literals;
 * logical operations;
 * text operations;
-* numeric operations, including the parts of dates and times;
+* numeric operations, including the parts of dates, times and date-times;
 * date, time and duration operations;
 * paths and field references;
 * sequence operations;
@@ -408,7 +408,7 @@ the reader, and `getTextInPreferredLanguage` takes the text of a multilingual fi
 === Numeric operations
 
 Methods for arithmetic, for totals and other values computed from sequences, and for conversions, including those
-that take the parts of dates and times:
+that take the parts of dates, times and date-times:
 
 [source,java]
 ----
@@ -445,7 +445,7 @@ parentheses. A property such as `.length` needs an operand of precedence `PRIMAR
 only to the last part of the operand.
 
 There are also five `composeToStringConversion` methods, one for each type that can be converted, and methods that
-take the parts of dates and times (`composeYearFunction`, `composeMonthFunction` and so on).
+take the parts of dates, times and date-times (`composeYearFunction`, `composeMonthFunction` and so on).
 
 === Date, time and duration operations
 
@@ -503,6 +503,9 @@ durations, are:
   minutes and seconds included.
   The result keeps the time zone of the date-time. The translator uses them for `+` and `-`, and for the functions
   `add-duration` and `subtract-duration`.
+* `composeYearFunction`, `composeMonthFunction`, `composeDayFunction`, `composeHoursFunction`,
+  `composeMinutesFunction` and `composeSecondsFunction` also take a `DateTimeExpression`. They read the part in the
+  time zone of the date-time: the hours of 15 December 2026 at 10:00+02:00 are 10.
 * `composeDivision(DurationExpression, DurationExpression)` gives the dividend divided by the divisor, as a number
   with decimals: `PT36H` divided by `P1D` is 1.5. The template translator divides a calculated duration by one day,
   to display it as a number of days.
