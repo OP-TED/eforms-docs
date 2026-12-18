@@ -2,9 +2,9 @@
 :page-toclevels: 1
 
 Conversion functions change a value from one data type to another. Each function has the name of the data type that
-it gives: `text`, `number`, `indicator`, `date` and `time`, and also `day-time-duration` and `year-month-duration`
-for the two kinds of duration. EFX never converts a value by itself. So, to combine values of different types, for
-example to put a number into a text, you use these functions.
+it gives: `text`, `number`, `indicator`, `date`, `time` and `date-time`, and also `day-time-duration` and
+`year-month-duration` for the two kinds of duration. EFX never converts a value by itself. So, to combine values of
+different types, for example to put a number into a text, you use these functions.
 
 For an overview of the conversions that exist, see
 xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type conversion].
@@ -12,7 +12,7 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type co
 [[fn-text]]
 == text
 
-Converts a number, an indicator, a date, a time or a duration to text.
+Converts a number, an indicator, a date, a time, a date-time or a duration to text.
 
 .Syntax
 ----
@@ -20,6 +20,7 @@ text(<number>) → text
 text(<indicator>) → text
 text(<date>) → text
 text(<time>) → text
+text(<date-time>) → text
 text(<duration>) → text
 ----
 
@@ -27,6 +28,7 @@ text(<duration>) → text
 <indicator>:: indicator. The indicator to convert.
 <date>:: date. The date to convert.
 <time>:: time. The time to convert.
+<date-time>:: date-time. The date-time to convert.
 <duration>:: duration. The duration to convert.
 
 The result is the standard text form of the value:
@@ -41,6 +43,8 @@ The result is the standard text form of the value:
 * An indicator becomes `true` or `false`. For an indicator field, the value is written as it appears in the notice.
 * A date becomes `YYYY-MM-DD`, followed by its time zone when it has one (`2024-03-01{plus}01:00`, `2024-03-01Z`).
 * A time becomes `hh:mm:ss`, followed by its time zone when it has one (`09:30:00Z`).
+* A date-time becomes `YYYY-MM-DDThh:mm:ss`, with the fractions of a second when it has any, followed by its time zone
+  when it has one (`2024-03-01T09:30:00{plus}01:00`, `2024-03-01T09:30:00.5Z`).
 * A duration becomes its ISO 8601 form, in its simplest form. For example, a duration of 18 months becomes `P1Y6M`, a
   duration of two weeks becomes `P14D`, and a duration of 36 hours becomes `P1DT12H`.
 
@@ -54,8 +58,7 @@ xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-
 
 *Restrictions*
 
-* The argument cannot be a text or a date-time. A text field or a text literal as argument is an error, and so is
-  `text(BT-00-StartTime:dateTime)`.
+* The argument cannot be a text. A text field or a text literal as argument is an error.
 
 *Examples*
 
@@ -89,9 +92,10 @@ WITH BT-52-Lot
 A rule that checks the value of an indicator field against the `indicator` codelist.
 
 [NOTE,caption="EFX-1"]
-EFX-1 had only `string(<number>)`. EFX-2 adds the name `text`, and accepts indicators, dates, times and durations. In
-EFX-1, the number was written with the decimal format set for the translation: with up to ten decimal places, and
-with a decimal comma when the format said so. In EFX-2, the result is always the standard form described above.
+EFX-1 had only `string(<number>)`. EFX-2 adds the name `text`, and accepts indicators, dates, times, date-times and
+durations. In EFX-1, the number was written with the decimal format set for the translation: with up to ten decimal
+places, and with a decimal comma when the format said so. In EFX-2, the result is always the standard form described
+above.
 
 *See also:* xref:efx:language-reference/functions/conversion.adoc#fn-number[number],
 xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
@@ -269,6 +273,50 @@ Adds the seconds to a time written as `hh:mm` in a text field, then takes the ho
 *See also:* xref:efx:language-reference/expressions/literals.adoc#expr-time-literal[Time literal],
 xref:efx:language-reference/functions/conversion.adoc#fn-text[text],
 xref:efx:language-reference/foundations/data-types.adoc#type-time[Time]
+
+[[fn-date-time]]
+== date-time
+
+Converts a text to a date-time.
+
+.Syntax
+----
+date-time(<text>) → date-time
+----
+
+<text>:: text. A date-time written as `YYYY-MM-DDThh:mm:ss`, optionally with fractions of a second and a time zone
+(`Z`, `{plus}hh:mm` or `-hh:mm`).
+
+The text must be a valid date-time in the form shown: a date, an upper-case `T`, and a time with seconds. A
+date-time without seconds (`2024-03-01T09:30`) is not valid. `date-time` ignores spaces at the start and at the end.
+A text that is not a valid date-time causes an error when the expression is evaluated. If the text has no value, the
+result has no value.
+
+*Restrictions*
+
+* The argument must be a text. A date-time, a date field or a time field as argument is an error. To join a date
+  field and its time field, use the property
+  xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[`:dateTime`].
+
+*Examples*
+
+[source,efx]
+----
+date-time('2024-03-01T09:30:00Z')
+----
+
+[source,efx]
+----
+BT-00-StartTime:dateTime < date-time(BT-00-Text)
+----
+Compares the start with a date-time written in a text field.
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/expressions/literals.adoc#expr-date-time-literal[Date-time literal],
+xref:efx:language-reference/functions/conversion.adoc#fn-text[text],
+xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time]
 
 [[fn-day-time-duration]]
 == day-time-duration

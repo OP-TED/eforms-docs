@@ -299,8 +299,9 @@ public BooleanExpression getBooleanEquivalent(boolean value) {
 Return the literal classes, such as `StringLiteral` and `NumericLiteral`: they are subclasses of the computed classes,
 so they can go wherever a value of their type can.
 
-There are also literal methods for `Date`, `Time` and `Duration`. They receive the literal without quotes, in its ISO
-8601 form, such as `2024-01-01Z`, and write the form of dates, times and durations of your target language.
+There are also literal methods for `Date`, `Time`, `DateTime` and `Duration`. They receive the literal without
+quotes, in its ISO 8601 form, such as `2024-01-01Z`, and write the form of dates, times, date-times and durations of
+your target language.
 
 NOTE: The toolkit uses the separate method `getStringLiteralFromUnquotedString` when it needs a text literal from a
 value of its own, not written in EFX syntax. It differs from `getStringLiteralEquivalent`, which receives texts in
@@ -444,7 +445,7 @@ The right operand of a subtraction needs a higher precedence than the left one, 
 parentheses. A property such as `.length` needs an operand of precedence `PRIMARY`: otherwise, `.length` would apply
 only to the last part of the operand.
 
-There are also five `composeToStringConversion` methods, one for each type that can be converted, and methods that
+There are also six `composeToStringConversion` methods, one for each type that can be converted, and methods that
 take the parts of dates, times and date-times (`composeYearFunction`, `composeMonthFunction` and so on).
 
 === Date, time and duration operations
@@ -491,6 +492,11 @@ durations, are:
   time zone of the time: ignore the time zone of the date, even when the two differ. When the date or the time has
   no value, the date-time has no value.
 * `getCurrentDateTime()` gives the current date and time.
+* `getDateTimeLiteralEquivalent(String)` turns a date-time literal, such as `2026-12-17T10:00:00Z`, into your target
+  language. Return a `DateTimeLiteral`. `composeToDateTimeConversion(StringExpression)` reads a date-time from a text
+  in the same form, where fractions of a second and the time zone are optional, and
+  `composeToStringConversion(DateTimeExpression)` writes a date-time in that form, with fractions of a second and a
+  time zone only when it has them.
 * `composeUniqueValueCondition(DateTimeExpression, DateTimeSequenceExpression)` is the form of the uniqueness
   condition for date-times (see <<Containment and uniqueness checks>>).
 * `composeSubtraction(DateTimeExpression, DateTimeExpression)` gives the duration from the first date-time to the
@@ -808,7 +814,7 @@ An operand that is itself an operation can need parentheses. Use the precedence 
 <<Precedence of operations>>).
 
 Methods with several forms::
-Several methods have several forms, for example seven typed forms of `composeUniqueValueCondition` and five of
+Several methods have several forms, for example seven typed forms of `composeUniqueValueCondition` and six of
 `composeToStringConversion`. Their implementations are usually the same: put the code in a private helper method,
 and call it from each form.
 

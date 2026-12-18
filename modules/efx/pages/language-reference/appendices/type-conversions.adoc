@@ -15,18 +15,21 @@ conversion function (see xref:efx:language-reference/foundations/typing.adoc#typ
 | indicator | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | `true` or `false`
 | date | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the date as year-month-day with its time zone
 | time | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the time as hours:minutes:seconds with its time zone
+| date-time | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the date, the letter `T` and the time, with fractions of a second and its time zone when it has them
 | duration | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the duration in ISO 8601 form, for example `P14D` for `P2W`
 | text | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | the number written in the text, or NaN ("not a number") when the text is not a number
 | indicator | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | `1` for `TRUE`, `0` for `FALSE`
 | number | indicator | xref:efx:language-reference/functions/conversion.adoc#fn-indicator[`indicator`] | `FALSE` for `0`, `TRUE` for any other number
 | text | date | xref:efx:language-reference/functions/conversion.adoc#fn-date[`date`] | the date written in the text
 | text | time | xref:efx:language-reference/functions/conversion.adoc#fn-time[`time`] | the time written in the text
+| text | date-time | xref:efx:language-reference/functions/conversion.adoc#fn-date-time[`date-time`] | the date-time written in the text
 | text | duration (days, hours, minutes, seconds) | xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[`day-time-duration`] | for example from `+'P3D'+`
 | text | duration (months, years) | xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[`year-month-duration`] | for example from `+'P2Y'+`
 |===
 
-There is no conversion from text to indicator, from date to number or from number to date, and no conversion to or
-from a date-time.
+There is no conversion from text to indicator, from date to number or from number to date. A date-time cannot be
+converted to a date or a time. No function makes a date-time from a date and a time: only a date field and its paired
+time field can be joined, with the property `:dateTime`.
 
 [[app-other-type-changes]]
 == Operators and functions whose result has another type

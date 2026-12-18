@@ -1,10 +1,10 @@
 = Literals
 :page-toclevels: 1
 
-A literal is a value that you write directly in EFX, such as `+'Lot 1'+`, `42` or `2024-03-01Z`. Each data type except
-date-time has its own form of literal, so the form of a literal shows its data type: you write texts in quotes, and
-all the other literals without quotes. A list of literals in square brackets, a sequence literal, gives the value of a
-sequence parameter.
+A literal is a value that you write directly in EFX, such as `+'Lot 1'+`, `42` or `2024-03-01Z`. Each data type has its
+own form of literal, so the form of a literal shows its data type: you write texts in quotes, and all the other
+literals without quotes. A list of literals in square brackets, a sequence literal, gives the value of a sequence
+parameter.
 
 [[expr-text-literal]]
 == Text literal
@@ -256,6 +256,48 @@ WITH ND-Root COMPUTE BT-00-EndTime <= 17:30:00+01:00
 
 *See also:* xref:efx:language-reference/foundations/data-types.adoc#type-time[Time],
 xref:efx:language-reference/functions/conversion.adoc#fn-time[time]
+
+[[expr-date-time-literal]]
+== Date-time literal
+
+A date-time literal is a value of type date-time.
+
+.Syntax
+----
+<year>-<month>-<day>T<hours>:<minutes>:<seconds>Z
+<year>-<month>-<day>T<hours>:<minutes>:<seconds>+<zone-hours>:<zone-minutes>
+<year>-<month>-<day>T<hours>:<minutes>:<seconds>-<zone-hours>:<zone-minutes>
+----
+
+<year>:: four digits.
+<month>, <day>, <hours>, <minutes>, <seconds>:: two digits each.
+<zone-hours>, <zone-minutes>:: two digits each: the offset of the time zone from UTC.
+
+You write a date-time literal without quotes: a date without its time zone, an upper-case `T`, and a time. Like a
+date literal and a time literal, it always ends with a time zone.
+
+*Restrictions*
+
+* You cannot leave out the seconds or the time zone: `2024-03-01T09:00Z` and `2024-03-01T09:00:00` are errors.
+* A date-time literal has no fractions of a second: `2024-03-01T09:00:00.5Z` is an error.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartTime:dateTime >= 2024-03-01T09:00:00Z
+----
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartTime:dateTime < 2024-03-01T17:30:00+01:00
+----
+
+[NOTE,caption="EFX-1"]
+New in EFX-2.
+
+*See also:* xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time],
+xref:efx:language-reference/functions/conversion.adoc#fn-date-time[date-time]
 
 [[expr-duration-literal]]
 == Duration literal

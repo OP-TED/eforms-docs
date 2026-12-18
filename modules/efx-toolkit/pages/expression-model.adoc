@@ -39,8 +39,8 @@ The toolkit has one class for each data type and for each of the two cases: a si
 |===
 
 These classes are for computed values. They are in the package `eu.europa.ted.efx.model.expressions.scalar` for
-single values, and `eu.europa.ted.efx.model.expressions.sequence` for sequences. Each data type except date-time
-also has two other kinds of classes, in the same packages:
+single values, and `eu.europa.ted.efx.model.expressions.sequence` for sequences. Each data type also has two other
+kinds of classes, in the same packages, except that date-time has no paths:
 
 * *Paths*, such as `StringPath` and `StringSequencePath`, are references to fields or nodes of the notice. They are
   not subclasses of the classes of the table: a `StringPath` is not a `StringExpression`. They have a hierarchy of
@@ -50,7 +50,7 @@ also has two other kinds of classes, in the same packages:
   are subclasses of the classes of the table: a `StringLiteral` is a `StringExpression`. They all implement
   `LiteralExpression`.
 
-No field has the type date-time, and EFX has no date-time literal, so there is no date-time path or literal.
+No field has the type date-time, so there is no date-time path.
 
 The type of each parameter tells your method what it receives. A method that receives a `StringExpression` can rely
 on it giving a single text. A method that receives a `PathExpression` can rely on it being a reference to the notice.

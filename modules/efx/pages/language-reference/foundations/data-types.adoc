@@ -169,7 +169,9 @@ time field record the same moment, such as the date and the time of a deadline, 
 values into a date-time with the property `:dateTime`, written after either field of the pair (see
 xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]). The function
 xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-time[current-date-time] gives the
-current moment. There is no date-time literal.
+current moment. A date-time literal, such as `2024-03-01T09:30:00Z`, gives a fixed moment (see
+xref:efx:language-reference/expressions/literals.adoc#expr-date-time-literal[Date-time literal]), and the function
+xref:efx:language-reference/functions/conversion.adoc#fn-date-time[date-time] reads one from a text.
 
 You compare date-times with the comparison operators, in order of time. The difference between two date-times is a
 duration in days that keeps the hours, minutes and seconds. A date-time plus or minus a duration is a date-time (see
@@ -180,7 +182,6 @@ xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expressi
 *Restrictions*
 
 * You cannot compare a date-time with a date or a time, or subtract a date from a date-time.
-* There is no conversion to or from a date-time: `text(BT-00-StartTime:dateTime)` is an error.
 
 *Examples*
 

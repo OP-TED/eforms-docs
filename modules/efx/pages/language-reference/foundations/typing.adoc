@@ -117,11 +117,13 @@ number(<value>)
 indicator(<number>)
 date(<text>)
 time(<text>)
+date-time(<text>)
 day-time-duration(<text>)
 year-month-duration(<text>)
 ----
 
-<value>:: for `text`, a number, an indicator, a date, a time or a duration; for `number`, a text or an indicator.
+<value>:: for `text`, a number, an indicator, a date, a time, a date-time or a duration; for `number`, a text or an
+indicator.
 <number>:: a number.
 <text>:: a text in the standard form of the type that you want, such as `+'2024-03-01Z'+` for a date or `+'P3D'+` for
 a duration.
@@ -133,11 +135,12 @@ The table shows all the conversions that exist. Any other conversion, such as fr
 |===
 | To | From | Function
 
-| text | number, indicator, date, time, duration | xref:efx:language-reference/functions/conversion.adoc#fn-text[text] (also spelled `string`)
+| text | number, indicator, date, time, date-time, duration | xref:efx:language-reference/functions/conversion.adoc#fn-text[text] (also spelled `string`)
 | number | text, indicator | xref:efx:language-reference/functions/conversion.adoc#fn-number[number]
 | indicator | number | xref:efx:language-reference/functions/conversion.adoc#fn-indicator[indicator]
 | date | text | xref:efx:language-reference/functions/conversion.adoc#fn-date[date]
 | time | text | xref:efx:language-reference/functions/conversion.adoc#fn-time[time]
+| date-time | text | xref:efx:language-reference/functions/conversion.adoc#fn-date-time[date-time]
 | duration | text | xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration],
 xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration]
 |===
@@ -169,6 +172,7 @@ An indicator converted to a number: 1 for true, 0 for false.
 [NOTE,caption="EFX-1"]
 EFX-1 had fewer conversions: `string` from a number, `number` from a text, and `date`, `time`, `day-time-duration` and
 `year-month-duration` from a text. EFX-2 adds the name `text` for `string`, conversions to text from numbers,
-indicators, dates, times and durations, and conversions in both directions between indicators and numbers.
+indicators, dates, times, date-times and durations, `date-time` from a text, and conversions in both directions
+between indicators and numbers.
 
 *See also:* xref:efx:language-reference/functions/conversion.adoc[Conversion functions]
