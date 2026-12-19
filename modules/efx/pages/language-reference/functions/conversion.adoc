@@ -1,10 +1,10 @@
 = Conversion functions
 :page-toclevels: 1
 
-Conversion functions change a value from one data type to another. Each function has the name of the data type that
-it gives: `text`, `number`, `indicator`, `date`, `time` and `date-time`, and also `day-time-duration` and
+Conversion functions change a value from one data type to another. Each function is named after the data type that it
+returns: `text`, `number`, `indicator`, `date`, `time` and `date-time`, and also `day-time-duration` and
 `year-month-duration` for the two kinds of duration. EFX never converts a value by itself. So, to combine values of
-different types, for example to put a number into a text, you use these functions.
+different types, for example to put a number into a text value, you use these functions.
 
 For an overview of the conversions that exist, see
 xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type conversion].
@@ -12,7 +12,7 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type co
 [[fn-text]]
 == text
 
-Converts a number, an indicator, a date, a time, a date-time or a duration to text.
+Converts a number, an indicator, a date, a time, a date-time or a duration to a text value.
 
 .Syntax
 ----
@@ -48,7 +48,7 @@ The result is the standard text form of the value:
 * A duration becomes its ISO 8601 form, in its simplest form. For example, a duration of 18 months becomes `P1Y6M`, a
   duration of two weeks becomes `P14D`, and a duration of 36 hours becomes `P1DT12H`.
 
-If the argument has no value, for example a field that is not present in the notice, the result is an empty text.
+If the argument has no value, for example a field that is not present in the notice, the result is an empty text value.
 
 `string` is another name for this function, kept from EFX-1: `string(5)` and `text(5)` are the same.
 
@@ -58,7 +58,7 @@ xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-
 
 *Restrictions*
 
-* The argument cannot be a text. A text field or a text literal as argument is an error.
+* The argument cannot be a text value. A text field or a text literal as argument is an error.
 
 *Examples*
 
@@ -66,7 +66,7 @@ xref:efx:language-reference/functions/template-only.adoc#fn-format-short[format-
 ----
 concat('Lot ', text(BT-00-Integer))
 ----
-Builds a text such as `Lot 3` from an integer field.
+Builds a text value such as `Lot 3` from an integer field.
 
 [source,efx]
 ----
@@ -92,10 +92,10 @@ WITH BT-52-Lot
 A rule that checks the value of an indicator field against the `indicator` codelist.
 
 [NOTE,caption="EFX-1"]
-EFX-1 had only `string(<number>)`. EFX-2 adds the name `text`, and accepts indicators, dates, times, date-times and
-durations. In EFX-1, the number was written with the decimal format set for the translation: with up to ten decimal
-places, and with a decimal comma when the format said so. In EFX-2, the result is always the standard form described
-above.
+EFX-1 had only `string(<number>)`. EFX-2 adds `text` as another name for the same function, and the function also
+accepts indicators, dates, times, date-times and durations. In EFX-1, the number was written with the decimal format
+set for the translation: with up to ten decimal places, and with a decimal comma when the format said so. In EFX-2, the
+result is always the standard form described above.
 
 *See also:* xref:efx:language-reference/functions/conversion.adoc#fn-number[number],
 xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
@@ -103,7 +103,7 @@ xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
 [[fn-number]]
 == number
 
-Converts a text or an indicator to a number.
+Converts a text value or an indicator to a number.
 
 .Syntax
 ----
@@ -111,14 +111,14 @@ number(<text>) → number
 number(<indicator>) → number
 ----
 
-<text>:: text. The text to read as a number.
+<text>:: text. The text value to read as a number.
 <indicator>:: indicator. The indicator to convert.
 
-`number` reads a text as a decimal number: an optional sign, digits, an optional full stop followed by digits, and an
-optional exponent (`1.5E3`). It ignores spaces at the start and at the end. Any other text gives NaN ("not a
-number"), also an empty text, a text with a decimal comma (`1,5`) and a text with a grouping separator (`1 000`). NaN
-is a special number value. It is not equal to any number, not even to itself, and calculations that involve it give
-NaN. If the text has no value, the result is also NaN.
+`number` reads a text value as a decimal number: an optional sign, digits, an optional full stop followed by digits,
+and an optional exponent (`1.5E3`). It ignores spaces at the start and at the end. Any other text value gives NaN ("not
+a number"), including the empty text value, `+'1,5'+` (decimal comma) and `+'1 000'+` (grouping separator). NaN is a
+special number value. It is not equal to any number, not even to itself, and calculations that involve it give NaN. If
+the argument has no value, the result is also NaN.
 
 An indicator gives `1` when it is `TRUE`, and `0` when it is `FALSE`.
 
@@ -196,7 +196,7 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator
 [[fn-date]]
 == date
 
-Converts a text to a date.
+Converts a text value to a date.
 
 .Syntax
 ----
@@ -205,13 +205,13 @@ date(<text>) → date
 
 <text>:: text. A date written as `YYYY-MM-DD`, optionally followed by a time zone (`Z`, `{plus}hh:mm` or `-hh:mm`).
 
-The text must be a valid date in the form shown: four digits for the year, and two digits each for the month and the
-day (`2024-03-01`, not `2024-3-1`). `date` ignores spaces at the start and at the end. A text that is not a valid
-date causes an error when the expression is evaluated. If the text has no value, the result has no value.
+The text value must be a valid date in the form shown: four digits for the year, and two digits each for the month and
+the day (`2024-03-01`, not `2024-3-1`). `date` ignores spaces at the start and at the end. A text value that is not a
+valid date causes an error when the expression is evaluated. If the argument has no value, the result has no value.
 
 *Restrictions*
 
-* The argument must be a text. A date field as argument is an error, because a date needs no conversion.
+* The argument must be a text value. A date field as argument is an error, because a date needs no conversion.
 
 *Examples*
 
@@ -239,7 +239,7 @@ xref:efx:language-reference/foundations/data-types.adoc#type-date[Date]
 [[fn-time]]
 == time
 
-Converts a text to a time.
+Converts a text value to a time.
 
 .Syntax
 ----
@@ -249,13 +249,13 @@ time(<text>) → time
 <text>:: text. A time written as `hh:mm:ss`, optionally with decimal seconds and a time zone (`Z`, `{plus}hh:mm` or
 `-hh:mm`).
 
-The text must be a valid time in the form shown, with two digits each for the hours, minutes and seconds. A time
-without seconds (`09:30`) is not valid. `time` ignores spaces at the start and at the end. A text that is not a valid
-time causes an error when the expression is evaluated. If the text has no value, the result has no value.
+The text value must be a valid time in the form shown, with two digits each for the hours, minutes and seconds. A time
+without seconds (`09:30`) is not valid. `time` ignores spaces at the start and at the end. A text value that is not a
+valid time causes an error when the expression is evaluated. If the argument has no value, the result has no value.
 
 *Restrictions*
 
-* The argument must be a text. A time field as argument is an error.
+* The argument must be a text value. A time field as argument is an error.
 
 *Examples*
 
@@ -277,7 +277,7 @@ xref:efx:language-reference/foundations/data-types.adoc#type-time[Time]
 [[fn-date-time]]
 == date-time
 
-Converts a text to a date-time.
+Converts a text value to a date-time.
 
 .Syntax
 ----
@@ -287,14 +287,14 @@ date-time(<text>) → date-time
 <text>:: text. A date-time written as `YYYY-MM-DDThh:mm:ss`, optionally with fractions of a second and a time zone
 (`Z`, `{plus}hh:mm` or `-hh:mm`).
 
-The text must be a valid date-time in the form shown: a date, an upper-case `T`, and a time with seconds. A
-date-time without seconds (`2024-03-01T09:30`) is not valid. `date-time` ignores spaces at the start and at the end.
-A text that is not a valid date-time causes an error when the expression is evaluated. If the text has no value, the
-result has no value.
+The text value must be a valid date-time in the form shown: a date, an upper-case `T`, and a time with seconds. A
+date-time without seconds (`2024-03-01T09:30`) is not valid. `date-time` ignores spaces at the start and at the end. A
+text value that is not a valid date-time causes an error when the expression is evaluated. If the argument has no value,
+the result has no value.
 
 *Restrictions*
 
-* The argument must be a text. A date-time, a date field or a time field as argument is an error. To join a date
+* The argument must be a text value. A date-time, a date field or a time field as argument is an error. To join a date
   field and its time field, use the property
   xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[`:dateTime`].
 
@@ -321,7 +321,7 @@ xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time
 [[fn-day-time-duration]]
 == day-time-duration
 
-Converts a text to a duration in days, hours, minutes and seconds.
+Converts a text value to a duration in days, hours, minutes and seconds.
 
 .Syntax
 ----
@@ -331,13 +331,13 @@ day-time-duration(<text>) → duration
 <text>:: text. A duration in ISO 8601 form that uses only days (`D`), hours (`H`), minutes (`M` after `T`) and
 seconds (`S`), for example `P3D`, `PT12H` or `P1DT6H30M`. A minus sign in front makes the duration negative.
 
-Unlike a duration literal, the text can combine several units, and it can include hours, minutes and seconds. The text
+Unlike a duration literal, the text value can combine several units, and it can include hours, minutes and seconds. It
 cannot contain years, months or weeks: `P1Y` or `P2W` causes an error when the expression is evaluated. For two weeks,
-write `P14D`. If the text has no value, the result has no value.
+write `P14D`. If the argument has no value, the result has no value.
 
 *Restrictions*
 
-* The argument must be a text. A duration field as argument is an error.
+* The argument must be a text value. A duration field as argument is an error.
 
 *Examples*
 
@@ -360,7 +360,7 @@ xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]
 [[fn-year-month-duration]]
 == year-month-duration
 
-Converts a text to a duration in years and months.
+Converts a text value to a duration in years and months.
 
 .Syntax
 ----
@@ -370,12 +370,12 @@ year-month-duration(<text>) → duration
 <text>:: text. A duration in ISO 8601 form that uses only years (`Y`) and months (`M`), for example `P2Y`, `P18M` or
 `P1Y6M`. A minus sign in front makes the duration negative.
 
-Unlike a duration literal, the text can combine years and months. It cannot contain days, weeks or smaller units:
-`P3D` causes an error when the expression is evaluated. If the text has no value, the result has no value.
+Unlike a duration literal, the text value can combine years and months. It cannot contain days, weeks or smaller units:
+`P3D` causes an error when the expression is evaluated. If the argument has no value, the result has no value.
 
 *Restrictions*
 
-* The argument must be a text. A duration field as argument is an error.
+* The argument must be a text value. A duration field as argument is an error.
 
 *Examples*
 
