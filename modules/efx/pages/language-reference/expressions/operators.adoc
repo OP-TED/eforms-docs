@@ -59,7 +59,7 @@ that is, no minus sign that you can put before any expression to change its sign
 
 *Restrictions*
 
-* Both operands must be numbers. In particular, `{plus}` does not join texts: use the function
+* Both operands must be numbers. In particular, `{plus}` does not join text values: use the function
   xref:efx:language-reference/functions/text.adoc#fn-concat[concat] for this.
 * Each operand must be a single value. A reference to a field that can have several values from the context, such
   as `BT-13-Number` from `ND-Root`, is an error. To compute with all the values of a sequence, use a function such as
@@ -142,9 +142,9 @@ The difference between two date-times is also a duration in days, and it keeps t
 example, from 1 March 2024 at 10:00 to 2 March 2024 at 16:30, in the same time zone, is 1 day, 6 hours and 30
 minutes. A comparison takes the hours, minutes and seconds into account: that duration is greater than `P1D`.
 
-The sum or difference of two durations is a duration: `P3W - P1D` is `P20D`. The product of a number and a duration
-is the duration multiplied by that number, in either order: `3 {asterisk} P1W` is `P21D`, and `P1M {asterisk} 2` is
-`P2M`. A negative number gives a negative duration.
+The sum or difference of two durations of the same kind is a duration: `P3W - P1D` is `P20D`. The product of a number
+and a duration is the duration multiplied by that number, in either order: `3 {asterisk} P1W` is `P21D`, and
+`P1M {asterisk} 2` is `P2M`. A negative number gives a negative duration.
 
 A date plus a duration, or a date minus a duration, is a date. For example, `2024-01-31Z {plus} P1M` is the last day of
 February 2024, and `BT-00-EndDate - P30D` is the date 30 days before `BT-00-EndDate`. In an addition, you can write the
@@ -270,7 +270,7 @@ The order that `<`, `+<=+`, `>` and `>=` use depends on the type:
 
 * Numbers: by value.
 * Dates, times and date-times: in order of time.
-* Texts: character by character, in the order of the Unicode codes of the characters. This is not the order of a
+* Text values: character by character, in the order of the Unicode codes of the characters. This is not the order of a
   dictionary. Every upper-case letter of the Latin alphabet comes before every lower-case letter (`+'B' < 'a'+` is
   `TRUE`), and accented letters come after `z`.
 * Indicators: `FALSE` is less than `TRUE`.
@@ -280,7 +280,8 @@ The order that `<`, `+<=+`, `>` and `>=` use depends on the type:
   same way: `P1Y == P12M` and `P1W == P7D` are `TRUE`. The hours, minutes and seconds of a duration count: the
   difference between two date-times that are 23 hours apart is less than `P1D`.
 
-Codes are texts, so you compare the value of a code field with a text, for example `+BT-00-Code == 'a'+`.
+Codes are text values, so you compare the value of a code field with a text value, for example
+`+BT-00-Code == 'a'+`.
 
 A comparison gives an indicator, which you can compare in turn. EFX reads comparisons from the left, so `1 < 2 == TRUE`
 means `(1 < 2) == TRUE`. The conditions on this page, such as `in` and `is present`, apply before the comparisons (see
@@ -431,8 +432,8 @@ A codelist reference, such as `+[...authority-activity]+`, stands for the sequen
 (see xref:efx:language-reference/expressions/references.adoc#expr-codelist-reference[Codelist reference]). You can use
 a reference to any field as the sequence, whether or not the field can repeat.
 
-When the value does not exist, for example because a field is not present in the notice, `in` gives `FALSE` and
-`not in` gives `TRUE`.
+When the value does not exist, or the sequence is empty, `in` gives `FALSE` and `not in` gives `TRUE`. This happens,
+for example, when the field before `in`, or the field that gives the sequence, is not present in the notice.
 
 *Restrictions*
 
@@ -479,7 +480,7 @@ xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]
 == Pattern matching (`like`)
 // EFX-45: like matches the white space-normalised value, also after :rawValue; confirm that this is intended.
 
-The operator `like` tests whether a text matches a pattern written as a regular expression.
+The operator `like` tests whether a text value matches a pattern written as a regular expression.
 
 .Syntax
 ----
@@ -487,17 +488,17 @@ The operator `like` tests whether a text matches a pattern written as a regular 
 <text> not like <pattern>
 ----
 
-<text>:: an expression that gives a single text, for example a reference to a text or code field.
+<text>:: an expression that gives a single text value, for example a reference to a text or code field.
 <pattern>:: a text literal that contains a regular expression (see
 xref:efx:language-reference/expressions/regular-expressions.adoc[Regular expressions]).
 
-`like` gives `TRUE` when the text contains a match for the pattern. The match does not need to cover the whole text:
-the pattern `+'[0-9]'+` matches any text that contains a digit. To require the whole text to match, start the pattern
-with `{caret}` and end it with `$`. `not like` gives the opposite result.
+`like` gives `TRUE` when the text value contains a match for the pattern. The match does not need to cover the whole
+text value: the pattern `+'[0-9]'+` matches any text value that contains a digit. To require the whole text value to
+match, start the pattern with `{caret}` and end it with `$`. `not like` gives the opposite result.
 
-Before the match, EFX removes the spaces at the start and at the end of the text. It also replaces each run of spaces,
-tabs or line breaks inside the text with a single space. EFX matches a text that does not exist, for example a field
-that is not present in the notice, as an empty text.
+Before the match, EFX removes the spaces at the start and at the end of the text value. It also replaces each run of
+spaces, tabs or line breaks inside the text value with a single space. EFX treats a missing value, for example a
+field that is not present in the notice, as an empty text value.
 
 The translator checks the pattern when it translates the expression. The pattern can use only the parts of regular
 expressions that EFX supports, so that it gives the same result in every environment.
@@ -507,8 +508,8 @@ expressions that EFX supports, so that it gives the same result in every environ
 * The pattern must be a text literal. A variable, a field reference or any other expression is an error.
 * The pattern must use only the supported parts of regular expressions: `+'\d'+` is an error (see
   xref:efx:language-reference/expressions/regular-expressions.adoc[Regular expressions]).
-* The value must be a text: `BT-00-Number like '[0-9]{plus}'` is an error. To match the digits of a number, convert
-  the number first with the function xref:efx:language-reference/functions/conversion.adoc#fn-text[text].
+* The value must be a text value: `BT-00-Number like '[0-9]{plus}'` is an error. To match the digits of a number,
+  convert the number first with the function xref:efx:language-reference/functions/conversion.adoc#fn-text[text].
 * The value must be a single value.
 
 *Examples*
@@ -517,13 +518,13 @@ expressions that EFX supports, so that it gives the same result in every environ
 ----
 BT-00-Text like '^[A-Z]{2}-[0-9]{3}$'
 ----
-`TRUE` when the whole text is two capital letters, a hyphen and three digits, as in `AB-123`.
+`TRUE` when the whole text value is two capital letters, a hyphen and three digits, as in `AB-123`.
 
 [source,efx]
 ----
 BT-00-Text like '[0-9]'
 ----
-`TRUE` when the text contains at least one digit.
+`TRUE` when the text value contains at least one digit.
 
 [source,efx]
 ----
@@ -561,9 +562,10 @@ xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node
 xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference]).
 
 `is present` gives `TRUE` when the notice contains at least one occurrence of the field, node or attribute, looked up
-from the context of the expression. The value does not matter: a field that occurs with an empty value is present. For
-a field or node that can repeat, one occurrence is enough. With a predicate, at least one occurrence must meet the
-condition of the predicate.
+from the context of the expression (see
+xref:efx:language-reference/foundations/context.adoc#ctx-relative-and-absolute-references[Relative and absolute references]).
+The value does not matter: a field that occurs with an empty value is present. For a field or node that can repeat, one
+occurrence is enough. With a predicate, at least one occurrence must meet the condition of the predicate.
 
 `is not present` gives `TRUE` when there is no such occurrence.
 
@@ -619,9 +621,10 @@ of one value.
 
 `is empty` gives `TRUE` when the sequence contains no value. `is not empty` gives `TRUE` when it contains at least one.
 
-You can use a reference to any field, whether or not the field can repeat. The field is empty when it has no value
-from the context, that is, when it is not present in the notice. A field that is present with a blank value is not
-empty. To test whether a text is blank, use the function
+You can use a reference to any field, whether or not the field can repeat. The field is empty when the notice contains
+no occurrence of it, looked up from the context of the expression (see
+xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference]). A field that is present
+with a blank value is not empty. To test whether a text value is blank, use the function
 xref:efx:language-reference/functions/indicator.adoc#fn-empty[empty].
 
 *Examples*
@@ -644,9 +647,9 @@ value-intersect(BT-13-Text, BT-14-Text) is empty
 `TRUE` when `BT-13-Text` and `BT-14-Text` have no value in common.
 
 [NOTE,caption="EFX-1"]
-In EFX-1, `is empty` tested a text: `BT-00-Text is empty` was `TRUE` when the field had an empty value, and `FALSE`
-when the field was not present. In EFX-2, `is empty` tests a sequence: `BT-00-Text is empty` is `TRUE` when the field
-is not present, and `FALSE` when it is present with an empty value. For the EFX-1 meaning, you now write
+In EFX-1, `is empty` tested a text value: `BT-00-Text is empty` was `TRUE` when the field had an empty value, and
+`FALSE` when the field was not present. In EFX-2, `is empty` tests a sequence: `BT-00-Text is empty` is `TRUE` when the
+field is not present, and `FALSE` when it is present with an empty value. For the EFX-1 meaning, you now write
 `empty(BT-00-Text)`.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-presence[Presence (`is present`)],

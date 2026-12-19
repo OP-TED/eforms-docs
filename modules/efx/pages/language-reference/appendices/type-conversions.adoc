@@ -17,12 +17,12 @@ conversion function (see xref:efx:language-reference/foundations/typing.adoc#typ
 | time | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the time as hours:minutes:seconds with its time zone
 | date-time | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the date, the letter `T` and the time, with fractions of a second and its time zone when it has them
 | duration | text | xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`] | the duration in ISO 8601 form, for example `P14D` for `P2W`
-| text | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | the number written in the text, or NaN ("not a number") when the text is not a number
+| text | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | the number written in the text value, or NaN ("not a number") when the text value is not a number
 | indicator | number | xref:efx:language-reference/functions/conversion.adoc#fn-number[`number`] | `1` for `TRUE`, `0` for `FALSE`
 | number | indicator | xref:efx:language-reference/functions/conversion.adoc#fn-indicator[`indicator`] | `FALSE` for `0`, `TRUE` for any other number
-| text | date | xref:efx:language-reference/functions/conversion.adoc#fn-date[`date`] | the date written in the text
-| text | time | xref:efx:language-reference/functions/conversion.adoc#fn-time[`time`] | the time written in the text
-| text | date-time | xref:efx:language-reference/functions/conversion.adoc#fn-date-time[`date-time`] | the date-time written in the text
+| text | date | xref:efx:language-reference/functions/conversion.adoc#fn-date[`date`] | the date written in the text value
+| text | time | xref:efx:language-reference/functions/conversion.adoc#fn-time[`time`] | the time written in the text value
+| text | date-time | xref:efx:language-reference/functions/conversion.adoc#fn-date-time[`date-time`] | the date-time written in the text value
 | text | duration (days, hours, minutes, seconds) | xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[`day-time-duration`] | for example from `+'P3D'+`
 | text | duration (months, years) | xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[`year-month-duration`] | for example from `+'P2Y'+`
 |===
@@ -53,8 +53,8 @@ their operands.
 | date-time | number | xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[`year`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[`month`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[`day`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-hours[`hours`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[`minutes`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[`seconds`]
 | duration | number | xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[`years`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[`months`], xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[`days`]
 | sequence, or node | number | xref:efx:language-reference/functions/sequence.adoc#fn-count[`count`], xref:efx:language-reference/functions/sequence.adoc#fn-count-duplicates[`count-duplicates`], xref:efx:language-reference/functions/numeric.adoc#fn-sum[`sum`], xref:efx:language-reference/functions/numeric.adoc#fn-min[`min`], xref:efx:language-reference/functions/numeric.adoc#fn-max[`max`], xref:efx:language-reference/functions/numeric.adoc#fn-average[`average`]
-| sequence of texts | text | xref:efx:language-reference/functions/text.adoc#fn-string-join[`string-join`]
-| text | sequence of texts | xref:efx:language-reference/functions/sequence.adoc#fn-split[`split`]
+| sequence of text values | text | xref:efx:language-reference/functions/text.adoc#fn-string-join[`string-join`]
+| text | sequence of text values | xref:efx:language-reference/functions/sequence.adoc#fn-split[`split`]
 | number | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-number[`format-number`]
 | date, time or date-time | text (templates only) | xref:efx:language-reference/functions/template-only.adoc#fn-format-short[`format-short`], xref:efx:language-reference/functions/template-only.adoc#fn-format-medium[`format-medium`], xref:efx:language-reference/functions/template-only.adoc#fn-format-long[`format-long`]
 | text-multilingual field | text (templates only) | the property xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[`:preferredLanguageText`], the function xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language-text[`preferred-language-text`]
@@ -67,7 +67,7 @@ their operands.
 * Each type of field defined in the SDK matches an EFX data type, and a field reference gives values of that type
   (see
   xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[Field types and their EFX data types]).
-* A text-multilingual field gives texts, one for each language.
+* A text-multilingual field gives text values, one for each language.
 * EFX accepts any single value where a sequence is expected: it stands for a sequence of one value. The other way
   round is not true: EFX never accepts a sequence where a single value is required.
 * A context variable that holds a field stands for the value of that field when you use it as a value.
