@@ -195,9 +195,8 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 
 *Restrictions*
 
-// EFX-12: the toolkit does not check a parameter value against the type of its parameter (a text or a sequence for a
-// number parameter is accepted).
-* Every parameter must receive a value of its type.
+* Every parameter must receive a value of its type. A sequence is an error for a parameter that takes a single value.
+  A single literal is accepted for a sequence parameter, as a sequence of one value.
 * A sequence value contains at least one literal, and all its literals have the same type: `[]` and `+['works', 1]+`
   are errors.
 * `context` is not a parameter type.
@@ -235,7 +234,8 @@ WITH ND-Root, text:$code SELECT BT-00-Text[BT-00-Code == $code]
 A selector with a parameter, with for example the value `+'works'+`.
 
 [NOTE,caption="EFX-1"]
-EFX-1 called the type `duration` `measure`, and had no sequence parameters.
+EFX-1 called the type `duration` `measure`, and had no sequence parameters. The EFX-1 translator does not check that
+a value has the type of its parameter.
 
 *See also:* xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[Sequence literal],
 xref:efx:language-reference/expressions/references.adoc#expr-variable-reference[Variable reference]
