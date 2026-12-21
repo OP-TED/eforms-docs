@@ -334,9 +334,6 @@ Durations in days or weeks and durations in months or years are two different ki
 years do not all have the same length (see
 xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]).
 
-// EFX-09: the toolkit translates a negative duration in weeks (-P2W) as a positive duration. Add a negative-weeks
-// example once fixed.
-
 *Restrictions*
 
 * A duration literal has a single unit: `P1Y6M` is an error. Write `P18M`.
@@ -364,6 +361,12 @@ WITH ND-Root COMPUTE add-duration(BT-00-StartDate, P2W) < BT-00-EndDate
 WITH ND-Root COMPUTE add-duration(BT-00-EndDate, -P1Y) > BT-00-StartDate
 ----
 A negative duration: the end date minus one year.
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartDate + -P2W
+----
+The date two weeks before the start date.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic],
 xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration],
