@@ -60,9 +60,12 @@ Some consequences of the table:
 * `every … satisfies $n > 0 or BT-00-Text is present`: the `or` belongs to the condition after `satisfies`.
 * `if TRUE then 1 else 2 + 3` is `if TRUE then 1 else (2 + 3)`.
 
-EFX has no unary minus, that is, no minus sign that you can put before any expression to change its sign. A minus sign before a number literal or a duration literal is part of the
-literal, as in `-3` or `-P1D`. EFX has no negation operator either: `not(…)` is a function, and the word `not` in
-`not in`, `not like` and `is not …` is part of those operators.
+EFX has no unary minus, that is, no minus sign that you can put before any expression to change its sign. A minus
+sign before a number literal is part of the literal, as in `-3`, unless it follows a value: `BT-00-Number -3` is a
+subtraction. A minus sign directly before `P` is always part of the duration literal, as in `-P1D`, even after a
+value: `BT-00-StartDate -P1D` is a syntax error. With a space, `BT-00-StartDate - P1D` is a subtraction. EFX has no
+negation operator either: `not(…)` is a function, and the word `not` in `not in`, `not like` and `is not …` is part
+of those operators.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc[Operators],
 xref:efx:language-reference/expressions/conditional.adoc#expr-conditional-expression[Conditional expression],
