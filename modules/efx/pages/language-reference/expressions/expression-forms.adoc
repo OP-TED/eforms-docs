@@ -19,9 +19,10 @@ WITH <context> COMPUTE <expression>
 WITH <context>, <parameter-declaration>, … COMPUTE <expression>
 ----
 
-<context>:: the identifier of a field or a node. The expression is read from an occurrence of it (see
+<context>:: the identifier of a field or a node. The expression is read from an occurrence of the field or node (see
 xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]).
-<parameter-declaration>:: optional. One or more parameters, separated by commas (see
+<parameter-declaration>:: optional, any number: one parameter declaration, such as `number:$max`. Separate the
+declarations with commas, with no comma after the last one (see
 xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]).
 <expression>:: any EFX expression. Its value is the result of the single expression.
 
@@ -30,7 +31,7 @@ for example, uses single expressions for the conditions under which a field is m
 application that uses a single expression chooses the occurrence of the context from which it is read.
 
 The result can have any data type, and can be a single value (scalar) or a sequence. For example,
-`WITH ND-Root COMPUTE BT-13-Text` gives all the values of `BT-13-Text`, a sequence of texts.
+`WITH ND-Root COMPUTE BT-13-Text` gives all the values of `BT-13-Text`, a sequence of text values.
 
 You can write a single expression on several lines, with comments. You can end it with a semicolon, but you do not
 have to.
@@ -88,7 +89,7 @@ WITH <context>, <parameter-declaration>, … SELECT <selection>
 ----
 
 <context>:: the identifier of a field or a node, as in a single expression.
-<parameter-declaration>:: optional. One or more parameters, separated by commas.
+<parameter-declaration>:: optional, any number: one parameter declaration, as in a single expression.
 <selection>:: a field reference, a node reference or an attribute reference. It can start with a slash, and
 predicates and indexes can follow it, in any order. A field reference can also end with a linked field property, such
 as `:publicationDate` (see
@@ -102,15 +103,17 @@ As with a single expression, you can end the `WITH … SELECT` form with a semic
 
 A selector is read like the same reference in an expression: from the context, or from the root of the notice when it
 starts with a slash. It gives every occurrence that the reference matches, so it does not matter here whether the
-field or node is repeatable. An index selects one of these occurrences: `+WITH ND-Root SELECT ND-RepeatableNode[at 2]+`
-gives the second occurrence of the node (see xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]).
+field or node is repeatable. The occurrences come in document order, that is, in the order in which they occur in the
+notice. An index selects one of them: `+WITH ND-Root SELECT ND-RepeatableNode[at 2]+` gives the second occurrence of
+the node (see
+xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]).
 
 *Restrictions*
 
 * You use a selector only on its own. It cannot appear inside an expression, and an expression cannot take the place
   of the selection: `+WITH ND-Root SELECT BT-00-Text == 'x'+` and `WITH ND-Root SELECT count(BT-13-Text)` are errors.
-* The selection cannot be a literal, a variable, a context override (`$n::BT-21-Number`) or a raw value
-  (`BT-00-Number:rawValue`).
+* The selection cannot be a literal, a variable, a context override (`$n::BT-21-Number`) or a
+  xref:efx:language-reference/expressions/references.adoc#expr-raw-value[raw value] (`BT-00-Number:rawValue`).
 
 *Examples*
 
@@ -141,7 +144,7 @@ An attribute.
 ----
 WITH ND-Root SELECT ND-RepeatableNode[at 2]
 ----
-The second occurrence of the node.
+The second occurrence of the node, in document order.
 
 [NOTE,caption="EFX-1"]
 EFX-1 has selectors from SDK 1.16 onwards, written with braces: `+{ND-Root} &{BT-13-Text}+`. EFX-2 writes
@@ -183,7 +186,7 @@ declared type or, for a sequence parameter, literals in square brackets:
 xref:efx:language-reference/expressions/literals.adoc[Literals]).
 
 A parameter value is a literal, not an expression: a field reference or a calculation such as `50 + 50` is an error,
-and so is a text without quotes. You write it on its own, without braces: `100`, not `+{100}+`.
+and so is a text value written without quotes. You write it on its own, without braces: `100`, not `+{100}+`.
 
 User-defined functions, callable templates and dynamic functions declare their parameters in the same way (see
 xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[User-defined function declaration],
@@ -192,9 +195,8 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 
 *Restrictions*
 
-// EFX-12: the toolkit does not check a parameter value against the type of its parameter (a text or a sequence for a
-// number parameter is accepted).
-* Every parameter must receive a value of its type.
+* Every parameter must receive a value of its type. A sequence is an error for a parameter that takes a single value.
+  A single literal is accepted for a sequence parameter, as a sequence of one value.
 * A sequence value contains at least one literal, and all its literals have the same type: `[]` and `+['works', 1]+`
   are errors.
 * `context` is not a parameter type.
@@ -232,8 +234,8 @@ WITH ND-Root, text:$code SELECT BT-00-Text[BT-00-Code == $code]
 A selector with a parameter, with for example the value `+'works'+`.
 
 [NOTE,caption="EFX-1"]
-EFX-1 wrote a parameter value in braces, `+{100}+`. It called the type `duration` `measure`, and had no sequence
-parameters.
+EFX-1 called the type `duration` `measure`, and had no sequence parameters. The EFX-1 translator does not check that
+a value has the type of its parameter.
 
 *See also:* xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[Sequence literal],
 xref:efx:language-reference/expressions/references.adoc#expr-variable-reference[Variable reference]

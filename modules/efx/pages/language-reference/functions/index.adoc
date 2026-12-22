@@ -77,7 +77,7 @@ The placeholders in angle brackets stand for the arguments, and the type after t
 The list below the syntax gives the type and the meaning of each argument, and says which arguments are optional.
 The types are the EFX data types: text, number, indicator, date, time, date-time and duration (see
 xref:efx:language-reference/foundations/data-types.adoc[Data types]). A star marks a sequence: `+text*+` is a sequence
-of texts.
+of text values.
 
 Some functions, such as `sort`, accept a sequence of any data type. Their syntax calls the argument `<sequence>` and
 the result `sequence`, which means a sequence of the same type as the argument. When a function has several forms for
@@ -97,7 +97,7 @@ The following rules apply to all built-in functions:
 * Several entries describe what happens when an argument "has no value", for example a field that is not present in
   the notice. Each entry gives the result in that case.
 * Some errors depend on the data, so EFX can find them only when the expression is applied to a notice. An example is
-  a text that is not a valid date, given to `date`. The entries name these errors.
+  a text value that is not a valid date, given to `date`. The entries name these errors.
 
 Unless an entry says otherwise, its examples are expressions read from the root of the notice, `ND-Root`. The examples
 of template-only functions are complete template lines.
@@ -122,13 +122,13 @@ as in EFX-1.
 | Arithmetic mean of a sequence of numbers.
 
 | xref:efx:language-reference/functions/text.adoc#fn-capitalize-first[capitalize-first]
-| Converts the first character of a text to upper case.
+| Converts the first character of a text value to upper case.
 
 | xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
-| Joins texts into one text.
+| Joins text values into one text value.
 
 | xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
-| Tests whether a text contains another text.
+| Tests whether a text value contains another text value.
 
 | xref:efx:language-reference/functions/sequence.adoc#fn-count[count]
 | Number of values in a sequence.
@@ -146,16 +146,16 @@ as in EFX-1.
 | The current time.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-date[date]
-| Converts a text to a date.
+| Converts a text value to a date.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-date-time[date-time]
-| Converts a text to a date-time.
+| Converts a text value to a date-time.
 
 | xref:efx:language-reference/functions/date-time-duration.adoc#fn-day[day]
 | Day of the month of a date or a date-time.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration]
-| Converts a text to a duration in days, hours, minutes and seconds.
+| Converts a text value to a duration in days, hours, minutes and seconds.
 
 | xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]
 | Number of whole days in a duration.
@@ -164,10 +164,10 @@ as in EFX-1.
 | The values of a sequence without duplicates.
 
 | xref:efx:language-reference/functions/indicator.adoc#fn-empty[empty]
-| Tests whether a text has no characters.
+| Tests whether a text value has no characters.
 
 | xref:efx:language-reference/functions/indicator.adoc#fn-ends-with[ends-with]
-| Tests whether a text ends with another text.
+| Tests whether a text value ends with another text value.
 
 | xref:efx:language-reference/functions/template-only.adoc#fn-format-long[format-long]
 | Formats a date, a time or a date-time in a long form (templates only).
@@ -191,13 +191,13 @@ as in EFX-1.
 | Position of a value in a sequence.
 
 | xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring]
-| Position of a text inside another text.
+| Position of a text value inside another text value.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-indicator[indicator]
 | Converts a number to an indicator.
 
 | xref:efx:language-reference/functions/text.adoc#fn-lower-case[lower-case]
-| Converts a text to lower case.
+| Converts a text value to lower case.
 
 | xref:efx:language-reference/functions/numeric.adoc#fn-max[max]
 | Largest number of a sequence.
@@ -215,19 +215,20 @@ as in EFX-1.
 | Total number of months in a duration.
 
 | xref:efx:language-reference/functions/text.adoc#fn-normalize-space[normalize-space]
-| Removes the white space at the start and end of a text, and reduces each run of white space inside it to one space.
+| Removes the white space at the start and end of a text value, and reduces each run of white space inside it to one
+space.
 
 | xref:efx:language-reference/functions/indicator.adoc#fn-not[not]
 | Negates an indicator.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-number[number]
-| Converts a text or an indicator to a number.
+| Converts a text value or an indicator to a number.
 
 | xref:efx:language-reference/functions/text.adoc#fn-pad-left[pad-left]
-| Adds characters at the start of a text up to a given length.
+| Adds characters at the start of a text value up to a given length.
 
 | xref:efx:language-reference/functions/text.adoc#fn-pad-right[pad-right]
-| Adds characters at the end of a text up to a given length.
+| Adds characters at the end of a text value up to a given length.
 
 | xref:efx:language-reference/functions/template-only.adoc#fn-preferred-language[preferred-language]
 | Language of the best-suited value of a multilingual text field (templates only).
@@ -236,13 +237,13 @@ as in EFX-1.
 | Best-suited value of a multilingual text field (templates only).
 
 | xref:efx:language-reference/functions/text.adoc#fn-repeat[repeat]
-| Repeats a text a given number of times.
+| Repeats a text value a given number of times.
 
 | xref:efx:language-reference/functions/text.adoc#fn-replace[replace]
-| Replaces every occurrence of a text by another text.
+| Replaces every occurrence of a text value by another text value.
 
 | xref:efx:language-reference/functions/text.adoc#fn-replace-regex[replace-regex]
-| Replaces every part of a text that matches a regular expression.
+| Replaces every part of a text value that matches a regular expression.
 
 | xref:efx:language-reference/functions/sequence.adoc#fn-reverse[reverse]
 | The values of a sequence in reverse order.
@@ -266,31 +267,31 @@ as in EFX-1.
 | The values of a sequence in ascending order.
 
 | xref:efx:language-reference/functions/sequence.adoc#fn-split[split]
-| Splits a text into a sequence of texts.
+| Splits a text value into a sequence of text values.
 
 | xref:efx:language-reference/functions/indicator.adoc#fn-starts-with[starts-with]
-| Tests whether a text begins with another text.
+| Tests whether a text value begins with another text value.
 
 | `string`
 | Another name for xref:efx:language-reference/functions/conversion.adoc#fn-text[text].
 
 | xref:efx:language-reference/functions/text.adoc#fn-string-join[string-join]
-| Joins the texts of a sequence, with a separator.
+| Joins the text values of a sequence, with a separator.
 
 | xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length]
-| Number of characters in a text.
+| Number of characters in a text value.
 
 | xref:efx:language-reference/functions/sequence.adoc#fn-subsequence[subsequence]
 | Part of a sequence.
 
 | xref:efx:language-reference/functions/text.adoc#fn-substring[substring]
-| Part of a text.
+| Part of a text value.
 
 | xref:efx:language-reference/functions/text.adoc#fn-substring-after[substring-after]
-| Part of a text after a delimiter.
+| Part of a text value after a delimiter.
 
 | xref:efx:language-reference/functions/text.adoc#fn-substring-before[substring-before]
-| Part of a text before a delimiter.
+| Part of a text value before a delimiter.
 
 | xref:efx:language-reference/functions/date-time-duration.adoc#fn-subtract-duration[subtract-duration]
 | Subtracts a duration from a date or a date-time.
@@ -299,25 +300,25 @@ as in EFX-1.
 | Total of a sequence of numbers.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-text[text]
-| Converts a number, an indicator, a date, a time, a date-time or a duration to text.
+| Converts a number, an indicator, a date, a time, a date-time or a duration to a text value.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-time[time]
-| Converts a text to a time.
+| Converts a text value to a time.
 
 | xref:efx:language-reference/functions/text.adoc#fn-trim[trim]
-| Removes the white space at the start and end of a text.
+| Removes the white space at the start and end of a text value.
 
 | xref:efx:language-reference/functions/text.adoc#fn-trim-left[trim-left]
-| Removes the white space at the start of a text.
+| Removes the white space at the start of a text value.
 
 | xref:efx:language-reference/functions/text.adoc#fn-trim-right[trim-right]
-| Removes the white space at the end of a text.
+| Removes the white space at the end of a text value.
 
 | xref:efx:language-reference/functions/text.adoc#fn-upper-case[upper-case]
-| Converts a text to upper case.
+| Converts a text value to upper case.
 
 | xref:efx:language-reference/functions/text.adoc#fn-url-encode[url-encode]
-| Encodes a text for use in a web address.
+| Encodes a text value for use in a web address.
 
 | xref:efx:language-reference/functions/sequence.adoc#fn-value-except[value-except]
 | The values of a sequence that do not occur in another.
@@ -332,7 +333,7 @@ as in EFX-1.
 | Year of a date or a date-time.
 
 | xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[year-month-duration]
-| Converts a text to a duration in years and months.
+| Converts a text value to a duration in years and months.
 
 | xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]
 | Number of whole years in a duration.

@@ -2,8 +2,8 @@
 :page-toclevels: 1
 
 A literal is a value that you write directly in EFX, such as `+'Lot 1'+`, `42` or `2024-03-01Z`. Each data type has its
-own form of literal, so the form of a literal shows its data type: you write texts in quotes, and all the other
-literals without quotes. A list of literals in square brackets, a sequence literal, gives the value of a sequence
+own form of literal, so the form of a literal shows its data type: you write text literals in quotes, and all the
+other literals without quotes. A list of literals in square brackets, a sequence literal, gives the value of a sequence
 parameter.
 
 [[expr-text-literal]]
@@ -22,10 +22,10 @@ A text literal is a value of type text.
 <uuid>:: a UUID in its usual form of 32 hexadecimal digits in five groups, `8-4-4-4-12`, separated by hyphens.
 
 You write a text literal in single quotes or in double quotes. The two forms mean the same. You can write a single
-quote inside double quotes, and a double quote inside single quotes: `+"it's"+`, `+'say "yes"'+`. The empty text is
-`+''+` or `+""+`.
+quote inside double quotes, and a double quote inside single quotes: `+"it's"+`, `+'say "yes"'+`. The empty text value
+is written `+''+` or `+""+`.
 
-A backslash followed by the enclosing quote stands for that quote: `+'it\'s'+` is the same text as `+"it's"+`. A
+A backslash followed by the enclosing quote stands for that quote: `+'it\'s'+` is the same text value as `+"it's"+`. A
 backslash followed by any other character stays as written, together with that character: `+'\d'+` is the two
 characters `{backslash}` and `d`. In this way, the escape sequences of regular expressions, which you write as text
 literals, reach the regular expression unchanged (see
@@ -35,7 +35,7 @@ sequence for a line break or a tab.
 // EFX-08: UUID literals are mistranslated by the toolkit, and their value (with or without braces) is not decided.
 // Once decided and fixed, state the value and add an example.
 You can also write a text literal as a UUID in braces, without quotes, for example
-`+{d290f1ee-6c54-4b01-90e6-d701748f0851}+`. Its value is a text.
+`+{d290f1ee-6c54-4b01-90e6-d701748f0851}+`. It gives a text value.
 
 *Restrictions*
 
@@ -53,7 +53,7 @@ WITH ND-Root COMPUTE BT-00-Text == 'Lot 1'
 ----
 WITH ND-Root COMPUTE 'it\'s' == "it's"
 ----
-Two ways of writing the same text.
+Two ways of writing the same text value.
 
 [source,efx]
 ----
@@ -94,7 +94,12 @@ You write a number in decimal notation, with a full stop as decimal separator: `
 write leading zeros. A minus sign makes the number negative, and you can put spaces between the sign and the digits.
 EFX does not distinguish between whole and decimal numbers.
 
-The minus sign belongs to the literal, so you cannot put it before anything else: `-BT-00-Number` and
+Before a number, a minus sign that follows a value is the subtraction operator; anywhere else, it is the sign of the
+number. So `BT-00-Number -1` subtracts 1 from `BT-00-Number`, and `+3 * -1+` multiplies 3 by `-1`. A minus sign before
+a duration works differently (see <<expr-duration-literal>>).
+
+Where it does not follow a value, a minus sign belongs to the number literal after it, and a minus sign directly before
+`P` belongs to the duration literal. So you cannot put a minus sign before anything else: `-BT-00-Number` and
 `-(BT-00-Number + 1)` are errors. To change the sign of a field value, write `0 - BT-00-Number` or
 `+BT-00-Number * -1+`.
 
@@ -146,8 +151,9 @@ ALWAYS
 NEVER
 ----
 
-`TRUE` and `ALWAYS` both stand for true, and `FALSE` and `NEVER` both stand for false. Use `ALWAYS` and `NEVER` for a
-condition that never changes, for example to say that a field is always mandatory.
+`TRUE` and `ALWAYS` both stand for true, and `FALSE` and `NEVER` both stand for false. `ALWAYS` and `NEVER` read better
+where a condition has a fixed value, such as the precondition of a rule that you switch off: `WHEN NEVER` says more
+clearly than `WHEN FALSE` that the rule never applies.
 
 You write indicator literals in upper case only: `true` or `True` is not an indicator literal.
 
@@ -160,8 +166,10 @@ WITH ND-Root COMPUTE BT-00-Indicator == TRUE
 
 [source,efx]
 ----
-WITH ND-Root COMPUTE if BT-00-Number > 0 then BT-00-Indicator else NEVER
+WITH ND-Root
+  WHEN NEVER ASSERT BT-00-Text is present AS ERROR R-ABC-001 FOR BT-00-Text IN *;
 ----
+A rule that is switched off: its precondition is always false, so the validation never checks it.
 
 .From the SDK (`fields/fields.json`)
 [source,efx]
@@ -194,9 +202,9 @@ negative offset from UTC with a colon, such as `{plus}01:00`. The time zone is r
 
 *Restrictions*
 
-* You cannot leave out the time zone. Without it, the text is not a date: `2024-01-01` is read as the subtraction
+* You cannot leave out the time zone. Without it, what you write is not a date: `2024-01-01` is read as the subtraction
   `2024 - 01 - 01`, which is the number 2022.
-* A date literal has no quotes: `+'2024-01-01Z'+` is a text.
+* A date literal has no quotes: `+'2024-01-01Z'+` is a text literal.
 
 *Examples*
 
@@ -326,13 +334,13 @@ Durations in days or weeks and durations in months or years are two different ki
 years do not all have the same length (see
 xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]).
 
-// EFX-09: the toolkit translates a negative duration in weeks (-P2W) as a positive duration. Add a negative-weeks
-// example once fixed.
-
 *Restrictions*
 
 * A duration literal has a single unit: `P1Y6M` is an error. Write `P18M`.
 * A duration literal cannot be in hours, minutes or seconds: `PT12H` is an error.
+* A minus sign directly before `P` always belongs to the duration literal, even after a value: `BT-00-StartDate -P1D`
+  is a date followed by the duration `-P1D`, which is an error. To subtract a duration, put a space between the minus
+  sign and the duration: `BT-00-StartDate - P1D`.
 * The number is a whole number: `P1.5Y` is an error.
 * You write `P` and the unit in upper case.
 
@@ -353,6 +361,12 @@ WITH ND-Root COMPUTE add-duration(BT-00-StartDate, P2W) < BT-00-EndDate
 WITH ND-Root COMPUTE add-duration(BT-00-EndDate, -P1Y) > BT-00-StartDate
 ----
 A negative duration: the end date minus one year.
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-00-StartDate + -P2W
+----
+The date two weeks before the start date.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-arithmetic[Date and duration arithmetic],
 xref:efx:language-reference/functions/conversion.adoc#fn-day-time-duration[day-time-duration],
