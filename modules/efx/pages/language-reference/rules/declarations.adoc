@@ -8,9 +8,10 @@ The declarations at the start of a rules file apply to the whole file:
 * Dynamic function declarations define functions whose result comes from such a service.
 * Global variables hold values that the rules of every validation stage can use.
 
-The declarations come after the include directives at the start of the file, if there are any, and before the first
-validation stage. The API endpoint declarations come first, then the dynamic function declarations and global
-variables, in any order.
+The declarations come before the first validation stage. The API endpoint declarations come first, then the dynamic
+function declarations and global variables, in any order. This order applies to the rules file after its include
+directives are replaced, so the declarations can also come from included files (see
+xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive]).
 
 [[rul-api-endpoint-declaration]]
 == API endpoint declaration
@@ -44,9 +45,8 @@ xref:efx:language-reference/expressions/literals.adoc#expr-text-literal[Text lit
 
 *Restrictions*
 
-* API endpoint declarations appear only at the start of the rules file: after the include directives at the start,
-  if there are any, and before the dynamic function declarations and global variables. They cannot appear in a
-  validation stage.
+* API endpoint declarations appear only at the start of the rules file, before the dynamic function declarations and
+  global variables. They cannot appear in a validation stage.
 // EFX-27: the toolkit accepts duplicate endpoint names (the last address wins).
 * Two endpoints cannot have the same name.
 
@@ -94,7 +94,7 @@ write the name after a question mark, as for user-defined functions.
 <parameters>:: optional. Parameter declarations separated by commas, each made of a type and a variable name, for
 example `text:$id` or `+text*:$ids+`. You write them as in a
 xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[user-defined function declaration].
-You must write the parentheses, also when the function has no parameters.
+You must write the parentheses, even when the function has no parameters.
 <endpoint-name>:: optional. The name of a declared API endpoint, as a text literal. Without it, the function calls the
 endpoint named `default`.
 <label-identifier>:: optional. The identifier of the label that gives the message reported when a call fails, as a
@@ -113,8 +113,8 @@ You can call a dynamic function in two places (see
 xref:efx:language-reference/expressions/function-calls.adoc#expr-dynamic-function-call[Dynamic function call]):
 
 * in the expressions of a rule, that is, in its `WHEN`, `ASSERT`, `REPORT` or `OTHERWISE` clause;
-* as the value of a dynamic variable, `LET dynamic:$<variable-name> = ?<function-name>(<arguments>)`, declared as a
-  global variable, as a stage variable or in a `WITH` clause (see
+* as the value in a dynamic variable declaration, `LET dynamic:$<variable-name> = ?<function-name>(<arguments>)`,
+  written as a global variable, as a stage variable or in a `WITH` clause (see
   xref:efx:language-reference/expressions/variables.adoc#expr-dynamic-variable[Dynamic variable]). The variable holds
   the result of the call, and you can use it in rules like an indicator.
 
@@ -140,10 +140,12 @@ lower case.
 
 * Dynamic function declarations appear only at the start of the rules file, after the API endpoint declarations and
   before the first validation stage. They cannot appear in a validation stage.
-* You must declare the endpoint. This also applies to the endpoint `default`, when no endpoint name is given.
-* You can call a dynamic function only in the clauses of a rule, or as the value of a dynamic variable. You cannot
-  call it in the value of any other variable.
-* The value of a dynamic variable is exactly one call to a dynamic function. It cannot be a larger expression.
+* You must declare the endpoint with an API endpoint declaration. This also applies to the endpoint `default`, when no
+  endpoint name is given.
+* You can call a dynamic function only in the clauses of a rule, or as the value of a dynamic variable declaration. You
+  cannot call it in the value of any other variable.
+* The value of a dynamic variable declaration is exactly one call to a dynamic function. It cannot be a larger
+  expression.
 * A parameter cannot be a date-time, because the API that a dynamic function calls takes no date-time values.
 
 *Examples*

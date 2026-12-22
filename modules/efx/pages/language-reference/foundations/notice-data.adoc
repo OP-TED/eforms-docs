@@ -19,7 +19,8 @@ nodes that give a notice its structure, the fields that hold its data, and their
 
 An EFX expression always reads one notice, through references to its fields and nodes. Translators use the SDK
 metadata to find the data in the XML document, so expressions do not depend on the XML structure. The root of every
-notice is the node `ND-Root`, and all other nodes and all fields are below it.
+notice is the node `ND-Root`, and all other nodes and all fields are below it. An element of the XML document that no
+field or node of the SDK describes cannot be named in an expression.
 
 *Examples*
 
@@ -106,10 +107,10 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 [[data-attribute]]
 == Attribute
 
-An attribute is a value attached to a field, such as the currency of an amount or the language of a text.
+An attribute is a value attached to a field, such as the currency of an amount or the language of a text value.
 
 In the XML document, these values are in attributes of the XML element that holds the field: an amount has its
-currency in `currencyID`, a multilingual text has its language in `languageID`, and a code has the name of its
+currency in `currencyID`, a multilingual text field has its language in `languageID`, and a code has the name of its
 codelist in `listName`. The SDK defines most of them as fields of their own, called attribute fields, which you refer
 to like any other field. The SDK field `BT-36-Lot-Unit`, for example, is the unit of the field `BT-36-Lot`.
 
@@ -146,9 +147,9 @@ In an expression, however, what matters is whether a reference can give more tha
 write it_, its context. A reference to a field gives a sequence when:
 
 * the field itself is repeatable; or
-* the field is a multilingual text, which holds one text for each language of the notice; or
+* the field is multilingual, and holds one text value for each language of the notice; or
 * there is a repeatable node on the path from the context to the field. The node of the context itself does not count,
-  because the context is always one occurrence of it.
+  because the context is always a single occurrence of that node.
 
 Otherwise, the reference gives a single value. So the same field can give a single value from one context and a
 sequence from another. An absolute reference, which starts with `/`, is read from the root of the notice, so every
@@ -158,7 +159,7 @@ Repeatability is decided from the SDK metadata, before any notice is read. A ref
 a sequence, even when a particular notice contains only one value. Where a single value is required, for example in a
 comparison or a calculation, such a reference is an error. You can write the expression in other ways:
 
-* write it in a context from which the field gives a single value;
+* write it in a context from which the reference to the field gives a single value;
 * select one value, with an index such as `[at 1]`;
 * combine the values, for example with `count`, `sum` or `max`;
 * test the values, with `in`, `every` or `some`;
@@ -198,11 +199,11 @@ From `ND-RepeatableNode`, `BT-21-Number` is a single value, and `BT-23-Number` i
 ----
 WITH ND-Root COMPUTE 'x' in BT-00-Text-Multilingual
 ----
-A multilingual field is a sequence, with one text for each language.
+A multilingual field is a sequence, with one text value for each language.
 
 [NOTE,caption="EFX-1"]
-In EFX-1, a reference to a multilingual field gave the text in the preferred language. In EFX-2, it gives the texts
-in all languages (see xref:efx:language-reference/foundations/data-types.adoc#type-text[Text]).
+In EFX-1, a reference to a multilingual field gave the text value in the preferred language. In EFX-2, it gives the text
+values in all languages (see xref:efx:language-reference/foundations/data-types.adoc#type-text[Text]).
 
 *See also:* xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context],
 xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]
@@ -213,11 +214,11 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type chec
 A codelist is a list of codes: the values that a field of type `code` or `internal-code` can take.
 
 The SDK metadata links each code field to a codelist, such as `country` or `main-activity`. The value of the field is
-one of the codes, for example `FRA`, and EFX reads it as a text. Some codelists are tailored: they contain only part of
-the codes of another codelist, for particular notice subtypes or fields.
+one of the codes, for example `FRA`, and EFX reads it as a text value. Some codelists are tailored: they contain only
+part of the codes of another codelist, for particular notice subtypes or fields.
 
-A codelist reference, `+[...name]+`, gives all the codes of a codelist as a sequence of texts. You mostly use it to
-test whether a code belongs to a codelist. In templates, you display the label of a code with a label block (see
+A codelist reference, `+[...name]+`, gives all the codes of a codelist as a sequence of text values. You mostly use it
+to test whether a code belongs to a codelist. In templates, you display the label of a code with a label block (see
 xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]).
 
 *Examples*

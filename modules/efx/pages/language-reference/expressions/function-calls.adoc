@@ -73,11 +73,13 @@ The first three characters of `BT-00-Text`, in capital letters.
 ----
 concat(BT-00-Text, ' ', text(BT-00-Number))
 ----
+The value of `BT-00-Text`, a space, and the value of `BT-00-Number` converted to a text value.
 
 [source,efx]
 ----
 current-date()
 ----
+The current date.
 
 [NOTE,caption="EFX-1"]
 EFX-2 adds many built-in functions and renames some of them. For example, `add-measure` is now `add-duration` (see
@@ -162,7 +164,7 @@ A function with two sequence parameters.
 ----
 WITH BT-137-Lot[?exists-common-value((for text:$somerestricted in BT-14-Lot return $somerestricted), 'restricted-document')] DISPLAY #{field|name|BT-14-Lot};
 ----
-A call of that function with a sequence and a single text as arguments.
+A call of that function with a sequence and a single text value as arguments.
 
 [NOTE,caption="EFX-1"]
 User-defined functions are new in EFX-2.
@@ -173,7 +175,7 @@ User-defined functions are new in EFX-2.
 == Dynamic function call
 
 A dynamic function call asks an external service, during validation, whether its arguments meet a condition. You use
-it for conditions that the notice alone cannot show.
+it for conditions that need information that is not in the notice.
 
 .Syntax
 ----
@@ -187,9 +189,10 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 <argument>:: an expression. Each argument gives the value of one parameter of the function.
 
 You declare a dynamic function in a rules file with `LET dynamic:`, a name, typed parameters and the API endpoint to
-call. You write a dynamic function call in the same way as a user-defined function call. When the validation checks
-the rule, it sends the values of the arguments to the service. The call then gives an indicator: `TRUE` when the
-service confirms the condition. The declaration states, with `ON ERROR`, what happens when the call fails.
+call. You write a dynamic function call in the same way as a user-defined function call. When the validation checks the
+rule, it sends the values of the arguments to the service. The call then gives an indicator: `TRUE` when the service
+confirms the condition, and `FALSE` when the service says that the condition is not met. The declaration states, with
+`ON ERROR`, what happens when the call fails.
 
 You can write a dynamic function call in two places:
 

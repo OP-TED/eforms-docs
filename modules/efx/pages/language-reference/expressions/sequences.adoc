@@ -128,10 +128,10 @@ The keyword `at` shows that the brackets hold a position. Brackets without `at` 
 xref:efx:language-reference/expressions/references.adoc#expr-predicate[predicate].
 
 An index selects the value at the given position in the whole sequence: `BT-13-Text[at 2]` is the second of all the
-values of `BT-13-Text` found from the context. The result is a single value of the type of the sequence. Positions
-start at 1. When there is no value at the position, the result has no value. This happens when the position is less
-than 1, greater than the number of values, or not a whole number. A comparison with such a result is `FALSE` (see
-xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators[Comparison operators]).
+values of `BT-13-Text` found from the context, in document order. The result is a single value of the type of the
+sequence. Positions start at 1. When there is no value at the position, the result has no value. This happens when the
+position is less than 1, greater than the number of values, or not a whole number. A comparison with such a result is
+`FALSE` (see xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators[Comparison operators]).
 
 EFX computes the position once, from the same context as the sequence, and not again for each value of the sequence.
 In `BT-13-Text[at BT-00-Number]`, for example, EFX reads `BT-00-Number` from the same context as `BT-13-Text`. This
@@ -176,6 +176,7 @@ The first value of `BT-13-Text`.
 ----
 BT-13-Number[at 1] + 1
 ----
+The first value of `BT-13-Number`, plus 1.
 
 [source,efx]
 ----
@@ -193,14 +194,14 @@ The first value of `BT-13-Text` that is not empty.
 ----
 BT-00-Repeatable-Text[at 2]:rawValue == 'x'
 ----
-The content of the second occurrence of a repeatable field.
+The content of the second occurrence of a repeatable field, exactly as it is written in the notice.
 
 [source,efx]
 ----
 WITH ND-RepeatableNode DISPLAY ${BT-00-Text-In-Repeatable-Node};
     WITH BT-23-Text[at 1] DISPLAY $value;
 ----
-In a template file: for each occurrence of `ND-RepeatableNode`, EFX displays the nested template line for the first
+In a template file: for each occurrence of `ND-RepeatableNode`, the nested template line is displayed for the first
 `BT-23-Text` only.
 
 .From the SDK (`view-templates/25.efx`)
@@ -246,7 +247,8 @@ result of the iteration is a sequence:
 
 * When the expression gives a single value, the result contains one value for each round.
 * When the expression gives a sequence, EFX joins the sequences of all the rounds, in order, into one sequence.
-* With `distinct`, EFX removes duplicate values from the result.
+* With `distinct`, EFX first collects the values of all the rounds, and then removes the duplicates from the whole
+  result. It does not remove duplicates round by round.
 
 With several iterators, the iteration computes the expression for every combination of their values. The first
 iterator changes slowest: `for number:$x in [1, 2], number:$y in [10, 20] return $x {plus} $y` gives `11`, `21`,
@@ -268,8 +270,8 @@ before another operator, put it in parentheses.
 
 * The type of the iterator variable must match the type of the sequence: `for number:$t in BT-13-Text return $t` is
   an error.
-* A variable of type `context` goes through a field or node reference only: `+for context:$x in ['a'] return $x+` is
-  an error.
+* The sequence of an iterator of type `context` must be a field or node reference: `+for context:$x in ['a'] return $x+`
+  is an error.
 * You cannot use an iterator variable outside its iteration. An iteration nested in another cannot declare a variable
   with the same name.
 * You write `for`, `in`, `return` and `distinct` in lower case. In upper case, `FOR` and `IN` are keywords of rules,
@@ -287,6 +289,7 @@ The values of `BT-13-Text`, in capital letters.
 ----
 for number:$n in BT-13-Number return $n * 2
 ----
+Each value of `BT-13-Number`, multiplied by 2.
 
 [source,efx]
 ----
@@ -311,13 +314,15 @@ Every combination of a value of `BT-13-Text` with a value of `BT-14-Text`.
 ----
 sum(for context:$n in ND-RepeatableNode return $n::BT-23-Number)
 ----
+The sum of the values of `BT-23-Number` in all the occurrences of `ND-RepeatableNode`.
 
-.From the SDK (`view-templates/10.efx`)
+.From the SDK (`view-templates/29.efx`)
 [source,efx]
 ----
-${for text:$spcode in BT-06-Lot, text:$spdesc in BT-777-Lot[BT-06-Lot == $spcode] return $spdesc}
+${for text:$orgid in BT-808-Review, text:$orgname in BT-500-Organization-Company[OPT-200-Organization-Company == $orgid] return $orgname}
 ----
-An expression block that displays, for each value of `BT-06-Lot`, the matching descriptions.
+An expression block that displays, for each organisation identifier in `BT-808-Review`, the name of that
+organisation.
 
 [NOTE,caption="EFX-1"]
 `distinct`, and iterations whose expression gives a sequence, are new in EFX-2. The EFX-1 iterator type `measure` is
@@ -368,6 +373,7 @@ combine a quantified expression with other conditions, put it in parentheses.
 ----
 every number:$n in BT-13-Number satisfies $n > 0
 ----
+`TRUE` when every value of `BT-13-Number` is greater than 0.
 
 [source,efx]
 ----
@@ -385,6 +391,7 @@ every text:$t in BT-13-Text satisfies $t in BT-14-Text
 ----
 some text:$t in BT-13-Text, text:$u in BT-14-Text satisfies $t == $u
 ----
+`TRUE` when at least one value of `BT-13-Text` is equal to a value of `BT-14-Text`.
 
 [source,efx]
 ----

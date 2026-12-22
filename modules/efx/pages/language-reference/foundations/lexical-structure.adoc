@@ -39,10 +39,10 @@ xref:efx:language-reference/templates/content.adoc#tpl-escape-sequences-and-char
 Spaces, tabs and line breaks separate tokens. In an expression and in a rules file, they have no other meaning: you
 can write an expression or a rule on one line or over several lines, and indent it as you like.
 
-You need white space only where two tokens would otherwise be read as one. This matters most for the minus sign,
-because identifiers can contain hyphens: `BT-00-Number - 1` subtracts 1 from a field, but `BT-00-Number-1` is one
-identifier. For the same reason, you cannot put a space between a prefix, such as `$` or `?`, and the name after it:
-`$total` is a variable, but `$ total` is an error.
+You need white space only where two tokens would otherwise be read as one. This matters most for the minus sign, because
+identifiers can contain hyphens: `BT-00-Number - 1` subtracts 1 from a field, but `BT-00-Number-1` is an error (see
+<<lex-identifiers>>). For the same reason, you cannot put a space between a prefix, such as `$` or `?`, and the name
+after it: `$total` is a variable, but `$ total` is an error.
 
 Template files are different, because there the layout of the text has a meaning. The indentation at the start of a
 template line gives the line its place in the hierarchy (see
@@ -78,8 +78,8 @@ change the meaning of the EFX text.
 A comment can stand on a line of its own or follow EFX text on the same line, in single expressions, template files
 and rules files alike. EFX has no comments over several lines, such as `+/* … */+`.
 
-Two slashes inside a text literal are part of the text: `+'a // b'+` contains no comment. In the text of a template,
-two slashes start a comment only after a space or a tab, so you can display web addresses such as
+Two slashes inside a text literal are part of the text value: `+'a // b'+` contains no comment. In the text of a
+template, two slashes start a comment only after a space or a tab, so you can display web addresses such as
 `+https\://example.com+`. The colon of a web address is written `+\:+` (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]). Because a comment runs to the end of
 the line, write the semicolon that ends a template line before the comment, not after it.
@@ -248,8 +248,10 @@ starting with a letter or an underscore
 | `1a`, `4m`
 |===
 
-The parts of a field identifier start with a letter. This is why `BT-00-Number-1` is one name, and not `BT-00-Number`
-minus 1. You use business term identifiers on their own in the label blocks of templates (see
+The parts of a field identifier start with a letter or an underscore. EFX reads the longest name it can, so it reads
+`BT-00-Number-1` as one name. That name is not a field identifier, because its last part, `1`, does not start with a
+letter or an underscore. So `BT-00-Number-1` is an error. To subtract 1, write `BT-00-Number - 1`. You use business term
+identifiers on their own in the label blocks of templates (see
 xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]).
 
 *Examples*
