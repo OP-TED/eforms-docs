@@ -7,7 +7,8 @@ concern the information listed in <<noticeRelatedInformationTable>>. This table 
 Business Terms, a shortened description, its cardinality and the XML
 elements used to mark the information. The specified cardinality is
 more restrictive than the one in the schema; it is used to express
-requirements stated in the https://eur-lex.europa.eu/eli/reg_impl/2023/2884/oj[Implementing Regulation (EU) 2023/2884].
+requirements stated in the eForms Implementing Regulation and its subsequent 
+amendments including the last one https://eur-lex.europa.eu/eli/reg_impl/2023/2884/oj[Implementing Regulation (EU) 2023/2884].
 
 [[noticeRelatedInformationTable]]
 .Notice related information
@@ -107,7 +108,7 @@ the major and minor version numbers (cf. xref:eforms:schema:schemas.adoc#version
 
 [source, xml]
 ----
-    <cbc:CustomizationID>eforms-sdk-0.3</cbc:CustomizationID>
+    <cbc:CustomizationID>eforms-sdk-2.0</cbc:CustomizationID>
 ----
 
 [[noticeIDSection]]
@@ -184,7 +185,9 @@ is used instead of the Notice Dispatch Date (BT-05), see below.
 
 The *+++date and time+++* of the notice submission by the buyer. This date will be
 added before its submission to OP and its trustworthiness evaluated
-based on the actual receipt time and a range of acceptable variationsfootnote:[CVS checks the value against the current date. The rule is currently permissive, allowing for "Notice Dispatch Date (BT-05), or Notice Dispatch Date eSender (BT-803) if provided, to be 1 day before or after the current date." Rule will get tightened to 24 hours before the current date as of SDK 2.].
+based on the actual receipt time and a range of acceptable variations. CVS checks the value against the current date. 
+The rule is allowing Notice Dispatch Date (BT-05), or Notice Dispatch Date eSender (BT-803) when provided, to be 
+24 hours before the current date.
 
 When the processing by the eSender introduces a significant delay after the submission by the buyer, 
 to avoid falling outside of the acceptable range, the Notice Dispatch Date eSender (BT-803) can also be used.
@@ -236,9 +239,9 @@ The value is the corresponding CELEX number (e.g. "_32014L0024_" for
 Directive 2014/24). Only some values of the
 https://op.europa.eu/web/eu-vocabularies/at-dataset/-/resource/dataset/legal-basis[dedicated
 codelist] may be used in the context of the eProcurement. National and other local 
-Legal Bases should be expressed as specified in https://docs.ted.europa.eu/eforms/latest/schema/procedure-lot-part-information.html#otherLegalBasisSection[Legal Basis (BT-01)].
+Legal Bases should be expressed as specified in xref:eforms:schema:procedure-lot-part-information.html#otherLegalBasisSection[Legal Basis (BT-01)].
 
-Cross Border legislation may be indicated as specified in https://docs.ted.europa.eu/eforms/latest/schema/procedure-lot-part-information.html#crossBorderLawSection[Cross Border Law (Procedure) (BT-09)].
+Cross Border legislation may be indicated as specified in xref:eforms:schema:procedure-lot-part-information.html#crossBorderLawSection[Cross Border Law (Procedure) (BT-09)].
 
 A notice for a procedure under Directive 2014/24 shall have its legal
 basis information identified using:
