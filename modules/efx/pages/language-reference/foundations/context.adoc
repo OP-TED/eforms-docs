@@ -23,14 +23,14 @@ The construct around the expression sets it:
 
 The context is always a single occurrence: one lot, for example, not all the lots. When the notice contains several
 occurrences, a template line is displayed once for each of them, and the rules of a rule-set are checked once for each
-of them. A single expression is read for one occurrence, which the application that uses it chooses.
+of them. A single expression is read for one occurrence, which is chosen by the application that uses it.
 
 When the context is a node, the references are read from that node. When the context is a field, they are read from
 the place of that field. You can refer directly to the other fields of the same node. A reference to the context
 field itself gives its current value, a single value even when the field is repeatable.
 
-A reference can reach any field or node of the notice, not only those below the context. The context decides whether
-it gives a single value or a sequence (see
+A reference can reach any field or node of the notice, not only those below the context. The path from the context to
+the field decides whether the reference gives a single value or a sequence (see
 xref:efx:language-reference/foundations/notice-data.adoc#data-repeatability[Repeatability]).
 
 *Examples*
@@ -46,6 +46,13 @@ Both fields are read from `ND-SubNode`.
 WITH BT-23-Number COMPUTE BT-23-Number > BT-21-Number
 ----
 The context is a field. `BT-23-Number` is its current value, and `BT-21-Number`, read from there, is a single value.
+
+[source,efx]
+----
+WITH BT-21-Number COMPUTE count(BT-23-Text) > 1
+----
+The context is a field. The path from there to `BT-23-Text` passes through the repeatable node
+`ND-RepeatableInRepeatableNode`, so `BT-23-Text` gives a sequence.
 
 [source,efx]
 ----

@@ -43,10 +43,11 @@ least three hyphens. A comment can follow it. Template sections come after the g
 main section. The main section must then start with its header, `--- MAIN ---` (see <<tpl-main-section>>). A
 template file can have any number of template sections.
 
-You write the template lines of the section as in the main section. The first one is not indented, and you can nest
-the others under it with indentation. Each line can have an outline marker, a context declaration, a conditional
-display or an `INVOKE`. Each time a line invokes the template, EFX displays all the lines of the template, in order,
-in the place of that line (see
+You write the template lines of the section as in the main section. The first line is not indented. The lines that
+follow are either at the same level, without indentation, or nested under a line above them, with indentation. Each
+line can have an outline marker, a context declaration, a conditional display or an `INVOKE`. Each time a line
+invokes the template, all the lines of the template are displayed, in order, in the place of that line. The lines
+without indentation take the level of the invoking line, and the nested lines go below them (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-invocation[Template invocation]).
 
 When a template line invokes the template, the arguments of the invocation give the values of the parameters (see
@@ -55,8 +56,8 @@ of the section, you refer to the parameters as variables, `$<parameter-name>`. T
 variables, dictionaries and user-defined functions, but not the variables of the template line that invokes the
 template.
 
-EFX displays a template line of the section without a context declaration once each time the template is invoked.
-It reads the field and node references of the section from the root of the notice, whatever the context of the line
+A template line of the section without a context declaration is displayed once each time the template is invoked.
+EFX reads the field and node references of the section from the root of the notice, whatever the context of the line
 that invokes the template. So a line with `WITH BT-00-Text` is displayed for each occurrence of `BT-00-Text` in the
 whole notice. You must pass the values that depend on the context of the invoking line as arguments.
 
@@ -133,6 +134,9 @@ A template of two lines, the second nested under the first.
 LET text:$field-pred, text:$field;
 DISPLAY #{field|name|${$field}}: ${format-number(number($field-pred), '###,##0.##')};
 ----
+A callable template with two parameters. The caption is the name of the field whose identifier `$field` holds. The
+content is the number in `$field-pred`, converted from text and formatted with a separator between thousands and at
+most two decimal places.
 
 [NOTE,caption="EFX-1"]
 Callable templates are new in EFX-2.
@@ -190,6 +194,7 @@ A template file without template sections: you can leave out the header of the m
 In EFX-1, a template file contained only the template lines of the main section, without a header.
 
 *See also:* xref:efx:language-reference/templates/template-file.adoc#tpl-template-file[Template file]
+
 
 [[tpl-header-section]]
 == Header section
@@ -255,8 +260,8 @@ place it. The names stand for this content:
 The template translator does not check what a part displays: you choose the template that gives the content of
 each part.
 
-A line of a part is a template line at the top level. With `WITH`, EFX displays it once for each occurrence that its
-context matches. Without `WITH`, EFX displays it once. When the line displays nothing, for example because its
+A line of a part is a template line at the top level. With `WITH`, it is displayed once for each occurrence that its
+context matches. Without `WITH`, it is displayed once. When the line displays nothing, for example because its
 context matches nothing, the header shows nothing for that part.
 
 The normal lines that follow the parts display more information for the header. You write them as in the rest of the
@@ -318,6 +323,7 @@ A header section after a summary section.
 The header section is new in EFX-2.
 
 *See also:* xref:efx:language-reference/templates/template-file.adoc#tpl-template-file[Template file]
+
 
 [[tpl-summary-section]]
 == Summary section
@@ -384,6 +390,7 @@ The summary section is new in EFX-2.
 
 *See also:* xref:efx:language-reference/templates/template-file.adoc#tpl-template-file[Template file]
 
+
 [[tpl-navigation-section]]
 == Navigation section
 
@@ -421,7 +428,7 @@ Give the entry the same context as its heading, as in the first example below. A
 occurrence links to nothing. The template translator checks that the address exists, but it cannot check that the
 occurrence is the same.
 
-EFX displays the normal lines of the navigation section as they are, without a link. Hyperlinks in normal lines can
+The normal lines of the navigation section are displayed as they are, without a link. Hyperlinks in normal lines can
 refer to other parts of the displayed notice (see
 xref:efx:language-reference/templates/content.adoc#tpl-hyperlink[Hyperlink]).
 
@@ -455,7 +462,7 @@ notice decides where and how to show it.
 	#text WITH BT-01-SubNode-Text DISPLAY Text;
 ----
 Three navigation entries, displayed for the same occurrences as their headings. They link to the headings with the
-navigation addresses `notice-info`, `1` and `1_text`: one entry for each sub-node, and one for each of its texts.
+navigation addresses `notice-info`, `1` and `1_text`: one entry for each sub-node, and one for each of its text values.
 
 [source,efx]
 ----

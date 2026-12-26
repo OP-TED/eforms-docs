@@ -8,7 +8,7 @@ and hyperlinks. White space between and inside the fragments stays. This page de
 [[tpl-text]]
 == Text
 
-EFX displays text in a template as you write it.
+A template displays its text as you write it.
 
 .Syntax
 ----
@@ -120,12 +120,12 @@ A character reference stands for one character, as in HTML: `+&amp;+` for `&`, `
 displays the notice, which displays the characters that they stand for.
 
 An escape sequence is a backslash followed by one of the characters listed above. The template translator does not
-interpret escape sequences: it passes them on as written, backslash included. The only exception is `+\:+`, which
-stands for a colon that is text, and which EFX displays as `:` (see
-xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]). Escape sequences exist so that you
-can write a backslash in template text. The sequence `+\n+` is a line break (see
-xref:efx:language-reference/templates/content.adoc#tpl-line-break[Line break]), and a backslash at the end of a line
-of the file joins the next line (see
+interpret escape sequences: it passes them on as written, backslash included. The only exception is `+\:+`, which stands
+for a colon that is text, and which the template displays as `:` (see
+xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]). Escape sequences exist so that you can
+write a backslash in template text. The sequence `+\n+` is a line break (see
+xref:efx:language-reference/templates/content.adoc#tpl-line-break[Line break]), and a backslash at the end of a line of
+the file joins the next line (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-line-terminator-and-line-joining[Line terminator and line joining]).
 
 *Restrictions*
@@ -171,7 +171,7 @@ Character references and escape sequences are new in EFX-2.
 
 <fragment>:: any fragment of the template. Optional: a line break can start or end the template.
 
-EFX displays a line break as a new line inside the content of the same template line. The content after it has the
+A line break starts a new line inside the content of the same template line. The content after it has the
 same context and belongs to the same template block. EFX ignores spaces and tabs before and after `+\n+`. Several line
 breaks in a row display empty lines.
 
@@ -212,7 +212,7 @@ $value
 <format-option>:: optional. How to format the value, after a vertical bar: one of the options described below.
 
 EFX evaluates the expression with the context of the template line, once for each occurrence that the context
-matches. The expression can return a single value or a sequence. EFX displays all the values of a sequence.
+matches. The expression can return a single value or a sequence. The block displays all the values of a sequence.
 
 *Formatting.* Without a format option, EFX formats the value according to its type:
 
@@ -226,7 +226,7 @@ matches. The expression can return a single value or a sequence. EFX displays al
   followed by the label of that unit. A number of days has up to one decimal place, so the hours of a difference
   between two date-times appear as a fraction of a day: 1 day and 21 hours appears as 1.9 days, and 1 day and 1 hour
   as 1 day.
-* Any other value, such as a text or a code, appears as it is.
+* Any other value, such as a text value or a code, appears as it is.
 
 When a format option gives a number of decimal places, and for a calculated duration, EFX rounds the number to the
 decimal places that it displays. A number exactly halfway between two results is rounded up, as with
@@ -270,7 +270,7 @@ are text: `$values` displays the value followed by `s`.
   `+${BT-00-Text|2}+` are errors.
 * `no-unit` applies only to the value of an amount, a measure or a duration: `+${BT-00-Text|no-unit}+` is an error.
   It cannot follow `short`, `medium` or `long`.
-* EFX displays a unit only with a single value. So you can display the values of a repeatable amount, measure or
+* A unit is displayed only with a single value. So you can display the values of a repeatable amount, measure or
   duration field, or a sequence of durations, only with `no-unit`. From `ND-Root`, `+${BT-13-Duration}+` is an error,
   and `+${BT-13-Duration|no-unit}+` is accepted.
 * `$value` requires a field as the context of the template line. With a node as context, or without context, it is
@@ -291,7 +291,7 @@ A computed value.
 ----
 WITH ND-Root DISPLAY ${count(BT-00-Repeatable-Text)} texts: ${BT-00-Repeatable-Text};
 ----
-A single value and a sequence. EFX displays all the texts.
+A single value and a sequence. The block displays all the text values.
 
 [source,efx]
 ----
@@ -333,8 +333,8 @@ xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Eval
 [[tpl-label-block]]
 == Label block
 
-A label block displays a label: a text from the translations of the SDK, in the language in which the notice is
-displayed. You use labels for the names of fields, for headings and for other texts that must appear in several
+A label block displays a label: wording from the translations of the SDK, in the language in which the notice is
+displayed. You use labels for the names of fields, for headings and for any other wording that must appear in several
 languages.
 
 .Syntax
@@ -367,11 +367,11 @@ returns it. An asset is a part of the SDK that labels describe, such as a field 
 * a field identifier;
 * a name in lower case: lower-case letters, optionally followed by parts that start with `-` or `.` and contain
   lower-case letters and digits, such as `main-activity.gen-pub`;
-* an expression block that returns a text or a sequence of texts.
+* an expression block that returns a text value or a sequence of text values.
 <business-term-id>, <field-id>:: the identifier of a business term or of a field.
-<label-identifier-expression>:: an expression that returns a complete label identifier, as one text.
+<label-identifier-expression>:: an expression that returns a complete label identifier, as one text value.
 <label-type-expression>, <asset-type-expression>:: an expression that returns a label type or an asset type, as one
-text. What an expression block written first gives depends on what follows it:
+text value. What an expression block written first gives depends on what follows it:
 +
 * when nothing follows it: the whole label identifier;
 * when one identifier follows it: the label type;
@@ -381,7 +381,7 @@ text. What an expression block written first gives depends on what follows it:
 *Label identifiers.* Each label has an identifier in three parts: `<asset-type>|<label-type>|<asset-id>`, for
 example `field|name|BT-00-Text`. The application that displays the notice looks up the identifier in the
 translations of the SDK, in the display language, and displays the text that it finds. You find the labels that
-exist, and their texts in each language, in the `translations` folder of the SDK (see
+exist, and their wording in each language, in the `translations` folder of the SDK (see
 xref:translations:index.adoc[Procurement labels and translations]).
 
 *Asset types.* You can write the following asset types directly:
@@ -399,7 +399,7 @@ xref:translations:index.adoc[Procurement labels and translations]).
 |`codelist` |a codelist
 |`code` |a code of a codelist (asset identifier: `<codelist>.<code>`)
 |`indicator` |a value of an indicator field (asset identifier: the field identifier)
-|`auxiliary` |other texts used in view templates, such as headings
+|`auxiliary` |other wording used in view templates, such as headings
 |`rule` |a validation rule
 |`expression` |an expression used in the messages of validation rules
 // EFX-49: confirm the meaning of the asset types interval and pattern (no labels in the translations), the labels of
@@ -420,14 +420,15 @@ computed label identifier.
 |`name` |the name
 |`description` |a longer description
 |`hint` |a short help text
-|`text` |a text (for example the text of an auxiliary label or of a rule)
+|`text` |wording (for example the wording of an auxiliary label or of a rule)
 |`template` |a message template (for example for validation rules)
 |`when-true` |the text for the value true of an indicator
 |`when-false` |the text for the value false of an indicator
 |===
 
 *Standard form.* `+#{<asset-type>|<label-type>|<asset-id>}+` gives the three parts of the identifier. When
-`<asset-id>` is an expression block that returns a sequence of texts, EFX displays one label for each different text.
+`<asset-id>` is an expression block that returns a sequence of text values, the label block displays one label for each
+different text value.
 
 *Computed label identifier.* `+#{${<label-identifier-expression>}}+` computes the complete identifier, for example
 from a parameter of a callable template or from the value of a field.
@@ -445,8 +446,8 @@ the template line. For example, `+#{name}+` in a template line with the context 
 * For an indicator field, the label identifier is `indicator|when-true|<field-id>` or
   `indicator|when-false|<field-id>`, according to the value of the field.
 
-When the field has several values, EFX displays one label for each different value. `+#value+` displays the indirect
-label of the field declared as the context of the template line.
+When the field has several values, the label block displays one label for each different value. `+#value+` displays the
+indirect label of the field declared as the context of the template line.
 
 *Pluraliser.* A pluraliser, `;${<quantity>}` before the closing brace, gives a number to the application that
 displays the notice. With this number, the application can choose between the singular and the plural form of the
@@ -464,7 +465,8 @@ label text. You can add a pluraliser to every form written between `+#{+` and `}
 * `+#{<field-id>}+` and `+#value+` require a field of type code, internal code or indicator.
 * `+#{<label-type>}+` and `+#value+` refer to the context of the template line, so you cannot use them in a callable
   template. `+#value+` requires a field as context.
-* The computed label identifier, and the asset type and label type given by expression blocks, must be single texts.
+* The computed label identifier, and the asset type and label type given by expression blocks, must be single text
+  values.
 * The pluraliser must return a single number. `+#value+` has no pluraliser.
 
 *Examples*
@@ -576,7 +578,7 @@ of the displayed notice, such as `+'#notice-information'+`.
 ----
 WITH BT-00-Url DISPLAY #{name}: $value@{BT-00-Url};
 ----
-EFX displays the address, as a link to itself.
+The template line displays the address, as a link to itself.
 
 [source,efx]
 ----

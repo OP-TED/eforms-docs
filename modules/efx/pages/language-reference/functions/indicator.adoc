@@ -1,8 +1,8 @@
 = Indicator functions
 :page-toclevels: 1
 
-Indicator functions return an indicator, `TRUE` or `FALSE`. They negate a condition (`not`), test a text (`contains`,
-`starts-with`, `ends-with`, `empty`) or compare two sequences (`sequence-equal`).
+Indicator functions return an indicator, `TRUE` or `FALSE`. They negate a condition (`not`), test a text value
+(`contains`, `starts-with`, `ends-with`, `empty`) or compare two sequences (`sequence-equal`).
 
 You write many tests with operators rather than functions. See
 xref:efx:language-reference/expressions/operators.adoc#expr-logical-operators[Logical operators],
@@ -33,7 +33,7 @@ Several operators have a negative form, which you can write instead of a call to
 
 *Restrictions*
 
-* The argument must be an indicator. A text or a number as argument is an error.
+* The argument must be an indicator. A text value or a number as argument is an error.
 
 *Examples*
 
@@ -57,19 +57,19 @@ not(BT-00-StartDate < BT-00-EndDate and BT-00-Number > 0)
 [[fn-contains]]
 == contains
 
-Tests whether a text contains another text.
+Tests whether a text value contains another text value.
 
 .Syntax
 ----
 contains(<text>, <substring>) → indicator
 ----
 
-<text>:: text. The text to search in.
-<substring>:: text. The text to search for.
+<text>:: text. The text value to search in.
+<substring>:: text. The text value to search for.
 
-The result is `TRUE` when `<substring>` occurs anywhere in `<text>`. The comparison is exact: upper-case and
-lower-case letters are different. Every text contains the empty text, so the result is `TRUE` when `<substring>` is
-empty. A text without value counts as an empty text.
+The result is `TRUE` when `<substring>` occurs anywhere in `<text>`. The comparison is exact: upper-case and lower-case
+letters are different. Every text value contains the empty text value, so the result is `TRUE` when `<substring>` is
+empty. A missing text value counts as an empty text value.
 
 *Examples*
 
@@ -92,18 +92,18 @@ xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pat
 [[fn-starts-with]]
 == starts-with
 
-Tests whether a text begins with another text.
+Tests whether a text value begins with another text value.
 
 .Syntax
 ----
 starts-with(<text>, <prefix>) → indicator
 ----
 
-<text>:: text. The text to test.
-<prefix>:: text. The text expected at the start.
+<text>:: text. The text value to test.
+<prefix>:: text. The text value expected at the start.
 
 The result is `TRUE` when `<text>` begins with `<prefix>`. The comparison is exact: upper-case and lower-case letters
-are different. An empty `<prefix>` gives `TRUE`. A text without value counts as an empty text.
+are different. An empty `<prefix>` gives `TRUE`. A missing text value counts as an empty text value.
 
 *Examples*
 
@@ -123,18 +123,18 @@ xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
 [[fn-ends-with]]
 == ends-with
 
-Tests whether a text ends with another text.
+Tests whether a text value ends with another text value.
 
 .Syntax
 ----
 ends-with(<text>, <suffix>) → indicator
 ----
 
-<text>:: text. The text to test.
-<suffix>:: text. The text expected at the end.
+<text>:: text. The text value to test.
+<suffix>:: text. The text value expected at the end.
 
 The result is `TRUE` when `<text>` ends with `<suffix>`. The comparison is exact: upper-case and lower-case letters
-are different. An empty `<suffix>` gives `TRUE`. A text without value counts as an empty text.
+are different. An empty `<suffix>` gives `TRUE`. A missing text value counts as an empty text value.
 
 *Examples*
 
@@ -154,19 +154,19 @@ xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
 [[fn-empty]]
 == empty
 
-Tests whether a text has no characters.
+Tests whether a text value has no characters.
 
 .Syntax
 ----
 empty(<text>) → indicator
 ----
 
-<text>:: text. The text to test.
+<text>:: text. The text value to test.
 
-The result is `TRUE` when `<text>` is an empty text. EFX reads the values of text fields without the white space at
-their start and end. So a text field that holds only white space is empty.
+The result is `TRUE` when `<text>` is an empty text value. EFX reads the values of text fields without the white space
+at their start and end. So a text field that holds only white space is empty.
 
-A text that has no value at all, for example a field that is not present in the notice, is not an empty text, so the
+A missing text value, for example a field that is not present in the notice, is not an empty text value, so the
 result is `FALSE`. To test whether a field is present, use
 xref:efx:language-reference/expressions/operators.adoc#expr-presence[`is present`]. To test whether a sequence has no
 values, use xref:efx:language-reference/expressions/operators.adoc#expr-emptiness[`is empty`].
@@ -215,11 +215,12 @@ The result is `TRUE` when both sequences contain the same values, each the same 
 values does not matter: `+['a', 'b']+` and `+['b', 'a']+` are equal. Duplicates matter: `+['a', 'b', 'b']+` and
 `+['a', 'b']+` are not equal. Two empty sequences are equal.
 
-EFX compares texts exactly, and numbers by value, so `2` and `2.0` are equal.
+EFX compares text values exactly, and numbers by value, so `2` and `2.0` are equal.
 
 *Restrictions*
 
-* Both sequences must have the same type. A comparison of a sequence of texts with a sequence of numbers is an error.
+* Both sequences must have the same type. A comparison of a sequence of text values with a sequence of numbers is an
+  error.
 * A sequence of durations cannot mix durations in years and months with durations in days. Such a sequence causes an
   error when the expression is evaluated.
 

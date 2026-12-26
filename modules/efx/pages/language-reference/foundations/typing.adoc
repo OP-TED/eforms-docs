@@ -15,13 +15,14 @@ For every part of an expression, the translator knows two things: its data type,
 it gives a single value (scalar) or a sequence (see xref:efx:language-reference/foundations/data-types.adoc[Data types]).
 It finds them as follows:
 
-* A literal has the type that its form shows: `+'Lot 1'+` is a text, `42` a number, `2024-03-01Z` a date (see
+* A literal has the type that its form shows: `+'Lot 1'+` is a text value, `42` a number, `2024-03-01Z` a date (see
   xref:efx:language-reference/expressions/literals.adoc[Literals]).
 * A field reference has the data type of the field in the SDK (see
   xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[Field types and their EFX data types]).
   Whether it gives a single value or a sequence depends on the repeatability of the field from the context (see
   xref:efx:language-reference/foundations/notice-data.adoc#data-repeatability[Repeatability]).
-* An attribute reference and a raw value are always texts.
+* An attribute reference and a
+  xref:efx:language-reference/expressions/references.adoc#expr-raw-value[raw value] are always text values.
 * A variable, a parameter or a function declared in the file has the type written in its declaration, such as `number`
   or `+text*+`. A dynamic function always gives an indicator.
 * A context variable that holds a field has the data type of the field. A context variable that holds a node has no
@@ -37,8 +38,8 @@ With these types, the translator checks the following rules:
   must have the same data type: `BT-00-Text == BT-00-Number` is an error, and so is `BT-00-Duration + BT-00-Text`.
 * EFX never converts a value to another data type by itself. To convert a value, you call a conversion function (see
   xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type conversion]).
-* You can combine fields of different SDK types that have the same data type: a multilingual text, a code and a URL
-  are all texts.
+* You can combine fields of different SDK types that have the same data type: a multilingual text field, a code field
+  and a URL field all have text values.
 * Where a sequence is expected, a single value is accepted, as a sequence of one value.
 * Where a single value is required, a sequence is never accepted, even when it contains only one value. From
   `ND-Root`, for example, `BT-13-Number > 0` is an error, because `BT-13-Number` can give several values there. In that
@@ -67,19 +68,19 @@ indicator.
 ----
 WITH ND-Root COMPUTE text(BT-00-Number) == BT-00-Text
 ----
-The number is converted to a text before the comparison.
+The number is converted to a text value before the comparison.
 
 [source,efx]
 ----
 WITH ND-Root COMPUTE BT-00-Text-Multilingual[at 1] == BT-00-Text
 ----
-A multilingual field gives one text for each language, so a sequence. The index selects one text.
+A multilingual field gives one text value for each language, so a sequence. The index selects one text value.
 
 [source,efx]
 ----
 WITH ND-Root COMPUTE 'x' in [BT-00-Text, BT-00-Code]
 ----
-`in` accepts a text and a sequence of texts. A text field and a code field both have text values.
+`in` accepts a text value and a sequence of text values. A text field and a code field both have text values.
 
 [source,efx]
 ----
@@ -108,7 +109,7 @@ xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators
 == Type conversion
 
 A type conversion changes a value of one data type into a value of another. Because EFX never converts a value by
-itself, you always write a conversion as a call of a conversion function, named after the type that it gives.
+itself, you always write a conversion as a call of a conversion function, named after the type that it returns.
 
 .Syntax
 ----
@@ -122,13 +123,13 @@ day-time-duration(<text>)
 year-month-duration(<text>)
 ----
 
-<value>:: for `text`, a number, an indicator, a date, a time, a date-time or a duration; for `number`, a text or an
-indicator.
+<value>:: for `text`, a number, an indicator, a date, a time, a date-time or a duration; for `number`, a text value or
+an indicator.
 <number>:: a number.
-<text>:: a text in the standard form of the type that you want, such as `+'2024-03-01Z'+` for a date or `+'P3D'+` for
-a duration.
+<text>:: a text value in the standard form of the type that you want, such as `+'2024-03-01Z'+` for a date or `+'P3D'+`
+for a duration.
 
-The table shows all the conversions that exist. Any other conversion, such as from a text to an indicator
+The table shows all the conversions that exist. Any other conversion, such as from a text value to an indicator
 (`+indicator('true')+`) or from a date to a number, is an error.
 
 [cols="1,2,2"]
@@ -146,9 +147,9 @@ xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[yea
 |===
 
 Other functions and operators also give a value of another type, but they are not conversions. For example,
-`string-length` gives the number of characters of a text, `year` gives the year of a date as a number, and the
+`string-length` gives the number of characters of a text value, `year` gives the year of a date as a number, and the
 difference between two dates is a duration. In templates, the formatting functions, such as `format-number` and
-`format-medium`, turn numbers, dates, times and date-times into texts for display. The appendix
+`format-medium`, turn numbers, dates, times and date-times into text values for display. The appendix
 xref:efx:language-reference/appendices/type-conversions.adoc[Type conversions] lists all of them.
 
 *Examples*
@@ -170,9 +171,9 @@ WITH ND-Root COMPUTE number(BT-00-Indicator) + 1
 An indicator converted to a number: 1 for true, 0 for false.
 
 [NOTE,caption="EFX-1"]
-EFX-1 had fewer conversions: `string` from a number, `number` from a text, and `date`, `time`, `day-time-duration` and
-`year-month-duration` from a text. EFX-2 adds the name `text` for `string`, conversions to text from numbers,
-indicators, dates, times, date-times and durations, `date-time` from a text, and conversions in both directions
-between indicators and numbers.
+EFX-1 had fewer conversions: `string` from a number, `number` from a text value, and `date`, `time`, `day-time-duration`
+and `year-month-duration` from a text value. EFX-2 adds the function `text`, which does the same as `string`. It also
+adds conversions to text from indicators, dates, times, date-times and durations, `date-time` from a text value, and
+conversions in both directions between indicators and numbers.
 
 *See also:* xref:efx:language-reference/functions/conversion.adoc[Conversion functions]

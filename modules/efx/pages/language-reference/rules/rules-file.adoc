@@ -17,30 +17,30 @@ notices.
 
 .Syntax
 ----
-<include-directive> …
 <api-endpoint-declaration> …
 <global-declaration> …
 <validation-stage> …
 ----
 
-Each line of the syntax stands for any number of parts of the same kind. The parts must come in this order:
-include directives, then API endpoint declarations, then dynamic function declarations and global variables, then
-validation stages.
+Before the translator reads a rules file, it replaces each include directive with the content of the file that the
+directive names (see xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive]). The
+syntax and the order on this page apply to the text that results from these replacements. So an included file can
+hold any part of a rules file, as long as the result is valid.
 
-<include-directive>:: optional. Include directives that insert content from other files, usually shared
-declarations (see xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive]).
+Each line of the syntax stands for any number of parts of the same kind. The parts must come in this order: API
+endpoint declarations, then dynamic function declarations and global variables, then validation stages.
+
 <api-endpoint-declaration>:: optional. Declarations that name the external services used by dynamic functions (see
 xref:efx:language-reference/rules/declarations.adoc#rul-api-endpoint-declaration[API endpoint declaration]).
 <global-declaration>:: optional. Dynamic function declarations and global variables, in any order (see
 xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
 and xref:efx:language-reference/rules/declarations.adoc#rul-global-variable[Global variable]).
 <validation-stage>:: one or more validation stages (see
-xref:efx:language-reference/rules/validation-stages.adoc#rul-validation-stage[Validation stage]). You can also
-write include directives between the validation stages and after the last one.
+xref:efx:language-reference/rules/validation-stages.adoc#rul-validation-stage[Validation stage]).
 
-A rules file has two parts. The first part contains the declarations, and you can use everything declared there in
-every validation stage of the file. The second part contains the validation stages. Each validation stage starts with
-a stage header and contains rule-sets. Each rule-set sets a context and contains rules (see
+The declarations come first: the API endpoint declarations, the dynamic function declarations and the global variables.
+You can use everything that they declare in every validation stage of the file. The validation stages follow. Each
+validation stage starts with a stage header and contains rule-sets. Each rule-set sets a context and contains rules (see
 xref:efx:language-reference/rules/rule-sets.adoc#rul-rule-set[Rule-set] and
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-rule[Rule]).
 
@@ -63,8 +63,8 @@ directive must be on a line of its own. In the SDK, rules files have the extensi
 
 * A rules file must contain at least one validation stage, either directly or through an include directive. A file
   that another rules file only includes can contain declarations only, without a validation stage.
-* Declarations cannot appear inside or between validation stages. The only declarations allowed inside a validation
-  stage are stage variables, at its start (see
+* Declarations cannot appear between validation stages. Inside a validation stage, the only declarations allowed are
+  stage variables, at its start (see
   xref:efx:language-reference/rules/validation-stages.adoc#rul-stage-variable[Stage variable]).
 * Rules files cannot declare user-defined functions, dictionaries or callable templates. These exist in template
   files only.
@@ -133,8 +133,8 @@ EFX-1 expressions only in the field metadata, as the conditions and assertions o
 
 [[rul-include-directive]]
 == Include directive
-// EFX-38, EFX-48: the toolkit replaces include directives on any line, and resolves nested paths from the main
-// file. Confirm the intended rules, then align grammar, toolkit and this entry.
+// The grammar still lists include directives only at the start and among the validation stages, but the toolkit
+// replaces them before parsing (EFX-38, EFX-48 in DOC/reference-checks). This entry describes the toolkit.
 
 An include directive inserts the content of another file into a rules file. You use it to divide a large set of
 rules into several files, for example one file for each validation stage, and to share declarations between rules
@@ -162,7 +162,7 @@ same way. The text that results from all the replacements must form a valid rule
 Because the translator replaces the directive with the content of the file before it reads the rules file, you can
 put the directive wherever that content is valid. You normally use include directives in two places:
 
-* at the start of the rules file, before the API endpoint declarations, to insert shared declarations;
+* at the start of the rules file, to insert shared declarations;
 * among the validation stages, to insert one or more complete validation stages.
 
 *Restrictions*

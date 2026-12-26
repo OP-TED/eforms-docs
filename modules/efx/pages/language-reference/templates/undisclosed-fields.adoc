@@ -24,8 +24,8 @@ the Notice Viewer:
 . The field metadata of the SDK says which fields a notice can withhold (see xref:fields:index.adoc[Field metadata]).
 . The template translator reads this metadata. Where a template line displays such a field, the translator gives the
   application the non-disclosure information of the field.
-. The application decides how to present it. For example, it displays a tag that says "undisclosed" in the place of
-  the value.
+. The application decides how to present it. For example, it displays a tag, the word "undisclosed" in a small
+  box, in the place of the value.
 
 The application replaces a value only when the field is _masked_: the notice withheld the field, and its value is
 still the masking value.
@@ -44,13 +44,13 @@ the caption of the line, and a tag that says "undisclosed" in the place of the v
 ----
 WITH BT-00-Text-In-Repeatable-Node DISPLAY #{name}: $value;
 ----
-When the text is masked, the line displays the name of the field, then the tag.
+When the field is masked, the line displays the name of the field, then the tag.
 
 This works however the template displays the value: with an expression block such as `+${BT-00-Text}+`, with `$value`,
 or with a label block that displays the label of a code, such as `+#{BT-00-Code}+` (see
 xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block] and
-xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]). It also covers the formatting that
-EFX adds to a value, such as the currency of an amount:
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]). It also covers the formatting
+added to a value, such as the currency of an amount:
 
 [source,efx]
 ----
@@ -93,7 +93,7 @@ displays a caption followed by the non-disclosure information of these fields, i
 two ways to name the fields:
 
 * `UNLESS MASKED`, when the line keeps the same caption whether the fields are masked or not;
-* `WHEN MASKED`, when the line needs another caption for masked fields, or chooses between several templates.
+* `WHEN MASKED`, when the line needs a different caption for masked fields, or chooses between several templates.
 
 [[tpl-undisclosed-unless-masked]]
 === Same caption: `UNLESS MASKED`

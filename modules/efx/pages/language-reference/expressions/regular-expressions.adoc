@@ -1,11 +1,11 @@
 = Regular expressions
 :page-toclevels: 1
 
-A regular expression, or pattern, describes the form of a text, for example "two capital letters, a hyphen and three
-digits". EFX uses regular expressions in two places:
+A regular expression, or pattern, describes the form of a text value, for example "two capital letters, a hyphen and
+three digits". EFX uses regular expressions in two places:
 
-* the operator `like`, which tests whether a text matches a pattern;
-* the function `replace-regex`, which replaces the parts of a text that match a pattern.
+* the operator `like`, which tests whether a text value matches a pattern;
+* the function `replace-regex`, which replaces the parts of a text value that match a pattern.
 
 The translator turns EFX expressions into other languages, such as XPath, and each of these languages has its own
 form of regular expressions. So that a pattern gives the same result in all of them, EFX accepts only a part of the
@@ -25,9 +25,9 @@ A regular expression is a pattern, written in a text literal, that `like` and `r
 replace-regex(<text>, '<pattern>', <replacement>)
 ----
 
-<text>:: the text to examine.
+<text>:: the text value to examine.
 <pattern>:: the pattern, made of the parts described on this page.
-<replacement>:: the text that replaces each match (see
+<replacement>:: the text value that replaces each match (see
 xref:efx:language-reference/functions/text.adoc#fn-replace-regex[replace-regex]).
 
 You write a pattern as the content of a text literal, between single or double quotes. Inside the literal, `+\'+`
@@ -73,8 +73,8 @@ all.
 *Restrictions*
 
 * With `like`, the pattern must be a text literal.
-* With `replace-regex`, the pattern can be any text, for example the value of a field or of a variable. However, the
-  translator checks only a pattern written as a text literal (see
+* With `replace-regex`, the pattern can be any text value, for example the value of a field or of a variable. However,
+  the translator checks only a pattern written as a text literal (see
   xref:efx:language-reference/expressions/regular-expressions.adoc#rx-checking-of-patterns[Checking of patterns]).
 * A pattern must use only the parts listed above (see
   xref:efx:language-reference/expressions/regular-expressions.adoc#rx-unsupported-constructs[Unsupported constructs]).
@@ -85,13 +85,13 @@ all.
 ----
 BT-00-Text like '^[A-Z]{2}-[0-9]{3}$'
 ----
-`TRUE` for a text such as `AB-123`.
+`TRUE` for a text value such as `AB-123`.
 
 [source,efx]
 ----
 BT-00-Text not like '[0-9]'
 ----
-`TRUE` when the text contains no digit.
+`TRUE` when the text value contains no digit.
 
 [source,efx]
 ----
@@ -117,25 +117,27 @@ xref:efx:language-reference/expressions/literals.adoc#expr-text-literal[Text lit
 [[rx-matching]]
 == Matching
 
-Matching compares a text with a pattern.
+Matching compares a text value with a pattern.
 
-A pattern matches a text when some part of the text has the form that the pattern describes. The operator `like` is
-`TRUE` when the pattern matches any part of the text, not necessarily the whole text: `'abc123' like '[0-9]{plus}'`
-is `TRUE`. To require the whole text to have the form of the pattern, start the pattern with `+^+` and end it with `$`
-(see xref:efx:language-reference/expressions/regular-expressions.adoc#rx-anchors[Anchors]).
+A pattern matches a text value when some part of the text value has the form that the pattern describes. The operator
+`like` is `TRUE` when the pattern matches any part of the text value, not necessarily the whole text value:
+`'abc123' like '[0-9]{plus}'` is `TRUE`. To require the whole text value to have the form of the pattern, start the
+pattern with `+^+` and end it with `$` (see
+xref:efx:language-reference/expressions/regular-expressions.adoc#rx-anchors[Anchors]).
 
-Before the match, `like` removes the spaces at the start and at the end of the text. It also replaces each run of
-spaces, tabs or line breaks inside the text with a single space. This also applies to the raw value of a field. `like`
-matches a text that has no value as an empty text.
+Before the match, `like` removes the spaces at the start and at the end of the text value. It also replaces each run of
+spaces, tabs or line breaks inside the text value with a single space. This also applies to the raw value of a field.
+`like` treats a missing text value as an empty text value.
 
-The function `replace-regex` looks for matches from the start of the text to the end. It replaces each match and
-continues after it, so matches do not overlap. At a given place, EFX tries the alternatives from left to right. The
+The function `replace-regex` looks for matches from the start of the text value to the end. It replaces each match and
+continues after it, so matches do not overlap. Unlike `like`, `replace-regex` does not change the spaces of the text
+value before it looks for matches. At a given place, EFX tries the alternatives from left to right. The
 quantifiers repeat as many times as possible, unless they are non-greedy (see
 xref:efx:language-reference/expressions/regular-expressions.adoc#rx-grouping-and-alternation[Grouping and alternation]
 and xref:efx:language-reference/expressions/regular-expressions.adoc#rx-quantifiers[Quantifiers]).
 
 Matching always distinguishes upper case from lower case: `a` does not match `A`. No option changes this. Instead,
-write both forms in a character class, such as `[Aa]`, or convert the text first with
+write both forms in a character class, such as `[Aa]`, or convert the text value first with
 xref:efx:language-reference/functions/text.adoc#fn-lower-case[lower-case] or
 xref:efx:language-reference/functions/text.adoc#fn-upper-case[upper-case].
 
@@ -145,19 +147,19 @@ xref:efx:language-reference/functions/text.adoc#fn-upper-case[upper-case].
 ----
 BT-00-Text like '[0-9]+'
 ----
-`TRUE` when the text contains at least one digit.
+`TRUE` when the text value contains at least one digit.
 
 [source,efx]
 ----
 BT-00-Text like '^[0-9]+$'
 ----
-`TRUE` when the text contains only digits, and at least one.
+`TRUE` when the text value contains only digits, and at least one.
 
 [source,efx]
 ----
 lower-case(BT-00-Text) like '^framework'
 ----
-`TRUE` when the text starts with `framework`, in upper or lower case.
+`TRUE` when the text value starts with `framework`, in upper or lower case.
 
 *See also:* xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pattern matching (`like`)],
 xref:efx:language-reference/functions/text.adoc#fn-replace-regex[replace-regex],
@@ -214,7 +216,7 @@ A literal character matches itself.
 <character>:: any character other than the metacharacters `.`, `+\+`, `?`, `+*+`, `{plus}`, `+{+`, `+}+`, `(`, `)`,
 `[`, `]`, `|`, `+^+` and `$`.
 
-A literal character matches the same character in the text, and a series of literal characters matches the same
+A literal character matches the same character in the text value, and a series of literal characters matches the same
 series. Upper-case and lower-case letters are different characters. To match a metacharacter, write a backslash
 before it (see xref:efx:language-reference/expressions/regular-expressions.adoc#rx-escape-sequences[Escape sequences]).
 
@@ -224,13 +226,13 @@ before it (see xref:efx:language-reference/expressions/regular-expressions.adoc#
 ----
 BT-00-Text like 'framework'
 ----
-`TRUE` when the text contains `framework`.
+`TRUE` when the text value contains `framework`.
 
 [source,efx]
 ----
 BT-00-Text like '^LOT-'
 ----
-`TRUE` when the text starts with `LOT-`.
+`TRUE` when the text value starts with `LOT-`.
 
 *See also:* xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains],
 xref:efx:language-reference/functions/indicator.adoc#fn-starts-with[starts-with]
@@ -260,7 +262,7 @@ BT-00-Text like '^A.C$'
 ----
 BT-00-Text like '^.{3}$'
 ----
-`TRUE` for a text of exactly three characters.
+`TRUE` for a text value of exactly three characters.
 
 *See also:* xref:efx:language-reference/expressions/regular-expressions.adoc#rx-quantifiers[Quantifiers]
 
@@ -301,7 +303,8 @@ A quantifier applies to the atom directly before it. To repeat several character
 
 The quantifiers are greedy: they match as many repetitions as possible. When you write `?` after them, they become
 non-greedy and match as few repetitions as possible. This makes a difference for `replace-regex`, because it changes
-which parts of the text are replaced. With `'a{plus}'`, `aaa` is one match. With `'a{plus}?'`, it is three matches.
+which parts of the text value are replaced. With `'a{plus}'`, `aaa` is one match. With `'a{plus}?'`, it is three
+matches.
 
 *Restrictions*
 
@@ -352,7 +355,7 @@ that is not in the list.
 * a Unicode property such as `+\p{L}+` (see
   xref:efx:language-reference/expressions/regular-expressions.adoc#rx-unicode-properties[Unicode properties]).
 
-A class matches one character of the text that is among its items. A class whose first character is `+^+` matches
+A class matches one character of the text value that is among its items. A class whose first character is `+^+` matches
 one character that is not among its items. Inside a class, the metacharacters `.`, `+*+`, `{plus}`, `?`, `(`, `)`,
 `+{+`, `+}+`, `|` and `$` are literal characters. A `+^+` that is not the first character, and a `-` that is the
 first or the last character, are also literal characters.
@@ -436,13 +439,13 @@ A number with exactly two decimal places, such as `12.50`.
 ----
 BT-00-Text like '\(EUR\)$'
 ----
-`TRUE` when the text ends with `(EUR)`.
+`TRUE` when the text value ends with `(EUR)`.
 
 [source,efx]
 ----
 BT-00-Text like 'it\'s'
 ----
-`TRUE` when the text contains `+it's+`.
+`TRUE` when the text value contains `+it's+`.
 
 [NOTE,caption="EFX-1"]
 In EFX-1, a text literal accepted only the escape sequences `+\d+`, `+\D+`, `+\w+`, `+\W+`, `+\s+`, `+\S+`, `+\n+`,
@@ -473,9 +476,9 @@ A group treats a part of a pattern as one atom, so that a quantifier applies to 
 A vertical bar separates alternatives: the pattern matches when one of the alternatives matches. EFX tries the
 alternatives from left to right, and uses the first one that matches. So, in `replace-regex`, the pattern `a|ab`
 replaces only the `a` of `ab`. A group limits the reach of the alternatives. `+^(EUR|USD)$+` matches exactly `EUR` or
-`USD`, but `+^EUR|USD$+` matches a text that starts with `EUR` or ends with `USD`.
+`USD`, but `+^EUR|USD$+` matches a text value that starts with `EUR` or ends with `USD`.
 
-In `replace-regex`, each group also captures the part of the text that it matches. The replacement text can insert
+In `replace-regex`, each group also captures the part of the text value that it matches. The replacement text can insert
 the captured parts with `$1`, `$2` and so on, numbered in the order of the opening parentheses. You cannot refer to
 the captured parts inside the pattern itself.
 
@@ -513,7 +516,7 @@ xref:efx:language-reference/expressions/regular-expressions.adoc#rx-quantifiers[
 [[rx-anchors]]
 == Anchors
 
-An anchor matches the start or the end of the text, not a character.
+An anchor matches the start or the end of the text value, not a character.
 
 .Syntax
 ----
@@ -524,10 +527,10 @@ An anchor matches the start or the end of the text, not a character.
 
 <pattern>:: a pattern.
 
-`+^+` matches at the start of the text, and `$` at the end of the text. Line breaks inside the text do not count as a
-start or an end. `like` is `TRUE` when the pattern matches any part of the text. So a pattern that must describe the
-whole text starts with `+^+` and ends with `$`. Inside a character class, `+^+` as the first character means "not",
-and `$` is a literal character.
+`+^+` matches at the start of the text value, and `$` at the end of the text value. Line breaks inside the text value do
+not count as a start or an end. `like` is `TRUE` when the pattern matches any part of the text value. So a pattern that
+must describe the whole text value starts with `+^+` and ends with `$`. Inside a character class, `+^+` as the first
+character means "not", and `$` is a literal character.
 
 *Examples*
 

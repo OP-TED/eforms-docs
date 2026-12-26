@@ -140,8 +140,8 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-index[index].
 <<expr-variable-declaration>>).
 
 A context variable takes the place of the context in the `WITH` clause of a template line or a rule-set: it declares
-the context and gives it a name. EFX displays the template line, or checks the rules of the rule-set, once for each
-occurrence of the context. Each time, the variable holds the current occurrence. For the rest of the `WITH` clause,
+the context and gives it a name. The template line is displayed, or the rules of the rule-set are checked, once for
+each occurrence of the context. Each time, the variable holds the current occurrence. For the rest of the `WITH` clause,
 the template line and the rules, see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration] and
 xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause].
@@ -160,7 +160,7 @@ You can also declare context variables in iterations, with `context:$name in …
 *Restrictions*
 
 * A `WITH` clause has at most one context, so it declares at most one context variable. The context variable is the
-  context itself, so it cannot appear among the variables before or after the context.
+  context itself, so you cannot declare it among the variables before or after the context.
 * You cannot declare a context variable with `LET`, and a single expression cannot declare one.
 
 *Examples*

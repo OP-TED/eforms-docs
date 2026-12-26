@@ -33,14 +33,14 @@ for example once for each occurrence of a repeatable node. The rules do not depe
 own condition, severity, identifier, target and notice subtypes, and several rules can produce findings for the same
 occurrence.
 
-A rule-set takes one of two forms. In the first form, the rules can be any mix of rules with and without a `WHEN`
-clause. The second form gives a fallback rule: every rule has a `WHEN` clause, except the last one. The last one
+A rule-set takes one of two forms. In the first form, the rule-set can hold any mix of rules, each with or without a
+`WHEN` clause. The second form gives a fallback rule: every rule has a `WHEN` clause, except the last one. The last one
 starts with `OTHERWISE`, and applies when none of the `WHEN` conditions is true.
 
 A rule-set ends where the next rule-set, the next validation stage or an include directive starts, or at the end of
 the rules file. Each rule ends with its own semicolon, so the rule-set itself has no end mark. You can use line breaks
-and indentation freely. The SDK writes each clause of a rule on a line of its own, and indents the rules under the
-`WITH` clause.
+and indentation freely. In the rules files of the SDK, each clause of a rule is on a line of its own, and the rules
+are indented under the `WITH` clause.
 
 *Restrictions*
 
@@ -210,7 +210,12 @@ elements of the notice that meet it. For example, the SDK node `ND-BuyerReviewCo
   in the notice, whatever its code, and also when the code is missing.
 
 In the rules, EFX reads the fields and nodes as without `EVERY`. `EVERY` leaves out only the condition of the SDK
-definition of the context: a predicate written in the `WITH` clause still applies.
+definition of the context itself: the conditions of the nodes above it still apply, and so does a predicate written in
+the `WITH` clause. For example, `ND-LotAwardWeightCriterionParameter` and `ND-LotsGroupAwardWeightCriterionParameter`
+are both elements `efac:AwardCriterionParameter` whose parameter code is from the codelist `number-weight`, the first in
+a lot and the second in a group of lots. `WITH EVERY ND-LotAwardWeightCriterionParameter` checks every element
+`efac:AwardCriterionParameter` in a lot, whatever the codelist of its parameter code (`number-weight`, `number-fixed` or
+`number-threshold`), but none in a group of lots.
 
 You use `EVERY` where a rule must also apply to the elements that do not meet the condition of the SDK definition,
 for example an element whose code is missing.
@@ -227,7 +232,7 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaratio
 * The context is a field or a node: `WITH / …` is an error. For the root of the notice, write `ND-Root`.
 * You must declare a variable before you use it. Its name must differ from the names of the other variables of the
   `WITH` clause, of the stage variables of the stage, and of the global variables.
-* In a `WITH` clause, you can call a dynamic function only as the value of a dynamic variable.
+* In a `WITH` clause, you can call a dynamic function only as the value of a dynamic variable declaration.
 
 *Examples*
 

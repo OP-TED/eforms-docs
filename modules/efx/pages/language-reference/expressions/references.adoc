@@ -1,8 +1,9 @@
 = References
 :page-toclevels: 1
 
-An expression reads the data of the notice through references. A field reference gives the value of a field, a node
-reference points to a group of fields, and an attribute reference gives an attribute of a field. A reference is read
+An expression reads the data of the notice through references. A field reference gives the value or values of a
+field, a node reference points to one or more occurrences of a node, and an attribute reference gives an attribute of
+one or more occurrences of a field. A reference is read
 from the context, unless it starts with a slash or follows a context override (`::`). A predicate after a reference
 keeps only the occurrences that meet a condition, and an index selects one occurrence (see
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). Properties, which you write after a colon,
@@ -26,22 +27,23 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[I
 <condition>:: optional. A condition that keeps some of the occurrences of the field (see <<expr-predicate>>).
 <position>:: optional. The position of the one occurrence to select (see
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). Predicates and an index can follow each
-other.
+other, and each can appear more than once.
 
 A field reference is read from the context: EFX finds the occurrences of the field from there, and reads the value of
 each. A reference can also start from the root of the notice (see <<expr-absolute-reference>>) or from the occurrence
-that a context variable holds (see <<expr-context-override>>).
+that a context variable holds (see <<expr-context-override>>). When a reference gives several values, they come in
+the order in which they appear in the notice (document order).
 
 The value has the EFX data type that corresponds to the type of the field (see
 xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[Field types and their EFX data types]).
-EFX converts the content of the field to that type: a number field gives a number, a date field gives a date, and so
-on. For a text, EFX removes the spaces at the start and end, and replaces each run of spaces, tabs or line breaks
+EFX converts the content of the field to that type: a number field gives a number, a date field gives a date, and so on.
+For a text value, EFX removes the spaces at the start and end, and replaces each run of spaces, tabs or line breaks
 inside it with a single space. To read the content exactly as it is written in the notice, use the
 <<expr-raw-value,raw value>>.
 
 Whether a field reference gives a single value (scalar) or a sequence depends on where you write it. It gives a
 sequence when the field can occur more than once from the context: because the field itself is repeatable, because it
-is a multilingual text, or because there is a repeatable node between the context and the field (see
+is multilingual, or because there is a repeatable node between the context and the field (see
 xref:efx:language-reference/foundations/notice-data.adoc#data-repeatability[Repeatability]). When the context is the
 field itself, a reference to that field gives the value of the current occurrence.
 
@@ -86,8 +88,8 @@ A multilingual field gives one value for each language, so you test it with `in`
 [NOTE,caption="EFX-1"]
 EFX-1 also accepted references with an XPath axis, such as `preceding::BT-…`, and references to a field of another
 notice, written `notice(…)/BT-…`. EFX-2 does not. In EFX-1 templates, a multilingual field was displayed in the
-preferred language automatically. In EFX-2, the reference gives the texts in all languages, and the template selects
-one, for example with <<expr-preferred-language-property,`:preferredLanguageText`>>.
+preferred language automatically. In EFX-2, the reference gives the text values in all languages, and the template
+selects one, for example with <<expr-preferred-language-property,`:preferredLanguageText`>>.
 
 *See also:* <<expr-predicate>>, <<expr-field-property>>,
 xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]
@@ -107,7 +109,8 @@ A node reference points to the occurrences of a node, which groups related field
 <node-identifier>:: the identifier of a node defined in the SDK, for example `ND-SubNode`.
 <condition>:: optional. A condition that keeps some of the occurrences of the node (see <<expr-predicate>>).
 <position>:: optional. The position of the one occurrence to select (see
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]).
+xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). Predicates and an index can follow each
+other, and each can appear more than once. The occurrences come in document order.
 
 A node has no value of its own. You use a node reference where EFX needs a place in the notice, not a value:
 
@@ -164,7 +167,7 @@ EFX-1 accepted only field and attribute references in presence conditions, and c
 == Attribute reference
 
 An attribute reference reads an XML attribute of a field, such as the codelist name of a code or the language of a
-multilingual text.
+multilingual field.
 
 .Syntax
 ----
@@ -176,9 +179,9 @@ slash, or follow a context override.
 <attribute-name>:: the name of the attribute as it is written in the notice, for example `listName` or `languageID`,
 directly after `@`, without a space.
 
-EFX reads the attribute on each occurrence that the field reference gives. Its value is always a text. To calculate
-with it, convert it first, for example with `number(…)`. The reference gives a single value or a sequence by the same
-rules as the field reference before it.
+EFX reads the attribute on each occurrence that the field reference gives. Its value is always a text value. To
+calculate with it, convert it first, for example with `number(…)`. The reference gives a single value or a sequence by
+the same rules as the field reference before it.
 
 The SDK defines some attributes as fields of their own (see
 xref:efx:language-reference/foundations/notice-data.adoc#data-attribute[Attribute]), and you can also read them with a
@@ -200,7 +203,7 @@ BT-00-Code/@listName == 'authority-activity'
 ----
 'ENG' in BT-00-Text-Multilingual/@languageID
 ----
-The language of each text of a multilingual field is an attribute, so there is one value for each language.
+The language of each text value of a multilingual field is an attribute, so there is one value for each language.
 
 [source,efx]
 ----
@@ -231,7 +234,7 @@ the right starting point:
 * to compare a value with all the values of a field in the notice.
 
 An absolute field reference gives a single value or a sequence in the same way as the same reference from `ND-Root`:
-it gives a sequence when the field is repeatable, is a multilingual text, or is below a repeatable node.
+it gives a sequence when the field is repeatable, is multilingual, or is below a repeatable node.
 
 An absolute reference cannot come after `::` in a context override. A property, such as `:rawValue`, can follow it
 (see <<expr-raw-value>>).
@@ -285,9 +288,10 @@ condition is true, and leaves out the others.
 
 Inside the brackets, the context is the occurrence that is being tested, and the references in the condition are read
 from it. In `BT-13-Text[BT-13-Number > 0]`, for example, the number is read in the same occurrence of
-`ND-RepeatableInSubNode` as the text that is being tested. A reference to the filtered field itself gives the value of the occurrence being tested. To
-read data from somewhere else, use an <<expr-absolute-reference,absolute reference>>, a variable, or a
-<<expr-context-override,context override>> with a context variable.
+`ND-RepeatableInSubNode` as the text value that is being tested. A reference to the filtered field itself gives the
+value of the occurrence being tested. To read data from somewhere else, use an
+<<expr-absolute-reference,absolute reference>>, a variable, or a <<expr-context-override,context override>> with a
+context variable.
 
 A predicate does not change whether a reference gives a single value or a sequence: it only removes occurrences. A
 reference to a repeatable field with a predicate is still a sequence. To select one occurrence, use an
@@ -336,7 +340,7 @@ In the predicate, `BT-00-Repeatable-Text` is the value of the occurrence that is
 ----
 WITH ND-Root COMPUTE count(BT-13-Text[BT-13-Number > 0][BT-13-Indicator == TRUE])
 ----
-Two predicates: the texts whose number is positive and whose indicator is true.
+Two predicates: the text values whose number is positive and whose indicator is true.
 
 [source,efx]
 ----
@@ -467,8 +471,8 @@ language, or the moment that it records together with its paired date or time fi
 | `isWithheld` | whether the field is still withheld | indicator | <<expr-privacy-property>>
 | `isDisclosed` | whether the field was withheld and its value has since been disclosed | indicator | <<expr-privacy-property>>
 | `isMasked` | whether the notice withheld the field and holds its masking value | indicator | <<expr-privacy-property>>
-| `preferredLanguage` | the language of the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
-| `preferredLanguageText` | the preferred text of a multilingual field (templates only) | text | <<expr-preferred-language-property>>
+| `preferredLanguage` | the language of the text value chosen from a multilingual field (templates only) | text | <<expr-preferred-language-property>>
+| `preferredLanguageText` | the text value chosen from a multilingual field (templates only) | text | <<expr-preferred-language-property>>
 | `dateTime` | the moment that a date field and its paired time field record, as one value | date-time | <<expr-date-time-property>>
 |===
 
@@ -506,7 +510,7 @@ these fields without naming them:
 
 `publicationDate`:: the date from which the field can be published. Type date.
 `justificationCode`:: the code of the justification for withholding the field. Type text.
-`justificationDescription`:: the description of the justification. It is a multilingual text, so it gives one value
+`justificationDescription`:: the description of the justification. It is a multilingual field, so it gives one value
 for each language.
 
 A linked property works like a field reference to the linked field. The linked fields are fields of the notice itself,
@@ -567,7 +571,7 @@ date from which the information can be published, if it gives one (see xref:sche
 publication of information]). Each field that can be withheld belongs to a group of the codelist
 `undisclosed-data-group`, and its privacy code is the code of that group. Until the value of a withheld field is
 disclosed, the notice holds a _masking value_ in its place. The SDK defines one for each data type, for example
-`unpublished` for texts and codes, `-1` for numbers and `1970-01-01Z` for dates.
+`unpublished` for text values and codes, `-1` for numbers and `1970-01-01Z` for dates.
 
 The properties give the following:
 
@@ -644,7 +648,8 @@ A rule that allows a masking value only while the field is withheld.
 ----
 WITH ND-Root COMPUTE BT-00-Text-In-Repeatable-Node[BT-00-Number-In-Repeatable-Node > 0]:isMasked
 ----
-`TRUE` when the notice withheld the text and any text in a node with a positive number holds the masking value.
+`TRUE` when the notice withheld the field and any of its values in a node with a positive number holds the masking
+value.
 
 [source,efx]
 ----
@@ -671,7 +676,7 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields
 [[expr-preferred-language-property]]
 == Preferred language property
 
-The preferred language properties select one of the texts of a multilingual field, for display in a template.
+The preferred language properties select one of the text values of a multilingual field, for display in a template.
 
 .Syntax
 ----
@@ -682,8 +687,8 @@ The preferred language properties select one of the texts of a multilingual fiel
 <field-reference>:: a reference to a multilingual text field. It can start with a slash, have predicates and an
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[index], and follow a context override.
 
-`preferredLanguage`:: the language code of the preferred text, for example `ENG`. Type text.
-`preferredLanguageText`:: the preferred text itself. Type text.
+`preferredLanguage`:: the language code of the text value chosen, for example `ENG`. Type text.
+`preferredLanguageText`:: the text value chosen. Type text.
 
 A multilingual field holds the same text in several languages, and a template usually displays only one of them. These
 properties choose the text in the preferred language. They do the same as the functions
@@ -710,14 +715,15 @@ WITH ND-RepeatableInSubNode DISPLAY ${BT-13-TextMultilingual:preferredLanguageTe
 
 [NOTE,caption="EFX-1"]
 EFX-1 templates displayed multilingual fields in the preferred language automatically. In EFX-2, the template chooses:
-these properties or functions select the preferred text, and the field reference alone gives all the texts.
+these properties or functions select the text value in the preferred language, and the field reference alone gives
+all the text values.
 
 *See also:* <<expr-field-property>>
 
 [[expr-raw-value]]
 == Raw value
 
-The raw value of a field is its content exactly as written in the notice, as a text.
+The raw value of a field is its content exactly as written in the notice, as a text value.
 
 .Syntax
 ----
@@ -727,11 +733,11 @@ The raw value of a field is its content exactly as written in the notice, as a t
 <field-reference>:: a reference to a field. It can start with a slash, have predicates and an
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[index], and follow a context override.
 
-A field reference converts the content of the field to the data type of the field and, for a text, removes the extra
-spaces (see <<expr-field-reference>>). The raw value skips this conversion: it is always a text, and it is the content
-as written, spaces included. For a number field, it is the number as written, for example `12.50`. For a duration
-field, it is the number written in the notice, without its unit. To calculate with a raw value, convert it first, for
-example with `number(…)`.
+A field reference converts the content of the field to the data type of the field and, for a text value, removes the
+extra spaces (see <<expr-field-reference>>). The raw value skips this conversion: it is always a text value, and it is
+the content as written, spaces included. For a number field, it is the number as written, for example `12.50`. For a
+duration field, it is the number written in the notice, without its unit. To calculate with a raw value, convert it
+first, for example with `number(…)`.
 
 Use the raw value to check how a value is written, to compare identifiers exactly as they are written in the notice,
 or to apply a text function to a field of another type.
@@ -842,7 +848,7 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-ti
 [[expr-codelist-reference]]
 == Codelist reference
 
-A codelist reference gives all the codes of a codelist, as a sequence of texts.
+A codelist reference gives all the codes of a codelist, as a sequence of text values.
 
 .Syntax
 ----
@@ -854,7 +860,7 @@ A codelist reference gives all the codes of a codelist, as a sequence of texts.
 
 The codes come from the SDK when the expression is translated, so the sequence does not depend on the content of the
 notice. You mostly use a codelist reference with `in` and `not in`, to check that a code belongs to a codelist, but you
-can use it wherever a sequence of texts is expected.
+can use it wherever a sequence of text values is expected.
 
 Although you write `+[...<codelist-identifier>]+` in square brackets, it is not a
 xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[sequence literal]: you cannot write

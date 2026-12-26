@@ -1,12 +1,11 @@
 = Template-only functions
 :page-toclevels: 1
 
-Some built-in functions prepare values for human readers. They format numbers (`format-number`), format dates, times
-and date-times (`format-short`, `format-medium`, `format-long`), and select the language version of a multilingual
-text (`preferred-language`, `preferred-language-text`). Their result depends on the visualisation of the notice: its
-language, its number format and its order of preferred languages. So you can use them only in template files, which
-display a notice. To select the language, they use functions that the visualisation provides when it displays the
-notice.
+Some built-in functions prepare values for human readers. They format numbers (`format-number`), format dates, times and
+date-times (`format-short`, `format-medium`, `format-long`), and select the language version of a multilingual field
+(`preferred-language`, `preferred-language-text`). Their result depends on the settings of the visualisation: the
+display language, the number format and the order of preferred languages. The application that displays the notice
+provides these settings. So you can use these functions only in template files, which display a notice.
 
 In a single expression or in a rules file, these functions are errors, which the translator reports when it
 translates the expression or the rules file. In a template file, you can use them in any expression: in expression
@@ -45,7 +44,7 @@ halfway between two possible results, it takes the one whose last digit is even:
 gives `0.12`, and `0.135` gives `0.14`. An expression block with a number of decimal places rounds such a number up
 instead (see
 xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]). A number that is NaN, or
-that has no value, gives the text `NaN`.
+that has no value, gives the text value `NaN`.
 
 You always write the picture with the full stop as decimal separator and the comma as grouping separator. The reader
 sees the separators of the visualisation. For example, with the settings of the Publications Office, `+#,##0.00+`
@@ -280,8 +279,8 @@ preferred-language(<field>) → text
 <field>:: a reference to a multilingual text field, optionally with a
 xref:efx:language-reference/expressions/references.adoc#expr-predicate[predicate].
 
-A multilingual text field has one value for each language in which the text is given. The function looks for a value
-in each of the following languages, in this order, and stops at the first language that it finds:
+A multilingual text field has one text value for each language of the field. The function looks for a value in each of
+the following languages, in this order, and stops at the first language that it finds:
 
 . the language of the visualisation;
 . the language of the notice;

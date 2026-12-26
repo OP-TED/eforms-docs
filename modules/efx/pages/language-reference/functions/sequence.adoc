@@ -8,14 +8,14 @@ Sequence functions work on sequences of values. With them, you can:
 * combine two sequences as sets (`value-union`, `value-intersect`, `value-except`);
 * change the order of a sequence, or take a part of it (`sort`, `reverse`, `subsequence`);
 * find the position of a value (`index-of`);
-* build a sequence from a text (`split`).
+* build a sequence from a text value (`split`).
 
-You can give a sequence in any of the usual ways: a reference to a field that can have several values from the
-context, a xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[sequence literal] such as
-`+['a', 'b']+`, an xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[iteration], a variable that
-holds a sequence, or the result of another sequence function. A single value is also accepted, as a sequence of one
-value. All the values of a sequence have the same type. A function that returns a sequence returns a sequence of the
-same type as its argument. The functions that take two sequences require both to have the same type.
+You can give a sequence in any of the usual ways: a reference to a field that can have several values from the context,
+a xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[sequence literal] such as `+['a', 'b']+`,
+an xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[iteration], a variable that holds a sequence,
+or the result of another sequence function. A single value is also accepted, as a sequence of one value. All the values
+of a sequence must have the same type. A function that returns a sequence returns a sequence of the same type as its
+argument. The functions that take two sequences require both to have the same type.
 
 Other functions and operators work on sequences too:
 
@@ -33,7 +33,7 @@ Other functions and operators work on sequences too:
 * the xref:efx:language-reference/expressions/sequences.adoc#expr-index[index].
 
 Several functions compare values: `count-duplicates`, `distinct-values`, `get-duplicates`, `value-union`,
-`value-intersect`, `value-except`, `sort` and `index-of`. They compare texts exactly, so upper-case and lower-case
+`value-intersect`, `value-except`, `sort` and `index-of`. They compare text values exactly, so upper-case and lower-case
 letters are different. They compare numbers by value, so `2` and `2.0` are equal.
 
 [[fn-count]]
@@ -51,8 +51,8 @@ count(<node-reference>) → number
 <node-reference>:: a reference to a node, which can be absolute, have predicates and an index, or follow a context
 override.
 
-The result is the number of values, duplicates included. An empty sequence gives `0`. A field that has at most one
-value from the current context gives `0` or `1`, and so does any other single value. A multilingual text field has
+The result is the number of values, duplicates included. An empty sequence gives `0`. A field that has at most one value
+from the current context gives `0` or `1`. A single value, such as a literal, gives `1`. A multilingual text field has
 one value for each language.
 
 With a node reference, the result is the number of occurrences of the node found from the context.
@@ -211,7 +211,7 @@ values in the result is not defined.
 
 *Restrictions*
 
-* Both sequences must have the same type. A sequence of texts with a sequence of numbers is an error.
+* Both sequences must have the same type. A sequence of text values with a sequence of numbers is an error.
 
 *Examples*
 
@@ -327,9 +327,9 @@ sort(<sequence>) → sequence
 `sort` puts the values in ascending order, and keeps the duplicates. The order depends on the type:
 
 * Numbers: by value.
-* Texts: character by character, by the Unicode code of each character. This is not the alphabetical order of any
+* Text values: character by character, by the Unicode code of each character. This is not the alphabetical order of any
   language. Digits come before upper-case letters, upper-case letters before lower-case letters, and accented letters
-  after `z`. The text `+'10'+` comes before `+'9'+`.
+  after `z`. The text value `+'10'+` comes before `+'9'+`.
 * Indicators: `FALSE` comes before `TRUE`.
 * Dates, times and date-times: from the earliest to the latest.
 * Durations: from the shortest to the longest.
@@ -449,10 +449,10 @@ index-of(<sequence>, <value>) → number
 <sequence>:: sequence of text, number, indicator, date, time, date-time or duration values.
 <value>:: a single value of the same type as the values of `<sequence>`.
 
-The result is the position, counting from 1, of the first value of `<sequence>` that is equal to `<value>`. If no
-value is equal, the result has no value. Note the difference from the function
-xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring], which looks inside a text,
-and returns `0` in that case.
+The result is the position, counting from 1, of the first value of `<sequence>` that is equal to `<value>`. If no value
+is equal, the result has no value. Note the difference from the function
+xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-substring], which looks inside a text
+value, and returns `0` in that case.
 
 *Restrictions*
 
@@ -484,26 +484,26 @@ xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-s
 [[fn-split]]
 == split
 
-Splits a text into a sequence of texts at each occurrence of a delimiter.
+Splits a text value into a sequence of text values at each occurrence of a delimiter.
 
 .Syntax
 ----
 split(<text>, <delimiter>) → text*
 ----
 
-<text>:: text. The text to split.
-<delimiter>:: text. The text that separates the parts. `split` looks for it exactly, character by character: no
+<text>:: text. The text value to split.
+<delimiter>:: text. The text value that separates the parts. `split` looks for it exactly, character by character: no
 character has a special meaning.
 
-The result is the sequence of the parts of `<text>` between the occurrences of `<delimiter>`, in order. The
-delimiters are not part of the result. Two delimiters in a row give an empty text between them. A delimiter at the
-start or at the end of the text gives an empty text at the start or at the end of the sequence. A text that does not
-contain the delimiter gives a sequence with that text alone. An empty text, or a text without value, gives an empty
-sequence.
+The result is the sequence of the parts of `<text>` between the occurrences of `<delimiter>`, in order. The delimiters
+are not part of the result. Two delimiters in a row give an empty text value between them. A delimiter at the start or
+at the end of the text value gives an empty text value at the start or at the end of the sequence. A text value that
+does not contain the delimiter gives a sequence with that text value alone. An empty text value, or a missing text
+value, gives an empty sequence.
 
 *Restrictions*
 
-* `<delimiter>` cannot be an empty text. An empty delimiter causes an error when the expression is evaluated.
+* `<delimiter>` cannot be an empty text value. An empty delimiter causes an error when the expression is evaluated.
 
 *Examples*
 
@@ -511,13 +511,13 @@ sequence.
 ----
 split('a,b,,c', ',')
 ----
-Gives the four texts `a`, `b`, an empty text and `c`.
+Gives the four text values `a`, `b`, an empty text value and `c`.
 
 [source,efx]
 ----
 count(split(BT-00-Text, ';'))
 ----
-The number of parts of a text separated by semicolons.
+The number of parts of a text value separated by semicolons.
 
 [source,efx]
 ----
