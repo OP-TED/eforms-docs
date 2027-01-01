@@ -13,6 +13,12 @@ that the rules of the rule-set share.
 A rule-set is a group of rules that the validation evaluates in the same context. It starts with a `WITH` clause,
 followed by one or more rules.
 
+.Grammar
+[source,antlr]
+----
+ruleSet: withClause rules | withClause conditionalRules fallbackRule;
+----
+
 .Syntax
 ----
 <with-clause> <rule> …
@@ -147,6 +153,12 @@ EFX-1 had no rule-sets. In the Schematron files of SDK 1, the rules were grouped
 
 The `WITH` clause sets the context of a rule-set and can declare variables for the rules of the rule-set.
 
+.Grammar
+[source,antlr]
+----
+withClause: WITH EVERY? contextDeclarationBlock;
+----
+
 .Syntax
 ----
 WITH <context>
@@ -158,13 +170,10 @@ WITH EVERY <variable>, …, <context>, <variable>, …
 ----
 
 <context>:: the context of the rule-set. It is one of the following:
-* a field reference or a node reference, which can be absolute and can have predicates and an index (see
-xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference],
-xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node reference],
-xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate] and
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]);
-* a context variable, `context:$<variable-name> = <reference>`, where `<reference>` is a field reference or a node
-reference (see xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[Context variable]).
+* a reference to a field or a node in either notation, optionally with
+  xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifiers]
+* a xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[context variable]
+  declaration, `context:$<variable-name> = <reference>`, which gives the occurrence a name
 <variable>:: optional. A variable written without `LET` and without a semicolon at the end:
 `<type>:$<variable-name> = <expression>` (see
 xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]), or
@@ -173,14 +182,15 @@ xref:efx:language-reference/expressions/variables.adoc#expr-dynamic-variable[Dyn
 the variables from each other and from the context.
 `EVERY`:: optional. Applies the rules to every XML element of the kind of the context (see below).
 
-The context sets the occurrences for which the validation evaluates the rules of the rule-set. A node context matches
-every occurrence of the node in the notice, and a field context every occurrence of the field. A predicate limits the
-context to the occurrences for which the predicate is true. In the rules, EFX reads field and node references from
-the occurrence under evaluation (see
+EFX evaluates the rules once for each selected occurrence. For example, `WITH Lot` selects
+the lots of the notice. `WITH Lot[of 'LOT-0001']` selects only the lot with that identifier.
+`WITH BuyerOrganisation` selects only organisations that are buyers. Each rule reads relative
+references from the occurrence under evaluation (see
 xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]).
 
-A rule-set has no context around it. So, in a `WITH` clause, a relative and an absolute reference point to the same
-occurrences: `WITH ND-SubNode` and `WITH /ND-SubNode` mean the same. You write the root of the notice as `ND-Root`.
+EFX reads the `WITH` clause of a rule-set from the root of the notice. A relative and an absolute reference
+therefore select the same occurrences. For example, `WITH ND-SubNode` and `WITH /ND-SubNode` mean the same.
+To select the root, write `WITH ND-Root` or `WITH notice`.
 
 A context variable gives a name to the occurrence under evaluation, so that the rules can refer to it by that name.
 You need this, for example, inside a predicate, where the context changes (see
@@ -229,7 +239,7 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaratio
 *Restrictions*
 
 * A `WITH` clause declares exactly one context.
-* The context is a field or a node: `WITH / …` is an error. For the root of the notice, write `ND-Root`.
+* A slash alone cannot supply a context. For the root of the notice, write `ND-Root` or `notice`.
 * You must declare a variable before you use it. Its name must differ from the names of the other variables of the
   `WITH` clause, of the stage variables of the stage, and of the global variables.
 * In a `WITH` clause, you can call a dynamic function only as the value of a dynamic variable declaration.

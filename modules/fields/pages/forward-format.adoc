@@ -1,0 +1,383 @@
+= Forward format
+
+In the forward format, the SDK provides the field metadata in six JSON files in `fields/fwd/`.
+SDK 2 introduces this format in preparation for SDK 3, when these files are intended to become
+the field repository. The name `fwd` stands for forward compatibility.
+
+The definitions in this folder describe the notice in two ways. Fields and nodes locate
+information in the XML. Business entities describe the subjects of that information and how
+they are related. For example, the XML structure tells you where the names of organisations
+are recorded. The entity model tells you which of those names belongs to a particular buyer.
+
+== Files in `fields/fwd/`
+
+Each file contains a JSON object. The second column gives the name of the array to read in that
+object. Use identifiers to join the records across files. The position of a record in an array
+does not identify it.
+
+[cols="2,1,3"]
+|===
+| File | Array | What it describes
+
+| `fields.json` | `fields`
+| The <<field-properties,fields>>, their locations and their constraints.
+
+| `nodes.json` | `nodes`
+| The xref:fields:xml-structure.adoc[nodes] that group fields in the notice.
+
+| `data-types.json` | `dataTypes`
+| The <<data-types,types>> used by the fields.
+
+| `business-entity-hierarchy.json` | `hierarchy`
+| The xref:fields:business-entities.adoc#hierarchy[entities] and their base entities.
+
+| `business-entity-properties.json` | `properties`
+| The xref:fields:business-entities.adoc#properties[properties] available on each type.
+
+| `business-entity-composition.json` | `properties`
+| The xref:fields:business-entities.adoc#composition[composition] of the notice, starting at
+the entity named by the top-level `id`. Properties of contained entities are nested here.
+|===
+
+== How the definitions fit together
+
+Consider the identifier of a lot. A form refers to the field by its identifier `BT-137-Lot`.
+Find the entry with this `id` in `fields.json`.
+
+. Its `parentNodeId` is `ND-Lot`. The entry with this `id` in `nodes.json` describes the
+  place in the XML where a lot occurs. Within each lot the identifier is in `cbc:ID`.
+. Its `type` is `id`. The entry with this `type` in `data-types.json` describes the value
+  and its supplementary attribute, `schemeName`.
+. Its `identifiedBusinessEntityId` is `Lot`. The entry for `Lot` in the entity hierarchy
+  names `BT-137-Lot` as the field that identifies a lot.
+
+You can also start with the question “What is the identifier of this lot?” The property
+definitions tell you that `Lot` has an `identifier` property. The composition maps the property
+of a lot in this notice to `BT-137-Lot`. See
+xref:fields:business-entities.adoc#composition[Composition of the notice] for the records
+that make this connection.
+
+[#nodes]
+=== Nodes
+
+The `nodes` array contains one definition per node. A node groups the fields and other nodes
+that belong together in the XML. Each node except `ND-Root` has a `parentId`. When a node
+repeats, each occurrence can contain its own values for the same fields. For the meaning
+of each property and an example of a path from the root to a field, see
+xref:fields:xml-structure.adoc[XML structure].
+
+[#entities]
+=== Business entities
+
+The xref:fields:business-entity-model.adoc[business entity model] describes how the information
+about a lot, a buyer or another subject of the notice fits together.
+
+The entity hierarchy records which types inherit from others. The property definitions tell
+you which information belongs to each type, including what it inherits. The composition
+records the fields and nodes for each use of a property. Together they let you follow a
+relationship expressed by an identifier in another part of the notice.
+
+For example, a lot result contains the identifier of a lot. Its own identifier and the
+identifier of the lot are two different fields. The
+xref:fields:business-entities.adoc#references[reference to the lot] tells you how to reach
+the lot from the result. The three files are described in
+xref:fields:business-entities.adoc[Business entity metadata].
+
+[#field-properties]
+== Field properties
+
+The `fields` array of `fields/fwd/fields.json` contains one object per field. A property
+can be absent when it does not apply to a field. Here is the definition of the lot identifier
+with the constraints omitted.
+
+[source,json]
+----
+{
+  "id": "BT-137-Lot", // <1>
+  "parentNodeId": "ND-Lot", // <2>
+  "name": "Purpose Lot Identifier", // <3>
+  "btId": "BT-137", // <4>
+  "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cbc:ID", // <5>
+  "xpathRelative": "cbc:ID", // <6>
+  "xsdSequenceOrder": [ // <7>
+    {
+      "cbc:ID": 2
+    }
+  ],
+  "type": "id", // <8>
+  "attributes": [ // <9>
+    "BT-137-Lot-Scheme"
+  ],
+  "identifiedBusinessEntityId": "Lot", // <10>
+  "legalType": "IDENTIFIER", // <11>
+  "repeatable": false // <12>
+}
+----
+<1> `id` identifies the field. The same definition applies to every occurrence of the field.
+<2> `parentNodeId` identifies the node that contains the field, here the lot node.
+<3> `name` describes the field for readers of the file. The xref:translations:index.adoc[translations] supply
+    its label in each language.
+<4> `btId` identifies the business term represented by the field in this context.
+<5> `xpathAbsolute` locates the field from the document root.
+<6> `xpathRelative` locates the field within one occurrence of the parent node.
+<7> `xsdSequenceOrder` gives the position of each element of the relative path in the XML schema sequence.
+<8> `type` names the <<data-types,technical data type>> of the field.
+<9> `attributes` lists the fields that represent attributes of this XML element.
+<10> `identifiedBusinessEntityId` names the entity whose instances this field identifies.
+<11> `legalType` is the type of the business term in the eForms Regulation.
+<12> `repeatable` indicates whether this field can occur more than once in the same parent node.
+
+=== Identity and location
+
+Several fields can represent the same business term. Use `id` to find the field you need.
+In the example, the relative path `cbc:ID` gives the identifier of one lot. The lot node
+can repeat, although the identifier occurs at most once in each lot.
+
+[#xsdSequenceOrder]
+The array `xsdSequenceOrder` has one entry for each XML element in `xpathRelative`.
+See xref:fields:xml-structure.adoc#sequence[Order of elements].
+
+A field and an attribute of that field can share a legal type but have different technical
+types. Where present, `maxLength` gives the maximum number of characters in the field value.
+
+=== Relationships between fields
+
+`attributes`, `attributeOf` and `attributeName`::
+The identifiers in `attributes` lead to fields that describe XML attributes on the same element.
+For example, `BT-137-Lot-Scheme` has `attributeOf` equal to `BT-137-Lot` and `attributeName`
+equal to `schemeName`. The link works in both directions.
+
+`timeFieldId` and `dateFieldId`::
+The two fields that record one point in time refer to each other. For instance, the notice
+dispatch date `BT-05(a)-notice` names its time field `BT-05(b)-notice` in `timeFieldId`.
+The time field names the date field in `dateFieldId`. In EFX you can read them together with
+xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[`:dateTime`].
+
+`identifiedBusinessEntityId` and `referencedBusinessEntityIds`::
+An identifier field names the entity type it identifies. A reference field lists the possible
+types of its targets. For example, `BT-137-Lot` identifies a `Lot` and `BT-13713-LotResult`
+refers to a `Lot`. Both can hold the value `LOT-0002`. Only the first defines the identifier.
+See xref:fields:business-entities.adoc#references[References between entities].
+
+=== Calculated values
+
+A `calculatedValue` is an EFX-2 expression that gives the value with which an application can
+fill the field. For example, the `schemeName` of the identifier of a lot has a fixed value.
+The following extract identifies the field and the expression that supplies its value.
+
+[source,json]
+----
+{
+  "id": "BT-137-Lot-Scheme", // <1>
+  "calculatedValue": "WITH ND-Root COMPUTE 'Lot'" // <2>
+}
+----
+<1> The field represents the `schemeName` attribute of the lot identifier.
+<2> The expression returns the text value `Lot` for the attribute.
+
+The same form also works for values that change. For instance, `BT-05(a)-notice` uses
+`WITH ND-Root COMPUTE current-date()`. The expression supplies a value. Whether the field
+is required is a separate question, answered by its constraints.
+
+[#constraints]
+=== Dynamic properties
+
+Some properties depend on the notice subtype or on other data in the notice. Each such property
+has a default `value` and a `severity`. The optional `constraints` array gives the cases in which
+a different value applies.
+
+[cols="1,3"]
+|===
+| Property | Meaning of `value`
+
+| `mandatory`, `forbidden` | Whether the field must be present or must be absent, respectively.
+| `codelist` | An object giving the `id` of a xref:codelists:index.adoc[codelist] and its `type`,
+`flat` or `hierarchical`. A constraint can select a tailored list for a notice subtype.
+| `pattern` | A regular expression the value must match.
+| `numericRange` | An object giving the bounds of a number in `minNumber` and `maxNumber`.
+| `assert` | An EFX expression that must be true. Several assertions can apply to the same field.
+|===
+
+A forbidden field must be absent, even if a mandatory constraint would otherwise apply.
+An optional field with no value is omitted from the notice. The lower and upper bounds of a
+numeric range are inclusive. An absent bound leaves that end of the range open.
+
+==== A conditional requirement
+
+Here is the `mandatory` property of `BT-644-Lot`, the prize value.
+
+[source,json]
+----
+{
+  "mandatory": {
+    "value": false, // <1>
+    "severity": "ERROR", // <2>
+    "constraints": [ // <3>
+      {
+        "noticeTypes": [ // <4>
+          "23",
+          "24"
+        ],
+        "condition": "WITH ND-Lot COMPUTE BT-41-Lot != TRUE", // <5>
+        "value": true, // <6>
+        "severity": "ERROR"
+      }
+    ]
+  }
+}
+----
+<1> The default is `false`. A prize value is optional unless a constraint requires it.
+<2> A failure to meet the requirement is an error.
+<3> The `constraints` array lists the cases in which the requirement changes.
+<4> `noticeTypes` restricts this constraint to the two listed subtypes. Their identifiers are strings.
+<5> The `condition` is an EFX test evaluated for each lot.
+<6> Where the condition holds, `true` makes the prize value mandatory.
+
+The prize value is mandatory only for lots in which the condition holds in a notice of
+subtype `23` or `24`. Elsewhere the default applies.
+
+A constraint without `noticeTypes` applies to all subtypes. A constraint without `condition`
+needs no further test. Where both are present both tests must succeed. The severity indicates
+whether failing the check is an error (`ERROR`) or a warning (`WARN`).
+
+To find which other checks can be affected by a change to `BT-41-Lot`, see the
+xref:schematrons:validation.adoc#dependencies[dependency index] in the `validation` folder.
+
+==== A code from a tailored list
+
+The `codelist` property of `BT-507-Business` illustrates the difference between the list
+that restricts the allowed codes and the name recorded in the XML.
+
+[source,json]
+----
+{
+  "codelist": {
+    "value": {
+      "id": "nuts-lvl3", // <1>
+      "type": "flat", // <2>
+      "listName": "nuts" // <3>
+    },
+    "severity": "ERROR"
+  }
+}
+----
+<1> `id` identifies the list of permitted codes, in this case level 3 NUTS regions.
+<2> `type` indicates that the permitted codes form a flat list.
+<3> The XML attribute `listName` takes the value `nuts`.
+
+The supplementary field `BT-507-Business-List` supplies this value through `calculatedValue`.
+Where a list name is required and the codelist has no separate `listName`, its `id` supplies the name.
+
+==== An assertion
+
+For an assertion, distinguish the test that makes a constraint applicable from the test the
+data must pass. The latter is in `value`. For example, here is the `assert` property of
+`BT-27-Lot`.
+
+[source,json]
+----
+{
+  "assert": {
+    "value": "WITH ND-Root COMPUTE TRUE", // <1>
+    "severity": "ERROR",
+    "constraints": [
+      {
+        "value": "WITH BT-27-Lot COMPUTE not(BT-27-Lot < 0 )", // <2>
+        "severity": "ERROR", // <3>
+        "message": "rule|text|R-BE1-RTV" // <4>
+      }
+    ]
+  }
+}
+----
+<1> By default the assertion succeeds.
+<2> The assertion on the lot tests that the estimated value is not negative.
+<3> A negative amount results in an error.
+<4> `message` identifies the xref:translations:index.adoc[translation] of the validation message.
+
+For the complete set of checks on the notice, see
+xref:schematrons:validation.adoc[Validation rules].
+
+=== Syntax for conditions
+
+The EFX-2 xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[single expression]
+gives the context after `WITH` and the test after `COMPUTE`. The context determines which
+occurrences of other fields the test can see. For example, `WITH ND-Lot` gives the test the
+current lot, so each lot can give a different answer.
+
+[#disclosure-control]
+=== Withheld publication mechanism
+
+A field whose value can be xref:schema:withheld-publication.adoc[withheld from publication] has
+a `disclosureControl` object. Its `groupId` identifies the group of information to which the
+field belongs. For example, `BT-720-Tender`, the tender value, has the group `ten-valu`.
+
+Where withholding depends on the data, `withholdingCondition` gives the EFX test for the occurrence
+and `undisclosedFieldSelector` gives the EFX selector for the occurrences concerned. The fact
+that a field belongs to a group does not tell you whether a particular value has been withheld.
+
+The notice records the group in `BT-195-notice`, the justification description and code in
+`BT-196-notice` and `BT-197-notice`, and the publication date in `BT-198-notice`.
+For how a template handles these values, see
+xref:efx:language-reference/templates/undisclosed-fields.adoc[Undisclosed fields].
+
+[#data-types]
+== Field data types
+
+Use the `type` of a field to find its definition in the `dataTypes` array of
+`fields/fwd/data-types.json`. For example, the estimated value of a lot has type `amount`.
+
+[source,json]
+----
+{
+  "type": "amount", // <1>
+  "description": "Monetary value with currency", // <2>
+  "valueType": "decimal", // <3>
+  "maskingValue": "-1", // <4>
+  "displayTypes": [ // <5>
+    "TEXTBOX"
+  ],
+  "attribute": { // <6>
+    "name": "currencyID", // <7>
+    "description": "ISO 4217 currency code",
+    "type": "currency" // <8>
+  }
+}
+----
+<1> `type` is the name used in the field definitions.
+<2> `description` explains what the type represents.
+<3> `valueType` describes the value stored in the XML element, here a decimal number.
+<4> `maskingValue` gives the substitute for a withheld value of this type.
+<5> `displayTypes` lists the ways the value can be presented for input.
+<6> `attribute` describes the supplementary value needed to express an amount.
+<7> `name` gives the XML attribute name.
+<8> The `type` of the attribute refers to a separate entry in `dataTypes`.
+
+The number in the element and the currency in its attribute together express the amount.
+Look up `currency` in the same `dataTypes` array to find its `listName`, the identifier
+of the codelist.
+
+The `attributes` array on `BT-27-Lot` names `BT-27-Lot-Currency` as the field representing
+this attribute. The type of that field is `code`. The type `currency` on the supplementary
+attribute describes the particular kind of code.
+
+For how an expression reads the value, see the table of
+xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[EFX data types].
+
+[cols="1,2"]
+|===
+| Type | Content
+
+| `id`, `id-ref` | An identifier or a reference to one, with a scheme name.
+| `text`, `text-multilingual` | A text value, with a language identifier in the multilingual case.
+| `email`, `phone`, `url` | An email address, telephone number or URL.
+| `code`, `internal-code` | A code, with the identifier of its codelist.
+| `indicator` | A Boolean value.
+| `integer`, `number` | A whole number or a number that can have a fractional part.
+| `amount`, `measure`, `duration` | A number with a currency, a measurement unit or a duration unit.
+The number in a duration is an integer.
+| `date`, `zoned-date`, `time`, `zoned-time` | A date or time. The zoned forms include a time zone.
+| `date-time` | A date and time together. The SDK defines this type for use in expressions.
+| `currency`, `measurement-unit`, `duration-unit`, `language`
+| Types of supplementary attributes. Each names its codelist in `listName`.
+|===

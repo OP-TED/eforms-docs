@@ -10,6 +10,12 @@ and hyperlinks. White space between and inside the fragments stays. This page de
 
 A template displays its text as you write it.
 
+.Grammar
+[source,antlr]
+----
+textBlock: Whitespace | FreeText | OtherEscapeSequence | CharacterReference;
+----
+
 .Syntax
 ----
 <characters>
@@ -101,6 +107,12 @@ If template text written for EFX-1 contains them, you must adapt it.
 With character references, you write characters that have a special meaning in templates, or that are difficult
 to type. With escape sequences, you can write a backslash in template text.
 
+.Grammar
+[source,antlr]
+----
+specialCharacter: CharacterReference | OtherEscapeSequence;
+----
+
 .Syntax
 ----
 &<entity-name>;
@@ -164,6 +176,12 @@ Character references and escape sequences are new in EFX-2.
 
 `+\n+` in a template starts a new line in the displayed content, without starting a new template line.
 
+.Grammar
+[source,antlr]
+----
+lineBreak: NewLine;
+----
+
 .Syntax
 ----
 <fragment>\n<fragment>
@@ -196,10 +214,14 @@ Line breaks are new in EFX-2.
 
 [[tpl-expression-block]]
 == Expression block
-// EFX-37: the grammar also accepts an expression block written LET <expression>; in some positions (a single expression
-// in label blocks); decide whether it is part of the language (see TEDEFO-5361).
 
 An expression block displays the value of an EFX expression, formatted for the reader.
+
+.Grammar
+[source,antlr]
+----
+formattedExpressionBlock: '${' expression formatOptions? '}' | '$value';
+----
 
 .Syntax
 ----
@@ -208,7 +230,8 @@ ${<expression>|<format-option>}
 $value
 ----
 
-<expression>:: any EFX expression (see xref:efx:language-reference/expressions/expression-forms.adoc[Expression forms]).
+<expression>:: an EFX expression (see
+xref:efx:language-reference/expressions/expression-forms.adoc[EFX expressions and selectors]).
 <format-option>:: optional. How to format the value, after a vertical bar: one of the options described below.
 
 EFX evaluates the expression with the context of the template line, once for each occurrence that the context
@@ -234,9 +257,10 @@ xref:efx:language-reference/functions/numeric.adoc#fn-round[round]: `0.125` with
 `0.13`. Any other number is not rounded first: it has up to nine decimal places, as `format-number` gives them. The
 label of a unit always has the singular or plural form for the number displayed.
 
-When the block contains only a field identifier, as in `+${BT-00-Number}+`, the type of the field decides the
-formatting. When it contains any other expression, as in `+${BT-00-Number * 2}+`, the type of the result decides it.
-So a calculation with an amount is a number, without a unit.
+When the block displays a field, its definition supplies the formatting, unit and privacy settings.
+Both `+${BT-720-Tender}+` and `+${Tender.value}+` display the tender value with its currency.
+Parentheses around the reference, predicates and indexes preserve the field for formatting.
+A calculation such as `+${Tender.value * 2}+` in the context of a tender gives a number without a unit.
 
 When the block contains only a field that can be withheld from publication, or `$value` for such a field, the
 application that displays the notice also receives the privacy of the field, and can show that its value is not
@@ -244,7 +268,9 @@ disclosed. A calculation from the field is displayed as calculated. To show the 
 place, use `UNLESS MASKED` or `WHEN MASKED` (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]).
 
-*Format options.* A format option, after a vertical bar, chooses another formatting:
+*Format options.* A vertical bar introduces a format option. You can put spaces or tabs after the
+vertical bar and between the number of decimal places and `no-unit`. For example, `+|2 no-unit+`
+and `+|2no-unit+` give the same result.
 
 `<decimals>`:: a digit from `0` to `9`. A number, or the number of an amount, a measure or a duration, has exactly
 that number of decimal places. `+${BT-00-Number|2}+` displays the same as
@@ -273,7 +299,7 @@ are text: `$values` displays the value followed by `s`.
 * A unit is displayed only with a single value. So you can display the values of a repeatable amount, measure or
   duration field, or a sequence of durations, only with `no-unit`. From `ND-Root`, `+${BT-13-Duration}+` is an error,
   and `+${BT-13-Duration|no-unit}+` is accepted.
-* `$value` requires a field as the context of the template line. With a node as context, or without context, it is
+* `$value` requires a field as the context of the template line. With a node as context, including the root, it is
   an error. You cannot use it in a callable template. It takes no format option: in `+$value|2+`, the text `+|2+`
   appears after the value. Write `+${BT-00-Number|2}+` instead.
 * `$value` is a fragment of the template, not an expression. So you cannot use it inside an expression block, a label
@@ -337,45 +363,42 @@ A label block displays a label: wording from the translations of the SDK, in the
 displayed. You use labels for the names of fields, for headings and for any other wording that must appear in several
 languages.
 
+.Grammar
+[source,antlr]
+----
+labelBlock: '#{' labelId (';' expressionBlock)? '}' | '#value';
+----
+
 .Syntax
 ----
 #{<asset-type>|<label-type>|<asset-id>}
 #{<label-type>|<business-term-id>}
-#{<label-type>|<field-id>}
+#{<label-type>|<field-mention>}
 #{<label-type>}
-#{<field-id>}
+#{{<field-reference>}}
 #{${<label-identifier-expression>}}
-#{${<label-type-expression>}|<business-term-id>}
-#{${<label-type-expression>}|<field-id>}
 #{${<asset-type-expression>}|<label-type>|<asset-id>}
 #value
 ----
 
-Every form between `+#{+` and `}` can end with a pluraliser:
+Every braced label can take a pluraliser. For an indirect label the quantity follows the inner closing brace.
 
 ----
 #{<asset-type>|<label-type>|<asset-id>;${<quantity>}}
+#{{<field-reference>};${<quantity>}}
 ----
 
 <asset-type>:: the kind of asset that the label describes (see the table below), or an expression block that
 returns it. An asset is a part of the SDK that labels describe, such as a field or a codelist.
-<label-type>:: the kind of label (see the table below), or an expression block that returns it. In the form
-`+#{<label-type>}+`, you can use only the names of the table.
-<asset-id>:: the identifier of the asset that the label describes. It is one of the following:
-+
-* a business term identifier (`BT-00`);
-* a field identifier;
-* a name in lower case: lower-case letters, optionally followed by parts that start with `-` or `.` and contain
-  lower-case letters and digits, such as `main-activity.gen-pub`;
-* an expression block that returns a text value or a sequence of text values.
-<business-term-id>, <field-id>:: the identifier of a business term or of a field.
+<label-type>:: the kind of label. A full label can use a literal name or an expression block.
+Both short forms require one of the names in the label types table below.
+<asset-id>:: a mention, a literal identifier or an expression block that gives one or more text values.
+The asset type determines how EFX reads an identifier written directly (see below).
+<business-term-id>:: the identifier of a business term, for example `BT-00`.
+<field-mention>:: a xref:efx:language-reference/expressions/references.adoc#expr-mention[mention] of a field.
+<field-reference>:: a reference to a code, internal code or indicator field. It can select occurrences.
 <label-identifier-expression>:: an expression that returns a complete label identifier, as one text value.
-<label-type-expression>, <asset-type-expression>:: an expression that returns a label type or an asset type, as one
-text value. What an expression block written first gives depends on what follows it:
-+
-* when nothing follows it: the whole label identifier;
-* when one identifier follows it: the label type;
-* when a label type and an asset identifier follow it: the asset type.
+<asset-type-expression>:: an expression that returns the asset type as one text value.
 <quantity>:: an expression that returns a single number.
 
 *Label identifiers.* Each label has an identifier in three parts: `<asset-type>|<label-type>|<asset-id>`, for
@@ -384,13 +407,14 @@ translations of the SDK, in the display language, and displays the text that it 
 exist, and their wording in each language, in the `translations` folder of the SDK (see
 xref:translations:index.adoc[Procurement labels and translations]).
 
-*Asset types.* You can write the following asset types directly:
+*Asset types.* These are the standard asset types. A full label can also name an asset type supplied by the application.
 
 [cols="1,3"]
 |===
 |Asset type |Labels for
 
 |`business-term` |a business term (asset identifier such as `BT-00`)
+|`business-entity` |a business entity, identified by its name in the SDK, such as `Lot`
 |`field` |a field (asset identifier: the field identifier)
 |`node` |a node
 |`group` |a display group
@@ -402,16 +426,12 @@ xref:translations:index.adoc[Procurement labels and translations]).
 |`auxiliary` |other wording used in view templates, such as headings
 |`rule` |a validation rule
 |`expression` |an expression used in the messages of validation rules
-// EFX-49: confirm the meaning of the asset types interval and pattern (no labels in the translations), the labels of
-// indicator fields, and the missing asset type business-entity.
+// EFX-49: confirm the meaning of the asset types interval and pattern (no labels in the translations).
 |`interval` |(no labels of this asset type are defined in the SDK)
 |`pattern` |(no labels of this asset type are defined in the SDK)
 |===
 
-You can give an asset type that is not in this table, such as `business-entity`, with an expression block, or in a
-computed label identifier.
-
-*Label types.* You can write the following label types directly:
+*Label types.* These names work in both full and short forms. A full label can also use a custom label type.
 
 [cols="1,3"]
 |===
@@ -426,20 +446,44 @@ computed label identifier.
 |`when-false` |the text for the value false of an indicator
 |===
 
-*Standard form.* `+#{<asset-type>|<label-type>|<asset-id>}+` gives the three parts of the identifier. When
-`<asset-id>` is an expression block that returns a sequence of text values, the label block displays one label for each
-different text value.
+*Standard form.* `+#{<asset-type>|<label-type>|<asset-id>}+` gives the three parts of the
+identifier. Spaces and tabs around `+|+` are ignored. The language of the label comes from the
+application displaying the notice.
+
+When you write the asset identifier directly, the asset type determines how EFX reads it.
+
+* If you write `field`, `node` or `indicator` as the asset type, the identifier is a
+  xref:efx:language-reference/expressions/references.adoc#expr-mention[mention] in field or entity notation.
+  It must identify a field for `field`, a node for `node` and a field of type `indicator` for `indicator`.
+  EFX uses the current context to resolve a relative mention. For example, in the context of a lot,
+  `+#{field|name|.identifier}+` and `+#{field|name|BT-137-Lot}+` give the same label.
+* For every other asset type, EFX reads a literal identifier. A dot belongs to the identifier.
+  For example, `+#{code|name|currency.EUR}+` uses the exact key for the euro, including the capital letters.
+* The same rule applies when an expression supplies the asset type. In
+  `+#{${'field'}|name|Lot.identifier}+` the identifier is the text `Lot.identifier`.
+
+Write each literal part as a single token. It can contain punctuation such as a dot, a slash, a
+dollar sign or parentheses, as in `legal-basis-1.32014L0024` or `BT-67(a)`. A vertical bar,
+semicolon, brace, space, tab or line break cannot occur inside the token. Spaces and tabs
+around separators are ignored. In `+#{custom-asset|caption|Lot.identifier}+` the last part
+is the literal text `Lot.identifier`. The application supplies the translation for that key.
+
+For any asset type, you can supply the identifier as text by writing an expression block in the last
+part. EFX uses the result directly. If the expression returns a sequence, the label block displays
+one label for each different text value.
 
 *Computed label identifier.* `+#{${<label-identifier-expression>}}+` computes the complete identifier, for example
 from a parameter of a callable template or from the value of a field.
 
-*Short forms.* `+#{<label-type>|<business-term-id>}+` is the same as
-`+#{business-term|<label-type>|<business-term-id>}+`, and `+#{<label-type>|<field-id>}+` the same as
-`+#{field|<label-type>|<field-id>}+`. `+#{<label-type>}+` refers to the field or the node declared as the context of
-the template line. For example, `+#{name}+` in a template line with the context `BT-00-Text` is the same as
-`+#{field|name|BT-00-Text}+`.
+*Short forms.* Write the parts of a short form literally. The compiler must infer the
+asset type before evaluating the template. `+#{<label-type>|<business-term-id>}+` names a business term.
+`+#{<label-type>|<field-mention>}+` names a field. If the ID is ambiguous, use the full form. For a node, give the asset type explicitly,
+as in `+#{node|name|notice.lots}+`. A label type alone, as in `+#{name}+`, refers to the field
+or node that is the context of the line.
 
-*Indirect labels.* `+#{<field-id>}+` displays the label of the value of a field, instead of a label about the field.
+*Indirect labels.* `+#{{<field-reference>}}+` reads the selected field values to determine which
+labels to display. For example, `+#{name|.buyerLegalType}+` names the field, whereas
+`+#{{.buyerLegalType}}+` displays the label of the buyer's legal type.
 
 * For a code field, the label identifier is `code|name|<codelist>.<code>`. `<codelist>` is the codelist of the field,
   or, for a tailored codelist, the codelist from which it comes. `<code>` is the value of the field.
@@ -455,14 +499,13 @@ label text. You can add a pluraliser to every form written between `+#{+` and `}
 
 *Restrictions*
 
-* A label block contains no spaces.
-* You must give an asset type or a label type that is not in the tables above with an expression block.
-* An asset identifier written directly is a business term identifier, a field identifier or a name in lower case.
-  You must give other identifiers with an expression block, for example `+#{node|name|${'ND-SubNode'}}+`. This
-  applies to node identifiers, display group identifiers, rule identifiers and numbers.
-* In the short forms with a label type and an identifier, the identifier is a business term identifier or a field
-  identifier, written directly.
-* `+#{<field-id>}+` and `+#value+` require a field of type code, internal code or indicator.
+* A mention cannot select occurrences. To display the label of a selected value, use an indirect label.
+* Use the full form for custom asset or label types and for computed parts.
+* Format options apply only to expressions whose values the template displays. An expression that
+  supplies a label identifier, part of an identifier or a pluraliser cannot have a format option.
+* To include a delimiter or a space, supply a text value in an expression block.
+  For example, `+#{auxiliary|text|${'Item 42'}}+` supplies the identifier `Item 42`.
+* `+#{{<field-reference>}}+` and `+#value+` require a code, internal code or indicator field.
 * `+#{<label-type>}+` and `+#value+` refer to the context of the template line, so you cannot use them in a callable
   template. `+#value+` requires a field as context.
 * The computed label identifier, and the asset type and label type given by expression blocks, must be single text
@@ -479,6 +522,42 @@ The name of a field, in the standard form.
 
 [source,efx]
 ----
+WITH Buyer DISPLAY #{name|.buyerLegalType}: #{{.buyerLegalType}};
+----
+
+The field name and the label for the value on each buyer.
+
+[source,efx]
+----
+WITH notice DISPLAY #{{Buyer[at 1].buyerLegalType}};
+----
+
+The label for the legal type of the first buyer. The index belongs inside the inner braces.
+
+[source,efx]
+----
+WITH notice DISPLAY #{code | name | currency.EUR};
+----
+
+The label for the euro. The spaces around the separators are outside the key.
+
+[source,efx]
+----
+WITH notice DISPLAY #{notice|name|16};
+----
+
+The name of notice subtype `16` in the display language.
+
+[source,efx]
+----
+WITH notice DISPLAY #{node|name|notice.lots};
+----
+
+The name of the lots node. `+#{name|notice.lots}+` would be an error because this short form
+requires a field or business term.
+
+[source,efx]
+----
 DISPLAY #{auxiliary|text|notice-information};
 ----
 An auxiliary label, used as a heading.
@@ -491,7 +570,7 @@ The name of the field declared as context, and the label of its code value.
 
 [source,efx]
 ----
-WITH ND-Root DISPLAY #{name|BT-00-Text}: #{BT-00-Code};
+WITH ND-Root DISPLAY #{name|BT-00-Text}: #{{BT-00-Code}};
 ----
 A short form for the name of a field, and the indirect label of the value of a code field.
 
@@ -515,9 +594,9 @@ One label for each field identifier of the sequence.
 
 [source,efx]
 ----
-DISPLAY #{${'business-entity|name|buyer'}};
+DISPLAY #{${'business-entity|name|Buyer'}};
 ----
-A computed label identifier, for an asset type that cannot be written directly.
+The expression supplies the complete key. The direct form is `+#{business-entity|name|Buyer}+`.
 
 [source,efx]
 ----
@@ -528,14 +607,15 @@ A pluraliser: the number of lots chooses between the singular and the plural for
 .From the SDK (`view-templates/16.efx`)
 [source,efx]
 ----
-			WITH BT-27-Procedure DISPLAY #{name}: ${format-number(BT-27-Procedure, '###,##0.##')} #{code|name|${concat('currency.', BT-27-Procedure/@currencyID)}} ; // Estimated value
+			WITH BT-27-Procedure DISPLAY #{name}: ${format-number(BT-27-Procedure, '###,##0.##')} #{code|name|${concat('currency.', BT-27-Procedure@currencyID)}} ; // Estimated value
 ----
 A template line nested three levels deep in its file. An attribute of the field gives the asset identifier of the
 currency label.
 
 [NOTE,caption="EFX-1"]
-The computed label identifier (`+#{${…}}+`), the pluraliser, and the `.` in asset identifiers written directly are
-new in EFX-2.
+EFX-1 uses `+#{BT-00-Code}+` for an indirect label. In EFX-2 write `+#{{BT-00-Code}}+`.
+The context shortcut `+#value+` works in both versions. EFX-2 also allows computed label keys,
+pluralisers and dots in literal IDs.
 
 *See also:* xref:efx:language-reference/foundations/notice-data.adoc#data-codelist[Codelist],
 xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator]
@@ -544,6 +624,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator
 == Hyperlink
 
 A hyperlink block converts the fragment before it into a link.
+
+.Grammar
+[source,antlr]
+----
+linkBlock: '@{' expression '}';
+----
 
 .Syntax
 ----

@@ -14,6 +14,12 @@ template file.
 
 A global variable is a named value that EFX computes once, and that you can use everywhere in the template file.
 
+.Grammar
+[source,antlr]
+----
+variableDeclaration: LET variableInitializer ';';
+----
+
 .Syntax
 ----
 LET <type>:$<variable-name> = <expression>;
@@ -59,11 +65,12 @@ WITH ND-Root DISPLAY ${$text-count} texts: ${string-join($all-texts, $separator)
 ----
 Global variables of single and sequence types, one of them computed from another.
 
-.From the SDK (`view-templates/1.efx`)
 [source,efx]
 ----
-LET text*:$tender_ids_global = OPT-321-Tender;
+LET text*:$tender-ids = Tender.identifier;
+WITH notice DISPLAY ${count($tender-ids)};
 ----
+The global variable holds the identifiers of the tenders in the notice.
 
 [NOTE,caption="EFX-1"]
 Global variables are new in EFX-2.
@@ -79,18 +86,24 @@ A dictionary declaration indexes the values of a field by a key. You can then lo
 anywhere in the template file. With a dictionary, you do not need to repeat a predicate in every place where you
 need the same kind of lookup, and the application that displays the notice can build the index only once.
 
+.Grammar
+[source,antlr]
+----
+dictionaryDeclaration: LET '$' Identifier dictionaryIndexClause dictionaryKeyClause ';';
+----
+
 .Syntax
 ----
 LET $<dictionary-name> INDEX <field> BY <key>;
 ----
 
 <dictionary-name>:: the name of the dictionary.
-<field>:: the field whose values the dictionary indexes: a
-xref:efx:language-reference/expressions/references.adoc#expr-field-reference[field reference], which can be absolute
-and can have predicates and an index.
+<field>:: a xref:efx:language-reference/expressions/references.adoc#expr-field-reference[field reference]
+in either notation. It can include qualifiers. The reference must identify a field.
+
 <key>:: an expression that returns one text value: the key of each indexed value.
 
-The dictionary contains every occurrence of the field in the notice. For each occurrence, EFX evaluates the key
+The dictionary contains the occurrences selected by `INDEX`. For each occurrence, EFX evaluates the key
 expression with that occurrence of the field as its context. The dictionary then links each key to the values of the
 occurrences of the field that have this key. Several occurrences can have the same key.
 
@@ -131,9 +144,15 @@ Dictionaries are new in EFX-2.
 
 A dictionary lookup returns the values that a dictionary holds for a key.
 
+.Grammar
+[source,antlr]
+----
+dictionaryLookup: variableReference '[' Of expression ']';
+----
+
 .Syntax
 ----
-$<dictionary-name>[<key>]
+$<dictionary-name>[of <key>]
 ----
 
 <dictionary-name>:: the name of a dictionary declared in the template file (see
@@ -144,43 +163,64 @@ A dictionary lookup is an expression. You can use it in expression blocks, in co
 variable, in the body of a user-defined function and in the arguments of a template invocation. EFX evaluates the key
 in the context where you write the lookup.
 
+[IMPORTANT]
+Write `$entries[of $key]` for a lookup. The spelling `$entries[$key]` is an error.
+To take the first value found for a key, write `$entries[of $key][at 1]`.
+
 The lookup returns a xref:efx:language-reference/foundations/data-types.adoc#type-sequence[sequence]: the values of
 all the indexed occurrences of the field whose key is equal to the given key. The sequence is empty when no
 occurrence has this key. The values have the type of the indexed field.
 
-The result is a sequence. So, where a single value is expected, you must select one of the values, for example the
+Where a single value is expected, select one of the values, for example the
 first one with `[at 1]` (see xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]).
 
 *Restrictions*
 
-* A lookup where a single value is expected, without an index that selects one value, is an error.
 * The name of a dictionary is not an expression on its own: `$<dictionary-name>` without a key is an error.
-* The key must be a single text: from `ND-Root`, `$text-by-attribute[BT-13-Text]` is an error.
+* The key must be a single text value. From `ND-Root`, `$text-by-attribute[of BT-13-Text]` is an error.
 
 *Examples*
 
 [source,efx]
 ----
 LET $text-by-attribute INDEX BT-00-Text-In-Repeatable-Node BY BT-00-Attribute-In-Repeatable-Node;
-WITH ND-Root DISPLAY ${$text-by-attribute['a1']};
-WITH ND-Root DISPLAY First text: ${$text-by-attribute['a1'][at 1]};
-WITH ND-Root WHEN 'x' in $text-by-attribute['a1'] DISPLAY Found;
-WITH BT-00-Text DISPLAY ${count($text-by-attribute[BT-00-Text])};
-WITH BT-00-Text DISPLAY ${$text-by-attribute[upper-case(BT-00-Text)][at 1]};
+WITH ND-Root DISPLAY ${$text-by-attribute[of 'a1']};
+WITH ND-Root DISPLAY First text: ${$text-by-attribute[of 'a1'][at 1]};
+WITH ND-Root WHEN 'x' in $text-by-attribute[of 'a1'] DISPLAY Found;
+WITH BT-00-Text DISPLAY ${count($text-by-attribute[of BT-00-Text])};
+WITH BT-00-Text DISPLAY ${$text-by-attribute[of upper-case(BT-00-Text)][at 1]};
 ----
 All the values for a key, the first value for a key, a test on the values for a key, a lookup whose key is the value
 of the context field, and a lookup with a key computed from it.
 
+[source,efx]
+----
+LET $titles INDEX Lot.procurementScope.title BY this.LotProcurementScope.Lot.identifier;
+WITH Lot DISPLAY ${$titles[of .identifier][at 1]};
+----
+The key is the identifier of the lot that contains each title. The line displays the first title
+value indexed under the current lot's identifier.
+
 [NOTE,caption="EFX-1"]
 Dictionary lookups are new in EFX-2.
 
-*See also:* xref:efx:language-reference/expressions/operators.adoc#expr-membership[Membership (`in`, `not in`)]
+*See also:* xref:efx:language-reference/expressions/entity-notation.adoc#expr-identity-lookup[Lookup by identifier],
+xref:efx:language-reference/expressions/operators.adoc#expr-membership[Membership (`in`, `not in`)]
 
 [[tpl-user-defined-function-declaration]]
 == User-defined function declaration
 
 A user-defined function declaration defines a function that has a name and a type, and computes a value from its
 parameters. You can then call the function from any expression in the template file.
+
+The signature consists of a question mark, the function name and the parameter list in parentheses.
+If there are no parameters, write empty parentheses.
+
+.Grammar
+[source,antlr]
+----
+functionDeclaration: LET typeDeclaration ':' signature '=' expression ';';
+----
 
 .Syntax
 ----

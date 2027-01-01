@@ -1,121 +1,328 @@
 = Using the symbol resolver
 
-An EFX expression refers to the data of a notice by the identifiers of the SDK, such as `BT-21-Procedure` or
-`ND-Lot`. The `SymbolResolver` gives the translator the metadata of each of them: its path in the notice, its type,
-its parent node, whether it is repeatable, and the codes of a codelist. Every translator needs one.
+A translator needs to know which data an EFX reference selects, where to find it in the notice and
+which values it can yield in the current context. The `SymbolResolver` interface supplies this information.
+The translator can then use the same generator for expressions written in field and entity notation.
 
-== Using SdkSymbolResolver (default)
+== Using SdkSymbolResolver
 
-The toolkit provides `SdkSymbolResolver`, which reads this metadata from the files of an SDK on disk: the fields and
-nodes in `fields/fields.json`, and the codelists in `codelists`. Use it whenever your notices follow the eForms SDK.
-
-Get an instance from the `ComponentFactory` of the toolkit, with the version of the SDK and the folder that holds
-the SDKs:
+For XML notices and SDK metadata on disk, use `eu.europa.ted.eforms.sdk.SdkSymbolResolver`.
+Give `ComponentFactory` the SDK version, a qualifier and the root folder containing the versions.
+The empty qualifier selects the default implementation.
 
 [source,java]
 ----
-SymbolResolver resolver = ComponentFactory.getSymbolResolver("2.0.0", "", Path.of("eforms-sdk"));
+SymbolResolver resolver = ComponentFactory.getSymbolResolver("2.0", "", Path.of("eforms-sdk"));
 ----
 
-The folder contains one subfolder for each version of the SDK, named after the version, with the files of the SDK in
-it, for example `eforms-sdk/2.0.0/fields/fields.json`. The second argument is the qualifier, which selects a variant
-of the component when several are registered for the same version. Use an empty text for the default one.
+The resolver uses the xref:eforms-core:sdk-metadata.adoc[Core Library repositories].
+For SDK 1 it reads the fields and nodes from `fields/fields.json`. For SDK 2 it reads
+`fields/fwd/fields.json` and `fields/fwd/nodes.json`. It loads the business entity repository
+when an operation first needs the model. An application that only translates field references
+can therefore work without loading the business entity files.
 
-`SdkSymbolResolver` reads the metadata once and keeps it in memory. The `ComponentFactory` creates one resolver for
-each version and qualifier, and gives the same instance to every later call. So the resolver reads the metadata only
-once, even when you create many translators.
+The interface is in `eu.europa.ted.efx.interfaces`. Both `ComponentFactory` and
+`SdkSymbolResolver` are in `eu.europa.ted.eforms.sdk`.
+A translator normally receives this resolver from `createSymbolResolver` in your
+xref:efx-toolkit:wiring-and-running.adoc[dependency factory]. You can also use its methods
+directly to inspect the metadata.
 
-You usually do not call `ComponentFactory.getSymbolResolver` yourself in your application code, but in the
-`createSymbolResolver` method of your `TranslatorDependencyFactory` (see
-xref:efx-toolkit:wiring-and-running.adoc[Assembling and running a translator]).
+=== Choosing when to share a resolver
 
-The paths that `SdkSymbolResolver` gives are XPath paths, as written in the SDK. They suit a script generator that
-writes XPath. A script generator for another language must either convert these paths into its own syntax, or work
-with a symbol resolver of its own.
+`ComponentFactory.getSymbolResolver` reuses a resolver for the same SDK version string,
+qualifier and root folder. The factory converts the folder to a normalised absolute path.
+Two copies of the same version under different roots therefore have separate resolvers.
 
-== When you need a custom implementation
+Keep the contents of each SDK folder unchanged while the application is running. If you
+replace a version in the same folder, restart the application to load the new files.
 
-Write your own `SymbolResolver` when the metadata does not come from the files of an SDK, or when the paths must be
-in another syntax. For example:
+The default resolver and its repositories maintain caches. Synchronise translations that share
+them, or give each thread a resolver with its own repositories.
 
-* your application keeps the metadata in a database or another store of its own;
-* the notices are not XML, so the paths are, for example, JSON paths;
-* you add metadata of your own to that of the SDK.
+=== Supplying repositories
 
-When the metadata comes from another store, but the paths are XPath paths, extend `XPathSymbolResolver`, the
-abstract base class of `SdkSymbolResolver`. It holds all the logic, and you implement only the methods that load the
-fields, nodes, codelists, data types and notice subtypes (see
-xref:efx-toolkit:symbol-resolver.adoc#_implementation_xpathsymbolresolver_and_sdksymbolresolver[Implementation]).
-For other paths, implement `SymbolResolver` yourself.
+If your application has already loaded the SDK, you can give the repositories directly to
+`SdkSymbolResolver`. Use the same version throughout. The sixth argument supplies the business
+entity definitions and the composition used to resolve property paths.
 
-Your class implements `SymbolResolver`. So that the `ComponentFactory` can find it, it has the annotation
-`@SdkComponent(versions = {"2"}, componentType = SdkComponentType.SYMBOL_RESOLVER, qualifier = "…")`, with a
-qualifier of your own. Without a qualifier, it would clash with `SdkSymbolResolver`, which the toolkit registers
-without one (see
-xref:efx-toolkit:wiring-and-running.adoc#_component_registration[Component registration]). You can also extend
-`SdkSymbolResolver`, and override only the methods that you need to change.
+[source,java]
+----
+SdkVersion sdkVersion = new SdkVersion("2.0");
+Path sdkRoot = Path.of("eforms-sdk");
+var nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkRoot);
+var fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkRoot, nodes);
+var codelists = SdkRepositoryFactory.getSdkCodelistRepository(sdkVersion, sdkRoot);
+var subtypes = SdkRepositoryFactory.getSdkNoticeTypeRepository(sdkVersion, sdkRoot);
+var dataTypes = SdkRepositoryFactory.getSdkDataTypeRepository(sdkVersion, sdkRoot);
+var entities = SdkRepositoryFactory.getSdkBusinessEntityRepository(sdkVersion, sdkRoot, fields, nodes);
 
-Keep the following in mind:
+SymbolResolver supplied = new SdkSymbolResolver(nodes, fields, codelists, subtypes, dataTypes, entities);
+----
 
-* The translator relies on the metadata that your resolver returns for its type checking. The type of a field, and
-  whether it is repeatable from a context, must be the same as in the SDK. Otherwise, the translator rejects valid
-  expressions, and accepts invalid ones.
-* Your resolver returns paths as `PathExpression` objects of the class that matches the type of the field and its
-  repeatability from the context, such as `StringPath` or `StringSequencePath`. The translator takes the type and
-  the number of values from this class, not from `isFieldRepeatableFromContext`. It passes the scripts of the paths
-  as they are to your script generator, which uses them to build expressions.
-* Relative paths start from a context node. The translator asks for them with the identifier of the context.
-* The `ComponentFactory` shares one resolver between all the translations of an SDK version. `XPathSymbolResolver`
-  is not thread-safe, so do not run these translations in parallel threads unless you synchronise them, or make your
-  own resolver thread-safe.
+The five-argument constructor omits the entity repository. Use it for field notation when the
+application has no entity metadata. The resolver retains the supplied maps. Leave them unchanged
+while the resolver uses them.
 
-== Quick reference: interface methods
+If the application receives JSON, use the `FromJson` methods of `SdkRepositoryFactory`.
+Supply a map of codelists by identifier, retaining the parent identifier of each tailored list.
+See xref:eforms-core:business-entities.adoc[Reading business entities] for the three documents
+that supply the entity model.
 
-The methods of `SymbolResolver`, in groups:
+== Looking up a field or node
 
-Paths::
-`getAbsolutePathOfField`, `getAbsolutePathOfNode`: the path from the root of the notice.
-`getRelativePathOfField`, `getRelativePathOfNode`: the path from a context node.
-`getRelativePath`: a path made relative to a context path.
-`getRootNodeId`, `getRootPath`: the root node of the notice and its path.
+Use `getDataElement` to determine whether an identifier names a field or a node.
+The result is a `SymbolResolver.DataElement` with an `id()` and a `kind()`. The kind comes from
+the metadata. An identifier's spelling alone cannot establish it.
 
-Types and structure::
-`getTypeOfField`: the SDK type of a field, such as `text` or `amount`.
-`getParentNodeOfField`: the node that holds a field.
-`isFieldRepeatableFromContext`, `isNodeRepeatableFromContext`: whether a field or node can have several values or
-occurrences from a given context node (see
-xref:efx:language-reference/foundations/notice-data.adoc#data-repeatability[Repeatability]). The path methods use
-the same rules to choose the class of the paths that they return.
+The path methods return a `PathExpression`. Its Java class tells the translator both the type
+of the value and whether the path can select several occurrences in this context.
 
-Codelists::
-`getRootCodelistOfField`: the codelist of a code field.
-`expandCodelist`: the codes of a codelist.
+[example]
+====
+A single lot has one identifier. From the notice root, the same field can supply the identifiers
+of several lots.
 
-Attribute fields::
-`isAttributeField`, `getAttributeNameFromAttributeField`, `getAttributeFieldIdOfField`,
-`getFieldIdOfAttributeField`, `getAbsolutePathOfFieldWithoutTheAttribute`: the fields that are stored in an XML
-attribute of another field, such as the currency of an amount.
-`getAttributeFieldCodelistIdFromDataType`: the codelist of the attribute that a data type defines, such as
-`timeperiod` for the unit of a `duration`.
+[source,java]
+----
+var element = resolver.getDataElement("BT-137-Lot");
+var fromLot = resolver.getRelativePathOfField(element.id(), "ND-Lot");
+var fromNotice = resolver.getAbsolutePathOfField(element.id());
 
-Date and time fields::
-`getTimeFieldIdOfDateField`, `getDateFieldIdOfTimeField`: the time field paired with a date field, and the date
-field paired with a time field, which the property `:dateTime` joins (see
-xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[Date-time property]). Each returns
-`null` for a field without a paired field.
+element.kind();                       // FIELD
+fromLot.getScript();                  // "cbc:ID"
+fromLot.getClass().getSimpleName();    // "StringPath"
+fromNotice.getClass().getSimpleName(); // "StringSequencePath"
+----
+====
 
-Privacy::
-`getPrivacyCodeOfField`, `getPrivacySettingOfField`, `getPrivacyMask`: the withholding of a field from publication
-(see xref:efx:language-reference/expressions/references.adoc[References]).
+== Looking up a property
+
+A property declaration tells you which entity declares the property. Its path through the
+composition determines the field or node at that particular use.
+The entity methods take SDK entity identifiers such as `Lot`. The methods for a property in the
+composition take an absolute path starting with `notice`, such as `notice.lots.identifier`.
+These paths contain property names only. The translator resolves relative references and qualifiers
+before asking for the relevant metadata.
+
+For a reference property, use the same path to find the field that stores the reference
+and the node at which to look for the referenced instance. Then pass the target entity's
+SDK identifier to `getIdentifierFieldOfTargetEntity`. It gives the ID of the field to read on each
+candidate instance. Compare its value with the reference stored at the source.
+
+[example]
+====
+A lot result refers to a lot. At the source the resolver finds the result's reference field.
+The lookup gives the lot node. Each lot records its identifier in `BT-137-Lot`.
+
+[source,java]
+----
+String path = "notice.result.lotResults.lotReference";
+var source = resolver.getDataElementOfEntityProperty(path);
+var type = resolver.getTypeOfEntityProperty(path);
+
+source.id();                                                 // "BT-13713-LotResult"
+type.dataType();                                             // "id-ref"
+type.entityType();                                           // "Lot"
+resolver.getLookupNodeOfEntityProperty(path);                // "ND-Lot"
+resolver.getIdentifierFieldOfTargetEntity(type.entityType()); // "BT-137-Lot"
+----
+====
+
+The two identifier lookups answer different questions.
+
+* Which identifier field does the type declare? `getIdentifierFieldOfEntity("Tenderer")` returns
+  `null` because `Tenderer` declares no identifier of its own.
+* Which field should a reference match? `getIdentifierFieldOfTargetEntity("Tenderer")` returns
+  `"OPT-300-Tenderer"`. Each tenderer stores its organisation's identifier in that field.
+
+For a main contractor lookup within a tendering party, see
+xref:efx-toolkit:symbol-resolver.adoc#_following_an_identifier[Following an identifier].
+
+For the reverse operation, `getEntityNotationsOfField` and `getEntityNotationsOfNode` return
+absolute paths in composition order. A reference can occur in both lists, once for its stored
+identifier field and once for its target node. A known field or node without a corresponding
+property gives an empty list. The root node includes the path `notice`.
+
+== Implementing a resolver
+
+Extend `XPathSymbolResolver` when the data is XML and you need to obtain the metadata from
+another source. Supply the field, node, codelist, type and notice subtype lookups described in
+xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture]. For a different path language,
+implement `SymbolResolver` and provide a compatible `ScriptGenerator`.
+
+Your dependency factory can create the resolver directly. To have `ComponentFactory` create it,
+register it with `@SdkComponent` and a distinct qualifier for `SdkComponentType.SYMBOL_RESOLVER`.
+See xref:efx-toolkit:wiring-and-running.adoc#_component_registration[Component registration].
+
+=== Reporting lookup results
+
+* Implement `getDataElement` even if you only support field notation. The translator supplies the
+  identifier without EFX quoting or escaping. Return `DataElement.field(id)` or `DataElement.node(id)`.
+* Throw `SymbolResolutionException.unknownSymbol(id)` for an unknown identifier. If an identifier
+  names both a field and a node, throw `SdkInconsistencyException.ambiguousDataElementId(id)`.
+* Distinguish an optional setting from a broken link. For a known field with no codelist,
+  `getRootCodelistOfField` returns `null`. A field that names a missing codelist indicates
+  inconsistent SDK data. A direct request to expand an unknown codelist is a symbol resolution error.
+* Create a new exception for each failure. The translator can attach the location of the reference
+  to a compilation error.
+
+=== Supplying the node hierarchy
+
+For xref:efx-toolkit:dependencies.adoc[dependency extraction], supply the parent of each
+field through `getParentNodeOfField` and the parent of each node through `getParentNodeOfNode`.
+Return `null` for the root's parent. Both field and entity notation use this information.
+
+The extractor calls `isNodeRepeatableFromContext` for each node with its immediate parent
+as the context. This distinguishes a repeatable group from a group that occurs once inside
+each instance of a repeatable parent.
+
+=== Supporting entity notation
+
+The entity lookups have default implementations so a resolver can support field notation alone.
+For entity notation, supply the following information. The resolver can obtain it directly from
+a database or another store without constructing Core Library objects.
+
+[cols="2,3"]
+|===
+| Information | Methods
+
+| Immediate base entity, anchor node and declared instance identifier field
+| `getBaseEntity`, `getAnchorNodeOfEntity`, `getIdentifierFieldOfEntity`
+
+| Properties including inherited ones, and the entity that declared each property
+| `getPropertiesOfEntity`, `getDeclaringEntityOfEntityProperty`
+
+| Property type, field or node at a path, and optional target node
+| `getTypeOfEntityProperty`, `getDataElementOfEntityProperty`, `getLookupNodeOfEntityProperty`
+
+| Field to compare on each instance of the target entity
+| `getIdentifierFieldOfTargetEntity`
+
+| Possible targets of a reference field and fixed identifiers used in change notices
+| `getReferencedEntityIdsOfField`, `getChangeIdentifierOfEntity`
+
+| All uses of a field or node, including references
+| `getEntityNotationsOfField`, `getEntityNotationsOfNode`
+|===
+
+The root path `notice` must give the root node and the entity type `Notice`.
+For an unknown path return `null`. For a known property without a field or node, return the type
+and leave the missing result `null`. The two components of `SymbolResolver.PropertyType` describe
+what is stored and which entity, if any, the property selects.
+
+[cols="2,1,1"]
+|===
+| Property | `dataType()` | `entityType()`
+
+| Text value | `"text"` | `null`
+| Contained lot | `null` | `"Lot"`
+| Reference to a lot | `"id-ref"` | `"Lot"`
+| Identifier reference without a lookup | `"id-ref"` | `null`
+|===
+
+For a primitive property use the data type of the field at this path, falling back to the
+declared type when the property has no field. For a reference use the entity selected by the
+lookup. Return `null` for a missing lookup node even when the entity definition has an anchor.
+
+Expose each reference as one property. In polymorphic composition the reserved property
+`+_self_+` leads to the immediate base entity. The SDK's separate lookup entries supply metadata
+for the reference and do not appear in the list of properties.
+
+The default `getIdentifierFieldOfTargetEntity` uses the existing composition and hierarchy lookups.
+At the entity's anchor it looks for a bound `+_self_+` field, then for a declared identifier.
+It continues up the hierarchy if necessary. Repeated definitions of the same role at a node
+must agree on the field. Return `null` if there is no matching field.
+
+Override the method to supply the field ID directly if your metadata describes a role
+without an anchor and only the composition identifies its field. The default can still
+find a declared identifier without an anchor.
+
+`SdkSymbolResolver.getIdentifierFieldOfTargetEntity` asks the
+xref:eforms-core:business-entities.adoc#_where_does_a_reference_lead[Core Library] for the
+matching field using `SdkBusinessEntityRepository.getTargetIdentifierField`. The Toolkit
+returns the field's ID.
+If you extend `SdkSymbolResolver` and change which field identifies an instance,
+override `getIdentifierFieldOfTargetEntity` as well as `getIdentifierFieldOfEntity`.
+
+[#sequence-order]
+=== Supplying the positions of fields and nodes
+
+The Toolkit sometimes needs to determine whether two ways of reaching a field would select
+the same occurrences. A single step from a parent node to a field can pass through several
+intermediate containers. `getSequenceOrder` describes these steps using a list of positions.
+
+The method takes a `SymbolResolver.DataElement` and returns an `Optional<List<Integer>>`.
+Each position is relative to the preceding step, starting at the declared parent node.
+`SdkSymbolResolver` reads `position()` from each `XsdPosition` record supplied by the
+xref:eforms-core:sdk-metadata.adoc#schema-order[Core Library]. The resolver returns only
+the positions, in the same order.
+
+[example]
+====
+In the schema for a tender, the monetary total has position 9. Within the monetary total,
+the amount has position 10. Its currency is an attribute of that amount. The two fields
+therefore share the same positions.
+
+[source,java]
+----
+var amount = resolver.getDataElement("BT-720-Tender");
+var currency = resolver.getDataElement("BT-720-Tender-Currency");
+
+resolver.getSequenceOrder(amount).orElseThrow();   // [9, 10]
+resolver.getSequenceOrder(currency).orElseThrow(); // [9, 10]
+resolver.getFieldIdOfAttributeField(currency.id()); // "BT-720-Tender"
+----
+====
+
+For a custom resolver the method is optional. Its default, `Optional.empty()`, means the
+information is unavailable. The Toolkit then keeps steps whose removal would require that
+information. If you implement the method, return `Optional.of(List.of())` for the root and a
+complete list of positive positions for each known route. Return `Optional.empty()` if you
+cannot supply the whole sequence. Keep the positions consistent with your field and node
+definitions when you change a mapping.
+
+Two fields that pass through the same intermediate container must share its position.
+Two distinct nodes can also share a position when they describe different selections of the
+same underlying data. Their identifiers distinguish them. See
+xref:efx-toolkit:symbol-resolver.adoc#selection-tree[Preserving the selected occurrences].
+
+=== Other metadata used by the translators
+
+Paths and types::
+`getAbsolutePathOfField` and `getAbsolutePathOfNode` supply absolute paths.
+Use `getRelativePathOfField` and `getRelativePathOfNode` with the identifier of the context
+field or node. Supply `getRootNodeId`, `getRootPath`, `getParentNodeOfField`
+and `getTypeOfField`. The paths must agree with `isFieldRepeatableFromContext` and
+`isNodeRepeatableFromContext` for a node context.
+
+Attributes and codelists::
+Supply the complete path of an attribute field, including the attribute step. Use `isAttributeField`,
+`getAttributeNameOfAttributeField` and `getFieldIdOfAttributeField` to describe it.
+`getAttributeFieldIdOfField(fieldId)` gives the supplementary attribute field, if any. The overload
+with an attribute name defaults to checking that attribute. Override it to support additional
+attributes. Use `getAttributeFieldCodelistIdOfDataType` for the supplementary attribute's codelist
+and `expandCodelist` for its codes.
+
+Dates and times::
+`getTimeFieldIdOfDateField` and `getDateFieldIdOfTimeField` give the paired field for
+xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[the date-time property].
+Return `null` when the SDK specifies no partner.
+
+Withholding::
+`getPrivacyCodeOfField`, `getPrivacySettingOfField`, `getWithholdingConditionOfField` and
+`getPrivacyMask` supply the information needed to identify and display withheld values.
 
 Notice subtypes::
-`getAllNoticeSubtypes`: the notice subtypes of the SDK, which the `IN` clause of rules uses.
+The rules translator uses `getNoticeSubtypeIds` and sorts the identifiers in SDK order.
+Its default implementation reads the identifiers from `getAllNoticeSubtypes`.
 
-For the exact parameters, see the Javadoc of the interface. For an explanation of how `SdkSymbolResolver` works
-inside, see xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture].
+=== Updating an existing implementation
 
-'''
-*See also:*
+Implement `getAttributeNameOfAttributeField` and `getAttributeFieldCodelistIdOfDataType`.
+The deprecated names `getAttributeNameFromAttributeField` and `getAttributeFieldCodelistIdFromDataType`
+delegate to them. When implementing the interface directly, you still need to supply the deprecated
+`getAbsolutePathOfFieldWithoutTheAttribute`, `getAllNoticeSubtypes` and `getRelativePath` methods,
+and the two relative path overloads that take a `PathExpression` as the context.
 
-* xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture]
-* xref:efx-toolkit:wiring-and-running.adoc[Assembling and running a translator]
+For the other package changes, see
+xref:efx-toolkit:wiring-and-running.adoc#toolkit-upgrade[Updating a translator].

@@ -50,7 +50,21 @@ kinds of classes, in the same packages, except that date-time has no paths:
   are subclasses of the classes of the table: a `StringLiteral` is a `StringExpression`. They all implement
   `LiteralExpression`.
 
-No field has the type date-time, so there is no date-time path.
+A date-time combines values from two fields. The translator calls `composeDateTime` with
+the date and the paired time. It produces a computed value, so there is no date-time path.
+
+=== Paths and business entities
+
+A business entity name tells the translator how to find a selection. The generator receives
+the resulting field or node paths through the existing `PathExpression` interface. For example,
+`WITH Lot SELECT .identifier` and `WITH ND-Lot SELECT BT-137-Lot` both give the generator a text
+field path. For a selector, `composeSelection` combines the context and field paths.
+For a calculation the translator asks the generator to read the value with
+`composeFieldValueReference` and to evaluate the body for each occurrence with `composeComputation`.
+
+`EntityReference` and `FieldReference` in `eu.europa.ted.efx.model.references` describe the
+source reference before code generation. For the distinction between these records and a
+translated path, see xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture].
 
 The type of each parameter tells your method what it receives. A method that receives a `StringExpression` can rely
 on it giving a single text. A method that receives a `PathExpression` can rely on it being a reference to the notice.

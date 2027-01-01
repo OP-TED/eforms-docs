@@ -1,35 +1,61 @@
 = Reading the SDK metadata
 
-Most of what an eForms application does depends on the metadata of the SDK. To display a value, it needs to know
-the field: its data type, where it is in the XML, and the codelist of its codes. To build a form, it needs the fields
-and the nodes that group them. The SDK describes all this in large JSON and Genericode files: a recent SDK has more
-than 800 fields. Their structure also differs between SDK 1 and SDK 2.
+To read a value from a notice, an application needs to know where the field occurs in the XML and
+how to interpret its value. To present the value to a user, it may also need the codelist of that field.
+The library reads these definitions from the SDK and links them to one another.
 
-The library reads these files into Java objects, so that your application works with fields and codelists instead of
-with the files, in the same way for both major versions. It keeps the objects in
-repositories: maps from identifiers to objects. For example, the repository of the fields maps `BT-21-Procedure` to
-an `SdkField` object that describes this field.
+== Loading the repositories
 
-== The fields and the nodes
+Use `SdkRepositoryFactory` in `eu.europa.ted.eforms.sdk.repository` to load the metadata for one SDK version.
+The repositories for fields, nodes, data types, codelists and notice subtypes are maps. Each maps an SDK
+identifier to a Java object in `eu.europa.ted.eforms.sdk.entity`.
 
-The class `SdkRepositoryFactory` gives the nodes, the fields and the data types of an SDK version:
+Pass the factory an `SdkVersion` and the root folder that contains one subfolder per version.
+Read the nodes first and give them to the field repository so that each field is linked to its parent node.
 
 [source,java]
 ----
-String sdkVersion = "2.0";
-Path sdkPath = SdkResourceLoader.getResourceAsPath(sdkVersion, null, Path.of("eforms-sdk"));
+SdkVersion sdkVersion = new SdkVersion("2.0");
+Path sdkRoot = Path.of("eforms-sdk");
 
-SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkPath);
-SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkPath, nodes);
-SdkDataTypeRepository dataTypes = SdkRepositoryFactory.getSdkDataTypeRepository(sdkVersion, sdkPath);
+SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkRoot);
+SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkRoot, nodes);
+SdkDataTypeRepository dataTypes = SdkRepositoryFactory.getSdkDataTypeRepository(sdkVersion, sdkRoot);
 ----
 
-The factory knows which files each major version of the SDK uses, and reads them for you: `fields/fields.json` for
-SDK 1, and `fields/fwd/fields.json` and `fields/fwd/nodes.json` for SDK 2. It uses the
-xref:{page-component-version}@eforms:eforms-core:components.adoc[components for each SDK version] for this.
+The factory selects the xref:{page-component-version}@eforms:eforms-core:components.adoc[components for the SDK version]
+and reads the files in the corresponding folder, here `eforms-sdk/2.0`. If a repository cannot be created,
+for example because a required file is missing, the factory throws `InstantiationException`. Check the message
+and the cause for the file or definition concerned.
 
-Read the nodes first, and give them to the fields: each field is then linked to the node it belongs to. You can give
-`null` instead of the nodes, but then `getParentNode()` gives `null` for every field.
+=== Reading a single SDK folder
+
+If you already have the folder of one SDK, use the methods ending in `FromFolder`. Give them the folder
+that contains `fields`, `codelists` and `notice-types`. Its name need not be a version number.
+
+[source,java]
+----
+Path sdkFolder = sdkRoot.resolve("2.0");
+SdkNodeRepository folderNodes = SdkRepositoryFactory.getSdkNodeRepositoryFromFolder(sdkVersion, sdkFolder);
+SdkFieldRepository folderFields =
+    SdkRepositoryFactory.getSdkFieldRepositoryFromFolder(sdkVersion, sdkFolder, folderNodes);
+----
+
+=== Reading JSON already in memory
+
+The methods ending in `FromJson` take the complete contents of each JSON file as a Jackson 3
+`tools.jackson.databind.JsonNode`. For SDK 1, pass the same document, `fields/fields.json`, to
+`getSdkNodeRepositoryFromJson` and `getSdkFieldRepositoryFromJson`. SDK 2 supplies separate documents,
+`fields/fwd/nodes.json` and `fields/fwd/fields.json`.
+
+The factory also accepts JSON for data types, notice subtypes and, for SDK 2, business entities.
+The codelist repository needs a folder because it reads the individual Genericode files on demand.
+
+== The fields and the nodes
+
+Look up a field by its identifier. The field gives you the path of its value in the XML, its data type
+and its parent node. If you passed `null` in place of the node repository, `getParentNode()` returns
+`null` and you can still read the identifier with `getParentNodeId()`.
 
 [source,java]
 ----
@@ -41,42 +67,106 @@ name.isRepeatable();          // false
 name.getParentNode().getId(); // "ND-ProcedureProcurementScope"
 ----
 
-A field gives, among other things:
+Use `getXpathRelative()` for the path relative to the parent node. The node gives its own XPath,
+whether it repeats and its parent. Its `getAncestry()` method lists the node's identifier followed
+by the identifiers of its ancestors up to the root.
 
-* its identifier, its data type, and its XPath, both absolute and relative to its node;
-* whether it repeats, and the node it belongs to;
-* the identifier of its codelist, for a field of type `code`;
-* the fields of its XML attributes, such as the currency of an amount, and, for an attribute field, the field it
-belongs to;
-* for a date field or a time field that the SDK pairs with another, such as the date and the time of a deadline, the
-other field of the pair: `getTimeField()` for a date field, and `getDateField()` for a time field
-(`getTimeFieldId()` and `getDateFieldId()` give the identifiers);
-* for a field that can be withheld from publication, its privacy code and the four fields that record a withholding:
-the privacy code of what is withheld, the reason code, the reason description, and the date of publication.
+[#schema-order]
+=== Schema order
 
-A node gives its identifier, its XPath, whether it repeats, its parent node, and its ancestry: the identifiers of the
-node and of all its ancestors up to the root (`getAncestry()`).
+A field or node can be several XML elements below its parent node. `getXsdSequenceOrder()`
+on `SdkField` and `SdkNode` returns a `List<XsdPosition>` in the order of the steps from
+the declared parent node. Each record gives the XML element name through `elementName()`
+and its position among the children of its immediate parent through `position()`.
+Positions start at 1.
 
-The constructors of `SdkFieldRepository` and `SdkNodeRepository` read only the file that you give them. They are
-deprecated: they cannot read the files of SDK 2 completely. Use the factory.
+[example]
+====
+The tender amount occurs inside the monetary total. The first entry gives the position
+of the monetary total in the schema for a tender. The second gives the position of the
+amount within the monetary total.
+
+[source,java]
+----
+var order = fields.get("BT-720-Tender").getXsdSequenceOrder();
+order.getFirst().elementName(); // "cac:LegalMonetaryTotal"
+order.getFirst().position();    // 9
+order.getLast().elementName();  // "cbc:PayableAmount"
+order.getLast().position();     // 10
+----
+====
+
+The list and its records are immutable. If the sequence is missing or incomplete, the library
+returns an empty list. The root has no parent and therefore has no sequence of positions.
+An attribute uses the sequence of its element. The positions describe the order defined
+by the schema. Optional and repeated elements can change the number of preceding elements
+in a particular notice. See xref:fields:xml-structure.adoc#sequence[Order of elements].
+
+=== Related fields
+
+An SDK field can describe an XML element or one of its attributes. From the element field, use
+`getAttributeField(name)` to find a particular attribute, such as the currency of an amount.
+From the attribute field, `getAttributeOfField()` takes you back to the element field.
+
+A date and a time can describe a single event. When the SDK pairs the two fields, follow
+`getTimeField()` from the date or `getDateField()` from the time. For example, the date and time
+of dispatch of a notice are recorded separately.
+
+[source,java]
+----
+SdkField dispatchDate = fields.get("BT-05(a)-notice");
+SdkField dispatchTime = dispatchDate.getTimeField();
+
+dispatchTime.getId();          // "BT-05(b)-notice"
+dispatchTime.getDateFieldId(); // "BT-05(a)-notice"
+----
+
+`getDateFieldId()` and `getTimeFieldId()` give the identifiers recorded in the SDK, or `null` when the
+SDK specifies no partner. `getDateField()` and `getTimeField()` return `null` if the corresponding field is absent
+from the repository.
+
+=== References to business entities
+
+For a field that holds a reference, `getReferencedBusinessEntityIds()` lists the business entities
+whose instances the field can identify. An application can read these identifiers in both SDK 1 and
+SDK 2, in the order in which the SDK lists them. The list is empty if the SDK supplies no identifiers.
+
+For example, a tender can refer to a group of lots or to a lot. The field definition gives the
+possible targets. The value in a particular notice identifies the target of that tender.
+
+[source,java]
+----
+SdkField tenderReference = fields.get("BT-13714-Tender");
+tenderReference.getReferencedBusinessEntityIds(); // [LotsGroup, Lot]
+----
+
+In SDK 2 you can also find which properties use a given field, or start with a property and find its
+field or node. See xref:{page-component-version}@eforms:eforms-core:business-entities.adoc[Reading business entities].
+
+=== Withholding information from publication
+
+For a field whose value can be withheld from publication, `getPrivacyCode()` gives its privacy code.
+`getPrivacySettings()` identifies the four fields that record what was withheld, the reason code,
+the explanation and the date of publication.
 
 == The differences between SDK 1 and SDK 2
 
-The objects are the same for both major versions, so that most of your code does not need to know which version it
-reads. Where the SDK versions differ, the library gives the same result in the same way:
+The library handles several differences between SDK versions when it reads the metadata.
 
-* SDK 1 names the disclosure fields of each withheld field in that field. SDK 2 names them once for all fields. The
-library gives them to each withheld field in both cases (`getPrivacySettings()`).
-* SDK 1 uses the type `measure` for durations. The library gives `duration` for these fields, which is the type that
-SDK 2 uses.
-* SDK 1 publishes no data types. The library then gives its own list, in the same format as SDK 2.
+* SDK 1 lists the disclosure fields separately for each field that can be withheld. SDK 2 defines them
+once for all such fields. `getPrivacySettings()` gives you the corresponding fields in both cases.
+* SDK 1 uses the type `measure` for durations. For these fields `getType()` returns `duration`,
+the type used in SDK 2.
+* SDK 1 has no data types file. The library uses its built-in list of types. When you call
+`getSdkDataTypeRepositoryFromJson` for SDK 1, you can pass `null` as the JSON argument.
 
-Some information exists only in SDK 2, and is empty or `null` for SDK 1:
+SDK 2 also supports stable identifiers and withholding conditions.
 
 Stable identifiers::
-A stable identifier names the field or the node that plays a particular role, such as `disclosureDate`. It stays the
-same throughout a major version of the SDK, while the identifier of the field may change from one minor version to
-the next. Use it instead of writing the identifier of the field in your code:
+A stable identifier names a role, such as `disclosureDate`. The identifier of the field that plays
+that role can change between minor versions. To obtain the identifier for your version, use
+`getFieldIdByStableId` on the field repository or `getNodeIdByStableId` on the node repository.
+Both methods return `null` for an unknown stable identifier.
 +
 [source,java]
 ----
@@ -84,13 +174,14 @@ String disclosureDateField = fields.getFieldIdByStableId("disclosureDate"); // "
 ----
 
 Withholding conditions::
-For a field that is withheld only in some cases, `getWithholdingCondition()` gives the EFX expression that tells
-when, and `getUndisclosedFieldSelector()` the EFX that selects the withheld instances. The library gives the EFX as
-the SDK writes it; translate it with the EFX Toolkit.
+For a field whose value can be withheld in some circumstances, `getWithholdingCondition()`
+gives the EFX expression that defines those circumstances. `getUndisclosedFieldSelector()`
+gives the EFX selector for the withheld instances. You can translate both with the EFX Toolkit.
 
 == The data types
 
-The data types tell, for each type of field, how the fields of that type are handled:
+The data type determines which attribute a field can carry and which value replaces a withheld
+value. For example, an amount carries a currency identifier.
 
 [source,java]
 ----
@@ -102,35 +193,48 @@ amount.getAttributeName(); // "currencyID": the attribute that fields of this ty
 
 == The codelists
 
-The class `SdkCodelistRepository` gives the codelists of an SDK version, by identifier:
+A coded field gives you the identifier of its codelist. Use this identifier to retrieve the
+codelist and read its codes.
 
 [source,java]
 ----
-SdkCodelistRepository codelists = new SdkCodelistRepository(sdkVersion,
-    SdkResourceLoader.getResourceAsPath(sdkVersion, SdkResource.CODELISTS, Path.of("eforms-sdk")));
+SdkCodelistRepository codelists = SdkRepositoryFactory.getSdkCodelistRepository(sdkVersion, sdkRoot);
 
 SdkCodelist contractNature = codelists.get(fields.get("BT-23-Procedure").getCodelistId());
 
 contractNature.getCodes(); // [services, supplies, works]
 ----
 
-The repository reads the list of codelists from `codelists/codelists.json`, and reads a codelist file only the first
-time you ask for that codelist. A codelist gives its identifier, its version, and its codes. A tailored codelist, which
-takes a part of the codes of another codelist, also gives the identifier of that other codelist
-(`getRootCodelistId()`).
+The repository reads the index in `codelists/codelists.json` when it is created. It reads a codelist file
+the first time you call `get` with its identifier. The map therefore contains only the codelists you have
+already requested. For a tailored codelist, `getRootCodelistId()` identifies the codelist from which its
+codes were selected.
+
+If you read the index directly, the classes are now `CodelistIndex` and `CodelistIndexEntry` in
+`eu.europa.ted.eforms.sdk.json.codelist`. They replace `CodelistsIndex` and `CodelistForIndex` in
+`eu.europa.ted.eforms.sdk.domain.codelist`. Update those imports and class names and recompile.
 
 == The notice subtypes
 
-The class `SdkNoticeTypeRepository` gives the notice subtypes of an SDK version, by identifier, such as `16`, `E1`
-or `X01`:
+The class `SdkNoticeTypeRepository` gives the notice subtypes of an SDK version by identifier, such as `16`,
+`E1` or `X01`.
 
 [source,java]
 ----
-SdkNoticeTypeRepository subtypes = new SdkNoticeTypeRepository(sdkVersion,
-    SdkResourceLoader.getResourceAsPath(sdkVersion, SdkResource.NOTICE_TYPES_JSON, Path.of("eforms-sdk")));
+SdkNoticeTypeRepository subtypes = SdkRepositoryFactory.getSdkNoticeTypeRepository(sdkVersion, sdkRoot);
 
 SdkNoticeSubtype contractNotice = subtypes.get("16");
 
 contractNotice.getDocumentType(); // "CN"
 contractNotice.getType();         // "cn-standard"
+----
+
+To sort subtype identifiers in the same order as the `SdkNoticeSubtype` objects, use
+`SdkNoticeSubtype.compareIds`. It compares the prefix, the numeric part as a number and then the
+suffix. This places `2` before `10`.
+
+[source,java]
+----
+var ids = List.of("E1", "10", "2").stream().sorted(SdkNoticeSubtype::compareIds).toList();
+// [2, 10, E1]
 ----

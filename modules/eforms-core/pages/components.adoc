@@ -1,23 +1,27 @@
 = Components for each SDK version
 
-The major versions of the SDK differ in their files, in their metadata and in their EFX. For example, SDK 1 describes
-its fields and nodes in one file and SDK 2 in two, and the view templates of SDK 2 use a new version of EFX. An
-application that displays notices of both versions needs different code for each, while the rest of the application
-stays the same.
+The files and the EFX language differ between SDK 1 and SDK 2. An application that displays notices of both
+versions can keep the code specific to each major version in a separate class. The library then selects the
+class at run time, using the SDK version of the notice.
 
-You could test the version wherever the code differs, with `if` statements throughout the application. Every new
-major version would then mean finding and changing all of them. Instead, the library lets you write one class for
-each major version, and chooses the right one at run time from the version of the SDK. Supporting a new major version
-then means adding classes, not changing existing ones. The EFX Toolkit and the library itself use this mechanism for
-all their components.
+The library uses the same mechanism for its own repositories. A component only needs an implementation for
+the versions it supports. For example, SDK 2 supplies a business entity model. The library registers
+`SdkBusinessEntityRepositoryV2` as `BUSINESS_ENTITY_REPOSITORY` and `SdkBusinessEntityV2` as `BUSINESS_ENTITY`
+for major version `2`. Neither component is registered for SDK 1.
 
 == Marking a class as a component
 
-You write an interface, or a base class, for what all versions have in common. Then you write one implementation for
-each major version, and mark it with the annotation `@SdkComponent`:
+Define an interface or a base class for the operations that the implementations have in common.
+Annotate each implementation with `@SdkComponent` from `eu.europa.ted.eforms.sdk.component`. In this example
+the application supplies the `HtmlGenerator` interface and an implementation for each major version.
+Each public class belongs in its own file.
 
 [source,java]
 ----
+public interface HtmlGenerator {
+  // Declare the operations common to the generators.
+}
+
 @SdkComponent(versions = {"1"}, componentType = SdkComponentType.MARKUP_GENERATOR)
 public class HtmlGeneratorV1 implements HtmlGenerator {
 
@@ -35,13 +39,12 @@ public class HtmlGeneratorV2 extends HtmlGeneratorV1 {
 }
 ----
 
-The annotation has three parts:
+The annotation specifies which class the factory should select.
 
 `versions`:: The major versions of the SDK that the class serves, such as `"1"` and `"2"`. Write the major number
-alone: a class marked `"2.0"` is never found. One class can serve several major versions: `{"1", "2"}`.
+alone. A class marked `"2.0"` is never found. One class can serve several major versions, as in `{"1", "2"}`.
 `componentType`:: What the class is, chosen from the enumeration `SdkComponentType`, for example
-`EFX_EXPRESSION_TRANSLATOR`, `SYMBOL_RESOLVER`, `SCRIPT_GENERATOR` or `MARKUP_GENERATOR`. The list is fixed: choose the
-type that is closest to your component.
+`EFX_EXPRESSION_TRANSLATOR`, `SYMBOL_RESOLVER`, `SCRIPT_GENERATOR` or `MARKUP_GENERATOR`.
 `qualifier`:: Optional. A name that tells apart several classes of the same type for the same major version, for
 example `"pdf"` for a second markup generator that produces PDF instead of HTML.
 
@@ -49,8 +52,9 @@ For each major version, component type and qualifier, there must be exactly one 
 
 == Creating the components
 
-A factory finds the marked classes and creates instances of them. You write the factory as a subclass of `SdkComponentFactory`,
-with one method for each of your component types. These methods call `getComponentImpl`, which chooses the class:
+Write the factory as a subclass of `SdkComponentFactory`, with a method for each component type. Pass an
+`SdkVersion` to `getComponentImpl`. The overloads of `getComponentImpl` that take the version as a string
+are deprecated.
 
 [source,java]
 ----
@@ -62,13 +66,13 @@ public class HtmlGeneratorFactory extends SdkComponentFactory {
     super();
   }
 
-  public static HtmlGenerator getHtmlGenerator(String sdkVersion, String language)
+  public static HtmlGenerator getHtmlGenerator(SdkVersion sdkVersion, String language)
       throws InstantiationException {
     return INSTANCE.getComponentImpl(sdkVersion, SdkComponentType.MARKUP_GENERATOR,
         HtmlGenerator.class, language);
   }
 
-  public static HtmlGenerator getHtmlGenerator(String sdkVersion, String qualifier, String language)
+  public static HtmlGenerator getHtmlGenerator(SdkVersion sdkVersion, String qualifier, String language)
       throws InstantiationException {
     return INSTANCE.getComponentImpl(sdkVersion, SdkComponentType.MARKUP_GENERATOR, qualifier,
         HtmlGenerator.class, language);
@@ -76,21 +80,27 @@ public class HtmlGeneratorFactory extends SdkComponentFactory {
 }
 ----
 
-The application then asks for a component with the version of the SDK, for example the version of the notice that it
-displays:
+The application passes the version of the notice and the language to the factory.
 
 [source,java]
 ----
-HtmlGenerator generator = HtmlGeneratorFactory.getHtmlGenerator("2.0.0-alpha.6", "en");
+SdkVersion sdkVersion = new SdkVersion("2.0");
+HtmlGenerator generator = HtmlGeneratorFactory.getHtmlGenerator(sdkVersion, "en");
 ----
 
 The factory reduces the version to its major number, here `2`, and creates an instance of the class marked for that
 major version, here `HtmlGeneratorV2`. The arguments after the interface, here `"en"`, are passed to the constructor of
-the class. Each class of the component type needs a constructor that accepts the arguments that your factory passes.
-Exactly one constructor must accept them: when several do, the factory throws an `IllegalStateException`.
+the class. Give each implementation one public constructor that accepts those arguments. If more than one
+constructor matches, the factory throws an `IllegalStateException`.
 
-The factory looks for the marked classes the first time a factory is created. It searches the whole class path once,
-for all factories, so that creating more factories later costs little.
+The first factory to be created scans the class path for annotated classes. All factories share the
+result of this scan.
+
+A factory can check whether an optional component is registered before it creates the
+dependencies. Use `isSupported(sdkVersion, componentType)` for the default implementation
+or `isSupported(sdkVersion, componentType, qualifier)` for a named one. A component can
+have a named implementation without a default. For example, the EFX Toolkit registers
+separate components for rewriting expressions, rules and templates in SDK 2.
 
 == When a component cannot be created
 
@@ -103,16 +113,14 @@ No constructor for the arguments::
 parameters of the constructor.
 
 Two classes for the same version, type and qualifier::
-Every factory fails when it is created, and the error names the two classes: "More than one components of type
-[MARKUP_GENERATOR] have been found for SDK version [2]". This affects all factories in the application, including
-those of the EFX Toolkit, because each factory registers every marked class on the class path. If your class has the
-same component type and major version as a component of the EFX Toolkit, give it a qualifier. For an
-example, see
+The factory reports both classes in an `IllegalArgumentException`. This affects every factory in the
+application because each one registers all the annotated classes on the class path. If your class has
+the same component type and major version as a component of the EFX Toolkit, give it a qualifier. See
 xref:{page-component-version}@eforms:efx-toolkit:implementing-script-generator.adoc[Implementing ScriptGenerator].
 
 The annotation `@SdkComponent` is inherited. A subclass without an annotation of its own takes the same versions,
-component type and qualifier as its parent class, so the two classes conflict. Give such a subclass its own annotation, with another version or another
-qualifier, as `HtmlGeneratorV2` above does.
+component type and qualifier as its parent class, so the two classes conflict. Give the subclass its own annotation
+with another version or qualifier, as in `HtmlGeneratorV2` above.
 
 '''
 *See also:* xref:{page-component-version}@eforms:efx-toolkit:wiring-and-running.adoc[Assembling and running a

@@ -1,0 +1,130 @@
+= Validation rules
+
+A rule can depend on information entered elsewhere in the notice. For example, an answer in the
+awarding terms of a lot can make the prize value mandatory. To understand the check, read the
+rule. To find the checks affected by a change to that answer, use the dependencies.
+
+In SDK 2, the `validation` folder contains the source of the validation rules in EFX-2 and an
+index of their dependencies. The xref:schematrons:index.adoc[`schematrons` folder] contains
+the validation files generated from these rules. You can apply those files to an XML notice
+without translating the rules yourself.
+
+== Reading the rules
+
+Start with `validation/rules.efx`. This is the entry point for the whole
+xref:efx:language-reference/rules/rules-file.adoc[rules file].
+Read each xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[`#include` directive]
+as if the contents of the named file appeared in its place. The paths are relative to the file
+that includes them.
+
+* `dynamic-functions.efx` declares the external service and the functions used by the dynamic rules.
+* `stage-1a.efx`, `stage-1m.efx`, `stage-4m.efx`, `stage-5m.efx` and `stage-6m.efx` each
+  supply a validation stage.
+* The remaining stages are written directly in `rules.efx`. Their position relative to the
+  include directives determines the order of the
+  xref:efx:language-reference/rules/validation-stages.adoc[validation stages].
+
+For example, the following rule is in stage `4` of `rules.efx`. The other rules in the same
+rule-set have been omitted.
+
+[source,efx]
+----
+WITH ND-Lot // <1>
+  WHEN BT-41-Lot != TRUE // <2>
+  ASSERT IS NOT EMPTY // <3>
+    AS ERROR R-SV2-SQI // <4>
+    FOR BT-644-Lot // <5>
+    IN 23,24; // <6>
+----
+<1> The context of the check is one lot.
+<2> The condition reads `BT-41-Lot` in that lot.
+<3> When the condition holds, the target field must have a value.
+<4> A failure is an error. The identifier of the rule is `R-SV2-SQI`.
+<5> The target is `BT-644-Lot`, the prize value.
+<6> The rule applies to notice subtypes `23` and `24`.
+
+The xref:fields:forward-format.adoc#constraints[`mandatory` property] of `BT-644-Lot`
+describes the same requirement from the point of view of the field. The rule identifier
+connects the EFX rule to the dependency index, the Schematron assertion and its message.
+
+[#dependencies]
+== Dependencies
+
+The file `validation/dependencies.json` describes dependencies between *definitions*. It can
+tell you that a change to `BT-41-Lot` can affect a check on `BT-644-Lot`. Only the rule and
+the notice can tell you whether the check applies to a particular lot.
+
+The file contains two arrays, `fields` and `nodes`. Each record has an `id` and can give
+dependencies in either direction or both. Find a field identifier in `fields` and a node
+identifier in `nodes`.
+
+=== What does a check on this field need?
+
+In the target record, `dependsOn.assert` is an array. Each entry gives the `ruleId` and
+the identifiers the rule depends on, grouped under `fields`, `nodes` and `codelists`.
+Empty groups are omitted. Here is the part of the record for `BT-644-Lot` that concerns
+the example rule.
+
+[source,json]
+----
+{
+  "id": "BT-644-Lot", // <1>
+  "dependsOn": { // <2>
+    "assert": [
+      {
+        "ruleId": "R-SV2-SQI", // <3>
+        "fields": ["BT-41-Lot"], // <4>
+        "nodes": ["ND-Lot"] // <5>
+      }
+    ]
+  }
+}
+----
+<1> This record describes checks on the prize value.
+<2> `dependsOn` gives the dependencies of those checks.
+<3> This entry concerns the rule `R-SV2-SQI`.
+<4> The rule reads `BT-41-Lot` in its condition.
+<5> The lot node supplies the context of the check.
+
+Only repeatable groups appear as node dependencies. The index includes a selected group
+if it repeats within its parent and all repeatable groups enclosing a field or node read by
+the rule. For example, `ASSERT IS NOT EMPTY` on `Lot.identifier` depends on `ND-Lot`.
+A non-repeatable node can still be a validation target.
+The target itself is omitted from its own dependencies. Its repeatable ancestors remain
+in the list if the rule reads the target. A rule with no remaining dependencies has no entry
+in this array. Absence from the index therefore does not mean that no rules check the field.
+
+=== Which checks can be affected by a change?
+
+Start with the item that changed. In its record `requiredBy.assert` is an object. It groups
+the identifiers of affected targets under `fields` and `nodes`. Here is the reverse direction
+of the same dependency, omitting the checks on `BT-41-Lot` itself.
+
+[source,json]
+----
+{
+  "id": "BT-41-Lot", // <1>
+  "requiredBy": { // <2>
+    "assert": {
+      "fields": ["BT-644-Lot"] // <3>
+    }
+  }
+}
+----
+<1> This record describes the field whose value has changed.
+<2> `requiredBy` identifies the targets of checks that depend on this field.
+<3> A change to `BT-41-Lot` can affect a check on the prize value, `BT-644-Lot`.
+
+When the user adds or removes a group, start with the node that represents that group.
+For example, after removing a lot, look up `ND-Lot` in `nodes`. Its `requiredBy.assert`
+lists the targets whose checks can be affected, including `BT-644-Lot`.
+
+To find the individual rule, look up the target `BT-644-Lot` and read the entries of
+`dependsOn.assert` that name `BT-41-Lot`. The reverse direction groups targets across rules.
+There is no reverse array for codelists.
+
+The index is for checks that can apply while a notice is being filled in. It omits rules
+restricted to completed notices by
+xref:efx:language-reference/rules/rule-clauses.adoc#rul-scope-clause[`SCOPE @POST`].
+Notice subtypes, conditions, severity and messages remain in the rules. For a complete check
+of a finished notice, use the xref:schematrons:index.adoc[validation files].

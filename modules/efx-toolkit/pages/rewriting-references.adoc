@@ -1,0 +1,231 @@
+= Rewriting references
+
+When you maintain EFX expressions, view templates or validation rules, you may want to change the
+notation used for references without changing which data they select. The EFX 2 rewriter returns
+EFX source. You can inspect the result, save it and translate it with the same SDK version.
+
+The choice of notation applies to the whole input, including context declarations. The toolkit
+uses the SDK metadata to determine which references it can express in the requested notation.
+For the meanings of the two notations, see
+xref:efx:language-reference/expressions/references.adoc#expr-field-notation[Field notation] and
+xref:efx:language-reference/expressions/entity-notation.adoc[Entity notation].
+
+== Rewriting an expression or selector
+
+Call `EfxTranslator.rewriteExpression` with the factory, SDK version, EFX source and desired
+notation. The examples on this page use `factory` and `version` from
+xref:efx-toolkit:getting-started.adoc[Getting started]. Import `Notation` from
+`eu.europa.ted.efx.model.references`. The resolver must have access to the
+xref:eforms-core:business-entities.adoc[business entity model] of the same SDK.
+
+[example]
+====
+A selector for the identifier of a lot names both the context and the field.
+`Notation.ENTITY` expresses the context as an entity and the field as one of its properties.
+`Notation.FIELD` expresses them as a node and a field.
+
+[source,java]
+----
+String selector = "WITH ND-Lot SELECT BT-137-Lot";
+String byEntity = EfxTranslator.rewriteExpression(factory, version, selector, Notation.ENTITY);
+String byField = EfxTranslator.rewriteExpression(factory, version, byEntity, Notation.FIELD);
+// byEntity = WITH Lot SELECT .identifier
+// byField  = WITH ND-Lot SELECT BT-137-Lot
+----
+====
+
+=== Reading an identifier and following a reference
+
+An identifier stored at the source remains available even when the referenced instance is missing.
+Following the reference requires a matching instance. The two operations therefore need different
+expressions in both notations.
+
+[example]
+====
+A lot result records the identifier of a lot. The first expression reads it on the result.
+The second reads the identifier on the lot itself.
+
+[source,java]
+----
+String stored = EfxTranslator.rewriteExpression(factory, version,
+    "WITH LotResult COMPUTE .lotReference:identifier", Notation.FIELD);
+String followed = EfxTranslator.rewriteExpression(factory, version,
+    "WITH LotResult COMPUTE .lotReference.identifier", Notation.FIELD);
+// stored   = WITH ND-LotResult COMPUTE BT-13713-LotResult
+// followed = WITH ND-LotResult COMPUTE BT-13713-LotResult -> BT-137-Lot
+----
+====
+
+A reference can also be implicit in an inherited property. For example, `Buyer.name` reads the
+name of the organisation acting as the buyer. In field notation the reference to the organisation
+becomes explicit.
+
+[source,java]
+----
+String buyerName = EfxTranslator.rewriteExpression(factory, version,
+    "WITH Buyer COMPUTE .name", Notation.FIELD);
+// WITH ND-ContractingParty COMPUTE OPT-300-Procedure-Buyer -> BT-500-Organization-Company
+----
+
+=== Filtering an inherited field
+
+A predicate after an arrow tests the field reached by the arrow. When that field supplies an
+inherited property, the predicate can also refer to the occurrence that supplied the reference.
+
+[example]
+====
+The first expression reads the name inherited by each buyer. The condition checks the
+organisation identifier stored on that buyer.
+
+[source,efx]
+----
+WITH Buyer COMPUTE .name[this.Buyer:identifier == 'ORG-0001']
+----
+
+Rewriting with `Notation.FIELD` makes the lookup explicit. The reference back to the buyer
+stays in entity notation.
+
+[source,efx]
+----
+WITH ND-ContractingParty COMPUTE OPT-300-Procedure-Buyer -> BT-500-Organization-Company[this.Buyer:identifier == 'ORG-0001']
+----
+
+In both forms, `this` refers to the candidate name and `this.Buyer` identifies the buyer
+whose reference led to it. Two buyers can refer to the same organisation. Each evaluation
+uses the buyer selected by `WITH`, even when both names come from the same XML element.
+====
+
+=== Choosing the target type in a context
+
+A tender can refer to a lot or a group of lots. In field notation, the field after the arrow
+identifies which type to follow. The rewriter uses that field to recover the type filter in
+entity notation.
+
+[example]
+====
+The two selectors below return the identifiers of the lots referenced by tenders. Rewriting
+the first with `Notation.ENTITY` gives the second. Rewriting the second with `Notation.FIELD`
+restores the first.
+
+[source,efx]
+----
+WITH BT-13714-Tender -> BT-137-Lot SELECT BT-137-Lot
+----
+
+[source,efx]
+----
+WITH Tender.lotReference[is Lot].identifier SELECT this
+----
+
+To select groups of lots instead, use `BT-137-LotsGroup` in both places where `BT-137-Lot`
+appears. The corresponding type filter is `[is LotsGroup]`.
+====
+
+== Rewriting a template or rules file
+
+`rewriteTemplate` and `rewriteRules` accept EFX text or a `Path` and return a string.
+Both use the script generator to interpret expressions in their original context.
+You can rewrite a template without a markup generator and a rules file without a validator generator.
+
+[source,java]
+----
+Path folder = Path.of("eforms-sdk").resolve(version);
+String template = EfxTranslator.rewriteTemplate(factory, version,
+    folder.resolve("view-templates/16.efx"), Notation.ENTITY);
+String rules = EfxTranslator.rewriteRules(factory, version,
+    folder.resolve("validation/stage-1a.efx"), Notation.ENTITY);
+----
+
+The rewriter reads included files to resolve names and retains the `#include` directives in the
+returned source. Rewrite each included file separately if it also needs to change. With file
+input, the default directory for includes is the directory of the file. With text input that
+contains includes, pass `TranslatorOptions` with an `IncludedFileResolver` after the notation.
+
+For a semantic assertion, the rewriter must preserve the occurrences selected by `FOR`.
+For example, in a `WITH Lot` rule, `FOR notice.lots` reads every lot in the notice.
+Replacing it with `FOR ND-Lot` would check only the current lot. A field identifier in
+`FOR` cannot start with `/`, so the rewriter keeps `notice.lots` when converting this
+rule to field notation. It also keeps an entity type name or a path through an enclosing entity
+when a single identifier would lose that selection.
+
+== Choosing a rewriter
+
+To reuse a rewriter or simplify predicates, ask `EfxTranslatorFactory` for the rewriter
+that handles your source. Import the factory from `eu.europa.ted.efx.component` and
+`EfxTranslatorOptions` from `eu.europa.ted.efx`. The interfaces belong to
+`eu.europa.ted.efx.interfaces`. The SDK version and optional qualifier select the
+implementation independently of the translator.
+
+[source,java]
+----
+TranslatorOptions options = EfxTranslatorOptions.DEFAULT;
+EfxExpressionRewriter expressions = EfxTranslatorFactory.getEfxExpressionRewriter(version, factory);
+EfxTemplateRewriter templates = EfxTranslatorFactory.getEfxTemplateRewriter(version, factory, options);
+EfxRulesRewriter ruleRewriter = EfxTranslatorFactory.getEfxRulesRewriter(version, factory, options);
+----
+
+To select a named implementation, pass the qualifier immediately after the version.
+The factory passes the same qualifier to your dependency factory.
+The Toolkit supplies rewriters for SDK 2. Asking for an SDK 1 rewriter with the default
+qualifier throws `UnsupportedOperationException`.
+
+An expression rewriter needs only a symbol resolver and an error listener. File rewriters
+also use the script generator and the options supplied when you create the rewriter.
+Each file starts with a fresh set of declarations. When reading a path, the default include
+resolver uses the directory of that file.
+
+=== Registering a custom rewriter
+
+Register a class with `@SdkComponent` for the SDK version, component type and qualifier
+you want to support. The factory uses the public constructor of the class. Its parameters
+must accept the following arguments in order.
+
+[cols="1,2"]
+|===
+| Component type | Constructor arguments
+
+| `EFX_EXPRESSION_REWRITER`
+| `SymbolResolver`, `BaseErrorListener`
+
+| `EFX_RULES_REWRITER` or `EFX_TEMPLATE_REWRITER`
+| `SymbolResolver`, `ScriptGenerator`, `BaseErrorListener`, `TranslatorOptions`
+|===
+
+If only the rewriter has a qualifier, have your dependency factory request the default
+symbol resolver and script generator explicitly. See
+xref:efx-toolkit:wiring-and-running.adoc[Assembling and running a translator].
+
+=== Simplifying predicates
+
+Use `rewriteExpression`, `rewriteTemplate` or `rewriteRules` to change notation.
+The corresponding `simplifyExpression`, `simplifyTemplate` and `simplifyRules` methods
+can also change the structure of a predicate. This can change the generated script.
+For example, the following lookup uses the organisation's identifier to select it before
+reading its name.
+
+[source,java]
+----
+String source = "WITH ND-Root COMPUTE BT-500-Organization-Company[OPT-200-Organization-Company == 'ORG-0002']";
+String simplified = expressions.simplifyExpression(source, Notation.ENTITY);
+// WITH notice COMPUTE Organisation[of 'ORG-0002'].name
+----
+
+Both operations on a rules or template rewriter accept text or a file path.
+Neither operation writes to the files.
+
+== Checking the result
+
+Check the errors reported by your listener before saving a rewrite. When the lexer or
+parser reports a syntax error and the listener returns normally, the SDK 2 rewriters
+return the original text. A listener that throws stops the operation at the error.
+
+An SDK field can have several uses in the composition, or none. The rewriter keeps a reference
+in its original notation if it cannot establish that the alternative would select the same
+occurrences. A rewritten file can therefore contain both notations. Where the metadata
+establishes that a shorter path is equivalent, the rewriter can choose it.
+Converting in both directions need not reproduce the original spelling. See
+xref:efx-toolkit:symbol-resolver.adoc#selection-tree[Preserving the selected occurrences].
+
+Check the result by translating both versions against the same SDK and comparing their behaviour
+on the same notices. Include cases with a missing target and with several instances of the same
+entity. See xref:efx-toolkit:testing.adoc[Testing a translator].

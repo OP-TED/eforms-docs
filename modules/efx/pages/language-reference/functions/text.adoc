@@ -35,6 +35,12 @@ The following rules apply to all text functions:
 
 Returns the number of characters in a text value.
 
+.Grammar
+[source,antlr]
+----
+stringLengthFunction: StringLengthFunction '(' expression ')';
+----
+
 .Syntax
 ----
 string-length(<text>) → number
@@ -52,7 +58,7 @@ string-length(BT-00-Text) <= 400
 ----
 Checks that a text field holds at most 400 characters.
 
-.From the SDK (`validation/rules.efx`)
+.An equivalent expression for a rule in `validation/rules.efx`
 [source,efx]
 ----
 WITH BT-111-Lot
@@ -70,6 +76,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-count[count]
 == index-of-substring
 
 Returns the position at which a text value first occurs inside another text value.
+
+.Grammar
+[source,antlr]
+----
+indexOfSubstringFunction: IndexOfSubstringFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -108,6 +120,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]
 == substring
 
 Returns a part of a text value, given its starting position and, optionally, its length.
+
+.Grammar
+[source,antlr]
+----
+substringFunction: SubstringFunction '(' expression ',' expression (',' expression)? ')';
+----
 
 .Syntax
 ----
@@ -155,6 +173,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-subsequence[subsequence]
 
 Returns the part of a text value that comes before the first occurrence of a delimiter.
 
+.Grammar
+[source,antlr]
+----
+substringBeforeFunction: SubstringBeforeFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 substring-before(<text>, <delimiter>) → text
@@ -192,6 +216,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-split[split]
 == substring-after
 
 Returns the part of a text value that comes after the first occurrence of a delimiter.
+
+.Grammar
+[source,antlr]
+----
+substringAfterFunction: SubstringAfterFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -231,6 +261,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-split[split]
 
 Joins text values into one text value.
 
+.Grammar
+[source,antlr]
+----
+concatFunction: ConcatFunction '(' expression (',' expression)* ')';
+----
+
 .Syntax
 ----
 concat(<text>) → text
@@ -269,6 +305,12 @@ xref:efx:language-reference/functions/conversion.adoc#fn-text[text]
 == string-join
 
 Joins the text values of a sequence into one text value, with a separator between them.
+
+.Grammar
+[source,antlr]
+----
+stringJoinFunction: StringJoinFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -318,6 +360,12 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]
 
 Repeats a text value a given number of times.
 
+.Grammar
+[source,antlr]
+----
+repeatFunction: RepeatFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 repeat(<text>, <count>) → text
@@ -360,6 +408,12 @@ xref:efx:language-reference/functions/text.adoc#fn-pad-right[pad-right]
 
 Converts a text value to upper case.
 
+.Grammar
+[source,antlr]
+----
+upperCaseFunction: UpperCaseFunction '(' expression ')';
+----
+
 .Syntax
 ----
 upper-case(<text>) → text
@@ -395,6 +449,12 @@ xref:efx:language-reference/functions/text.adoc#fn-capitalize-first[capitalize-f
 
 Converts a text value to lower case.
 
+.Grammar
+[source,antlr]
+----
+lowerCaseFunction: LowerCaseFunction '(' expression ')';
+----
+
 .Syntax
 ----
 lower-case(<text>) → text
@@ -429,6 +489,12 @@ xref:efx:language-reference/functions/text.adoc#fn-capitalize-first[capitalize-f
 == capitalize-first
 
 Converts the first character of a text value to upper case.
+
+.Grammar
+[source,antlr]
+----
+capitalizeFirstFunction: CapitalizeFirstFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -467,6 +533,12 @@ xref:efx:language-reference/functions/text.adoc#fn-lower-case[lower-case]
 Removes the white space at the start and at the end of a text value, and replaces each run of white space inside it with
 a single space.
 
+.Grammar
+[source,antlr]
+----
+normalizeSpaceFunction: NormalizeSpaceFunction '(' expression ')';
+----
+
 .Syntax
 ----
 normalize-space(<text>) → text
@@ -504,6 +576,12 @@ xref:efx:language-reference/expressions/references.adoc#expr-raw-value[Raw value
 
 Removes the white space at the start and at the end of a text value.
 
+.Grammar
+[source,antlr]
+----
+trimFunction: TrimFunction '(' expression ')';
+----
+
 .Syntax
 ----
 trim(<text>) → text
@@ -540,6 +618,12 @@ xref:efx:language-reference/functions/text.adoc#fn-normalize-space[normalize-spa
 
 Removes the white space at the start of a text value.
 
+.Grammar
+[source,antlr]
+----
+trimLeftFunction: TrimLeftFunction '(' expression ')';
+----
+
 .Syntax
 ----
 trim-left(<text>) → text
@@ -568,6 +652,12 @@ xref:efx:language-reference/functions/text.adoc#fn-trim-right[trim-right]
 
 Removes the white space at the end of a text value.
 
+.Grammar
+[source,antlr]
+----
+trimRightFunction: TrimRightFunction '(' expression ')';
+----
+
 .Syntax
 ----
 trim-right(<text>) → text
@@ -595,6 +685,12 @@ xref:efx:language-reference/functions/text.adoc#fn-trim-left[trim-left]
 == pad-left
 
 Adds characters at the start of a text value until it reaches a given length.
+
+.Grammar
+[source,antlr]
+----
+padLeftFunction: PadLeftFunction '(' expression ',' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -641,6 +737,12 @@ xref:efx:language-reference/functions/text.adoc#fn-repeat[repeat]
 
 Adds characters at the end of a text value until it reaches a given length.
 
+.Grammar
+[source,antlr]
+----
+padRightFunction: PadRightFunction '(' expression ',' expression ',' expression ')';
+----
+
 .Syntax
 ----
 pad-right(<text>, <length>, <padding>) → text
@@ -685,6 +787,12 @@ xref:efx:language-reference/functions/text.adoc#fn-repeat[repeat]
 
 Replaces every occurrence of a text value with another text value.
 
+.Grammar
+[source,antlr]
+----
+replaceFunction: ReplaceFunction '(' expression ',' expression ',' expression ')';
+----
+
 .Syntax
 ----
 replace(<text>, <search>, <replacement>) → text
@@ -727,6 +835,12 @@ xref:efx:language-reference/functions/text.adoc#fn-substring-after[substring-aft
 == replace-regex
 
 Replaces every part of a text value that matches a regular expression.
+
+.Grammar
+[source,antlr]
+----
+replaceRegexFunction: ReplaceRegexFunction '(' expression ',' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -791,6 +905,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pat
 == url-encode
 
 Encodes a text value so that it can be used as a part of a web address (URL).
+
+.Grammar
+[source,antlr]
+----
+urlEncodeFunction: UrlEncodeFunction '(' expression ')';
+----
 
 .Syntax
 ----

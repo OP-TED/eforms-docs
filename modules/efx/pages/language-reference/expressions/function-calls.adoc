@@ -16,6 +16,12 @@ The names of user-defined and dynamic functions start with `?`. This sets them a
 
 A built-in function call applies one of the functions of EFX to its arguments.
 
+.Grammar
+[source,antlr]
+----
+builtInFunctionInvocation: functionName '(' argumentList? ')';
+----
+
 .Syntax
 ----
 <function-name>()
@@ -92,6 +98,12 @@ xref:efx:language-reference/functions/index.adoc[Built-in functions]).
 
 A user-defined function call applies a function declared in the template file to its arguments.
 
+.Grammar
+[source,antlr]
+----
+declaredFunctionInvocation: '?' Identifier '(' argumentList? ')';
+----
+
 .Syntax
 ----
 ?<function-name>()
@@ -118,8 +130,8 @@ A function can call the functions declared before it.
 
 *Restrictions*
 
-* You can declare and call user-defined functions in template files only. A rules file cannot declare them. A call in
-  a single expression is an error, because nothing declares the function there.
+* You can declare and call user-defined functions in template files only. Outside a template file there is no
+  declaration for the call to refer to.
 * You must declare a function before you use it: a call that comes before the declaration in the template file is an
   error. In particular, a function cannot call itself.
 * The number of arguments must equal the number of parameters. For a function with one parameter, `?double(1, 2)` is
@@ -176,6 +188,12 @@ User-defined functions are new in EFX-2.
 
 A dynamic function call asks an external service, during validation, whether its arguments meet a condition. You use
 it for conditions that need information that is not in the notice.
+
+.Grammar
+[source,antlr]
+----
+declaredFunctionInvocation: '?' Identifier '(' argumentList? ')';
+----
 
 .Syntax
 ----

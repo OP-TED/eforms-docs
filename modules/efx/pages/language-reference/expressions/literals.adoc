@@ -2,14 +2,19 @@
 :page-toclevels: 1
 
 A literal is a value that you write directly in EFX, such as `+'Lot 1'+`, `42` or `2024-03-01Z`. Each data type has its
-own form of literal, so the form of a literal shows its data type: you write text literals in quotes, and all the
-other literals without quotes. A list of literals in square brackets, a sequence literal, gives the value of a sequence
-parameter.
+own form of literal. You normally write text in quotes. A UUID in braces is also a text literal.
+A list of literals of the same type in square brackets gives the value of a sequence parameter.
 
 [[expr-text-literal]]
 == Text literal
 
 A text literal is a value of type text.
+
+.Grammar
+[source,antlr]
+----
+stringLiteral: StringLiteral | UuidV4Literal;
+----
 
 .Syntax
 ----
@@ -19,7 +24,8 @@ A text literal is a value of type text.
 ----
 
 <characters>:: zero or more Unicode characters, on a single line. A backslash starts an escape sequence (see below).
-<uuid>:: a UUID in its usual form of 32 hexadecimal digits in five groups, `8-4-4-4-12`, separated by hyphens.
+<uuid>:: 32 hexadecimal digits in five groups, `8-4-4-4-12`, separated by hyphens.
+The grammar checks the shape of the UUID. It does not check the version.
 
 You write a text literal in single quotes or in double quotes. The two forms mean the same. You can write a single
 quote inside double quotes, and a double quote inside single quotes: `+"it's"+`, `+'say "yes"'+`. The empty text value
@@ -78,6 +84,12 @@ xref:efx:language-reference/templates/content.adoc#tpl-escape-sequences-and-char
 == Number literal
 
 A number literal is a value of type number.
+
+.Grammar
+[source,antlr]
+----
+numericLiteral: '-'? (IntegerLiteral | DecimalLiteral);
+----
 
 .Syntax
 ----
@@ -143,6 +155,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators
 
 An indicator literal is one of the two values of type indicator.
 
+.Grammar
+[source,antlr]
+----
+booleanLiteral: ALWAYS | TRUE | NEVER | FALSE;
+----
+
 .Syntax
 ----
 TRUE
@@ -185,6 +203,12 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitiv
 == Date literal
 
 A date literal is a value of type date.
+
+.Grammar
+[source,antlr]
+----
+dateLiteral: year '-' month '-' day timeZone;
+----
 
 .Syntax
 ----
@@ -232,6 +256,12 @@ xref:efx:language-reference/functions/conversion.adoc#fn-date[date]
 
 A time literal is a value of type time.
 
+.Grammar
+[source,antlr]
+----
+timeLiteral: hours ':' minutes ':' seconds timeZone;
+----
+
 .Syntax
 ----
 <hours>:<minutes>:<seconds>Z
@@ -269,6 +299,12 @@ xref:efx:language-reference/functions/conversion.adoc#fn-time[time]
 == Date-time literal
 
 A date-time literal is a value of type date-time.
+
+.Grammar
+[source,antlr]
+----
+dateTimeLiteral: year '-' month '-' day 'T' hours ':' minutes ':' seconds timeZone;
+----
 
 .Syntax
 ----
@@ -311,6 +347,12 @@ xref:efx:language-reference/functions/conversion.adoc#fn-date-time[date-time]
 == Duration literal
 
 A duration literal is a value of type duration.
+
+.Grammar
+[source,antlr]
+----
+durationLiteral: DayTimeDurationLiteral | YearMonthDurationLiteral;
+----
 
 .Syntax
 ----
@@ -377,6 +419,12 @@ xref:efx:language-reference/functions/conversion.adoc#fn-year-month-duration[yea
 
 A sequence literal is a list of literals of one data type, which gives a sequence.
 
+.Grammar
+[source,antlr]
+----
+sequenceLiteral: '[' literal (',' literal)* ']';
+----
+
 .Syntax
 ----
 [<literal>, <literal>, …]
@@ -385,7 +433,7 @@ A sequence literal is a list of literals of one data type, which gives a sequenc
 <literal>:: a literal of one of the forms above. All the literals of a sequence literal have the same data type.
 
 Sequence literals are the values of sequence parameters, such as `+text*:$codes+` (see
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]).
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters]).
 The application that uses the expression gives them, for example `+['works', 'services']+` or
 `[2025-01-01Z, 2025-12-25Z]`.
 

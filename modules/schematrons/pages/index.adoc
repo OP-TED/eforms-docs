@@ -2,136 +2,130 @@
 
 == Introduction
 
-Schematron is a rule-based validation language for making assertions about the structure and content of XML documents. It is expressed in XML using a small number of elements and XPath. It has been standardised as part of ISO/IEC 19757.
-
-All validation rules to be applied on eForms XML notices are expressed in Schematron. The Central Validation Service (CVS) executes the Schematron files in order to produce a validation report in the Schematron Validation Report Language (SVRL). SVRL as also described as part of the ISO/IEC 19757 standard.
+Schematron is a rule-based language for validating XML documents. It is defined in ISO/IEC 19757.
+The `schematrons` folder contains the Schematron files generated from the SDK's
+xref:schematrons:validation.adoc[validation rules]. The Central Validation Service (CVS) uses
+these files to check a notice and produce a report in the Schematron Validation Report Language
+(SVRL).
 
 == Structure of schematron folder and files
 
-Schematron rules are organised in 2 folders under `schematrons`:
+The `schematrons` array in `schematrons/schematrons.json` lists the available files.
+The index distinguishes the entry point for a set of checks from the individual files
+for each stage. The following record describes the file for stage `4` and subtype `23`.
 
-* `static`: all rules that only use information in the notice being validated.
-* `dynamic`: all rules in `static`, plus rules that depend on information outside of the notice being validated, for example the current date, or the content of another notice.
+[source,json]
+----
+{
+  "name": "validation-stage-4-23", // <1>
+  "type": "static", // <2>
+  "stage": "4", // <3>
+  "filename": "static/validation-stage-4-23.sch" // <4>
+}
+----
+<1> `name` identifies the file within the set of checks.
+<2> `type` indicates which set of checks the file belongs to.
+<3> `stage` identifies the validation stage. The entry for `complete-validation.sch` has no stage.
+<4> `filename` gives the path relative to the `schematrons` folder.
 
-In each folder, the entry point is a file named `complete-validation.sch`. This file references all the other files with `include` statements.
-The included files each define one pattern, which is a set of rules.
+Choose the set of files according to the information available to the validator.
 
-The individual Schematron files are executed in a logical sequence:
+`static`::
+Checks that use the information in the notice and the data supplied with the SDK.
 
-. Check the required container elements are present, and forbidden container elements are not present.
-. Check the required leaf elements are present, and forbidden leaf elements are not present
-. Check the values in leaf elements: matching a pattern, or code from a codelist.
-. Check the presence and absence of leaf elements or their related values depending on specific conditions.
-. Check the values of leaf elements are consistent with each other.
-. For `dynamic`, check rules that depend on information outside of the notice being validated.
+`dynamic`::
+The static checks and additional checks that require an external service. For example, a rule
+can ask whether an earlier notice has been published.
+
+In each folder the entry point is `complete-validation.sch`. It includes the patterns that
+contain the rules and defines the phases that select the patterns to run. Keep the included
+files in their relative locations. The schema declares `queryBinding="xslt3"`.
 
 === Phases
 
-Starting from SDK version 1.10.0, the Schematron files make use of phases, a feature of the Schematron standard. A phase defines a named group of active patterns, and you can set the phase to use when executing the Schematron validation, thus defining the subset of rules to be executed.
+A phase selects the patterns for one notice subtype. Read the subtype from `OPP-070-notice` and
+prefix it with `eforms-`. For example, a notice of subtype `23` needs the phase `eforms-23`.
+This phase selects both the patterns common to all subtypes and the patterns specific to
+subtype `23`.
 
-The various patterns in the schematron files contain either rules that apply only to a specific notice subtype, or rules that apply to any notice.
-
-We have defined one phase for each notice subtype, with an identifier equal to "eforms-" followed by the notice subtype. This "eforms-" prefix is needed because in the Schematron standard, identifiers should not start with a digit.
-
-Each phase contains all the rules that must be applied to notices of the corresponding subtype: all patterns for this subtype, and all patterns not specific to a subtype.
-
-The definition of the phases is in the `complete-validation.sch` file:
+Here is an extract from `static/complete-validation.sch` showing the two patterns for stage `4`
+in that phase.
 
 [source,xml]
 ----
-<phase id="eforms-16"> <!--1-->
-    <active pattern="EFORMS-validation-stage-1a" /> <!--2-->
-    <active pattern="EFORMS-validation-stage-1b-16" /> <!--3-->
-    <active pattern="EFORMS-validation-stage-2a-16" />
-    <active pattern="EFORMS-validation-stage-2b" />
-    <active pattern="EFORMS-validation-stage-3a" />
-    <active pattern="EFORMS-validation-stage-3b" />
-    <active pattern="EFORMS-validation-stage-3b-16" />
-    <active pattern="EFORMS-validation-stage-4-16" />
-    <active pattern="EFORMS-validation-stage-5" />
+<phase id="eforms-23"> <!--1-->
+    <active pattern="EFORMS-validation-stage-4" /> <!--2-->
+    <active pattern="EFORMS-validation-stage-4-23" /> <!--3-->
 </phase>
-<phase id="eforms-17">
-    <active pattern="EFORMS-validation-stage-1a" />
-    <active pattern="EFORMS-validation-stage-1b-17" />
-    ...
 ----
-<1> Definition of a phase with its identifier.
-<2> Pattern containing rules not specific to a subtype.
-<3> Pattern containing rules that apply only to notices with subtype 16.
+<1> The phase identifier combines the prefix `eforms-` with the notice subtype.
+<2> This pattern contains the checks common to all notice subtypes in stage `4`.
+<3> This pattern adds the checks specific to subtype `23` in the same stage.
 
-When validating a notice, you can look up its subtype by getting the value of the field "Notice Subtype" (OPP-070-notice), preprend it with "eforms-" and use this value as the phase to use when executing the Schematron. This will avoid trying to execute all the rules that apply only to other notice subtypes.
+A phase and a stage have different purposes. A phase selects the applicable patterns across
+stages. A xref:efx:language-reference/rules/validation-stages.adoc[stage] groups checks that
+belong together in the validation sequence. For example, checks that a value is present precede
+checks on its content.
 
-As the large majority of rules are specific to a notice subtype, this significantly reduces the execution time of the Schematron, in particular for large notices.
-
-If you do not use the phases when executing the Schematron, you will get the same behaviour as for SDK versions before 1.10.0:
-
-* If no phase is set when executing the Schematron, all patterns are considered active, so all rules will be executed.
-* The rules that apply only to a specific notice subtype all have the corresponding restriction (with a predicate in the rule context).
+Select the phase when you run validation. Running all patterns can apply checks intended for
+other subtypes. In SDK 2, the rule context need not repeat the subtype restriction expressed
+by the phase.
 
 == Configuration for dynamic rules
 
-Dynamic rules use information that is in another notice. The content of this other XML notice is retrieved based on its identifier, by making an HTTP request to a specific URL.
+The dynamic schema in `dynamic/complete-validation.sch` declares `apiUrl-tedmon` for the
+endpoint named `tedmon` in `validation/dynamic-functions.efx`. Supply the service's base URL
+there when configuring the dynamic schema. The generated function appends the function name and,
+where present, the query parameters.
 
-The URL is configured in the file `config.sch`, via the variable `urlPrefix`. The notice identifier is appended to the value of the variable to build the complete URL used to fetch the notice content.
+The distributed schema gives the URL an empty value. With no URL, or if the service cannot
+supply an answer, the call gives `-1`. The dynamic functions in the SDK specify `ON ERROR WARN`.
+An unanswered check can therefore produce a warning. See
+xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration].
 
 == Schematron rules and assertions
 
-Schematron files contain a set of assertions grouped according to the context that they are tested within.
+A `pattern` groups rules. A `rule` selects the occurrences to check with its `context` XPath.
+An `assert` inside the rule gives the test to apply at each of those occurrences.
+
+For example, consider the xref:schematrons:validation.adoc[rule about the prize value].
+For subtype `23`, find `R-SV2-SQI` in `static/validation-stage-4-23.sch`. The rule context
+selects a lot. The assertion checks for the prize value when the condition on the awarding
+terms applies. Its `diagnostics` attribute names the following entry in `complete-validation.sch`.
 
 [source,xml]
 ----
-<rule context="/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cac:ProcurementProject[$noticeSubType = '16']"> <!--1-->
-    ...
-    <assert id="BR-BT-00024-0178" role="ERROR" diagnostics="BT-24-Lot" test="count(cbc:Description) &gt; 0"> <!--2-->
-        rule|text|BR-BT-00024-0178 <!--3-->
-    </assert>
-    ...
-</rule>
+<diagnostic id="ND-Lot_BT-644-Lot" see="field:BT-644-Lot"> <!--1-->
+    cac:TenderingTerms/cac:AwardingTerms/cac:Prize/cbc:ValueAmount <!--2-->
+</diagnostic>
 ----
-<1> The rule element defines a set of assertions that will be executed at each location corresponding to the XPath expression in the context attribute.
-<2> The `assert` element define a single assertion with related information
-<3> The message used when the assertion is not true. This is the identifier of a translation text.
+<1> The assertion refers to the diagnostic by its `id`. The `see` attribute identifies the target field.
+<2> The text gives the XPath of the prize value relative to the lot where the assertion is evaluated.
 
-The information in the `assert` element is used to provide details in the validation report. 
+The validator can therefore report a missing prize value against the appropriate field,
+even when the XML element that would hold the value is absent.
 
 == Validation report
 
-The validation report indicates the rules that were executed, and gives detailed information for each failed assertion.
+The SVRL report records the contexts in which rules fired and the assertions that failed.
+For a failed assertion, read the attributes of `failed-assert` as follows.
 
-[source,xml]
-----
-<svrl:fired-rule context="/*/cac:TenderingProcess[$noticeSubType = '16']"/> <!--1-->
-...
-<svrl:failed-assert id="BR-BT-00024-0178"
-        location="/cn:ContractNotice/cac:ProcurementProjectLot[2]/cac:ProcurementProject"
-        test="count(cbc:Description) > 0"
-        role="ERROR"> <!--2-->
-    <svrl:text>rule|text|BR-BT-00024-0178</svrl:text> <!--3-->
-    <svrl:diagnostic-reference diagnostic="BT-24-Lot" see="field:BT-24-Lot"> <!--4-->
-        <svrl:text>cbc:Description</svrl:text>
-    </svrl:diagnostic-reference>
-</svrl:failed-assert>
-----
-<1> Indicates that the context for a specific rule was found in the notice
-<2> An `assert` failed because the `test` evaluated to `false`
-<3> The message for the failed assertion.
-<4> Additional information on the failure.
+`id`::
+The identifier of the assertion. For the prize value check this is `R-SV2-SQI`.
 
-NOTE: As shown in the example above, after executing the Schematron files, the messages for failed assertions in the validation report are identifiers of translation text. These identifiers and their translations are held in "rule_*" files in the `translations` folder of the SDK. CVS performs an additional step after validation, replacing the identifiers in the messages with the text of the messages in the language specified in the request to CVS.
+`location`::
+The XPath of the occurrence where the test failed. In this example it identifies the lot.
 
-The attributes of the `failed-assert` element provide specific information:
+`test`::
+The XPath expression that evaluated to false.
 
-[horizontal]
-`id`:: The identifier of the failed assertion
-`location`:: The exact location that was matched by the rule context, as an absolute XPath.
-`test`:: The XPath expression of the check that failed.
-`role`:: The severity of the failure, either `ERROR` or `WARN`.
-`flag`:: A specific characteristic of the failed assertion. The value `LAWFULNESS` indicates that the failure indicates the notice might not be suitable to be published.
+`role` and `flag`::
+The severity, such as `ERROR` or `WARNING`, and any further classification, such as `LAWFULNESS`.
 
-When relevant, additional information is provided via the `diagnostic-reference` element:
+The message in `svrl:text` can be a key such as `+rule|text|R-SV2-SQI+`. The
+xref:translations:index.adoc[translations] supply the wording in each language.
+CVS replaces the message keys with the text in the requested language.
 
-[horizontal]
-`diagnostic`:: This attribute contains the identifier of the diagnostic information. This should not be used to extract information from the report.
-`see`:: This attribute contains the identifier of the node or field that is targeted by the failed assertion. The value starts either with `node:` or `field:` to distinguish the 2 types of identifiers.
-`text`:: This element contains the XPath of the XML element that is targeted by the failed assertion, when this is not already fully indicated in the `location` attribute of the `failed-assert` element. The XPath is relative to what is indicated in the `location` attribute. +
-For example, if an assert that checks the presence of a mandatory element fails, the `location` points to the parent node of the missing element, and the `text` corresponds to the specific missing element.
+Where there is a `diagnostic-reference`, its `see` attribute gives the target with the prefix
+`field:` or `node:`. Its text can give the relative path from the reported location.
+Use `see` to identify the target. The `diagnostic` attribute identifies the diagnostic record.

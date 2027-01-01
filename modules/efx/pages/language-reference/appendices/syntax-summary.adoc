@@ -8,21 +8,21 @@ explained in xref:efx:language-reference/index.adoc#intro-notation[Syntax notati
 [[app-syntax-efx-expressions]]
 == EFX Expressions
 
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression]::
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[EFX expression]::
 +
 ----
 WITH <context> COMPUTE <expression>
 WITH <context>, <parameter-declaration>, … COMPUTE <expression>
 ----
 
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector]::
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[EFX selector]::
 +
 ----
 WITH <context> SELECT <selection>
 WITH <context>, <parameter-declaration>, … SELECT <selection>
 ----
 
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]::
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of expressions and selectors]::
 +
 ----
 <type>:$<name>
@@ -98,6 +98,14 @@ xref:efx:language-reference/expressions/literals.adoc#expr-sequence-literal[Sequ
 [<literal>, <literal>, …]
 ----
 
+xref:efx:language-reference/expressions/references.adoc#expr-field-notation[Field notation]::
++
+----
+<identifier>
+/<identifier>
+$<variable-name>::<identifier>
+----
+
 xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference]::
 +
 ----
@@ -117,7 +125,8 @@ xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node
 xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference]::
 +
 ----
-<field-reference>/@<attribute-name>
+<reference>@<attribute-name>
+@<attribute-name>
 ----
 
 xref:efx:language-reference/expressions/references.adoc#expr-absolute-reference[Absolute reference]::
@@ -127,6 +136,22 @@ xref:efx:language-reference/expressions/references.adoc#expr-absolute-reference[
 /<field-identifier>[<condition>]
 /<node-identifier>
 /<node-identifier>[<condition>]
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-navigation[Navigation (`+->+`)]::
++
+----
+<source> -> <target>
+<source> -> <source> -> <target>
+----
+
+xref:efx:language-reference/expressions/references.adoc#expr-qualifier[Qualifier]::
++
+----
+<sequence>[at <position>]
+<reference>[of <key>]
+<reference>[is <type>]
+<reference>[<condition>]
 ----
 
 xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]::
@@ -143,6 +168,14 @@ $<variable-name>::<field-reference>
 $<variable-name>::<node-reference>
 ----
 
+xref:efx:language-reference/expressions/references.adoc#expr-mention[Mention of a field or node]::
++
+----
+<data-element-identifier>
+<entity-name>
+<entity-path>
+----
+
 xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]::
 +
 ----
@@ -152,21 +185,21 @@ xref:efx:language-reference/expressions/references.adoc#expr-field-property[Fiel
 xref:efx:language-reference/expressions/references.adoc#expr-linked-field-property[Linked field property]::
 +
 ----
-<field-identifier>:publicationDate
-<field-identifier>:justificationCode
-<field-identifier>:justificationDescription
-<field-identifier>:<linked-property>[<condition>]
+<field-reference>:publicationDate
+<field-reference>:justificationCode
+<field-reference>:justificationDescription
+<field-reference>:<linked-property>[<condition>]
 ----
 
 xref:efx:language-reference/expressions/references.adoc#expr-privacy-property[Privacy property]::
 +
 ----
-<field-identifier>:privacyCode
-<field-identifier>:isWithholdable
-<field>:wasWithheld
-<field>:isWithheld
-<field>:isDisclosed
-<field>:isMasked
+<field-mention>:privacyCode
+<field-mention>:isWithholdable
+<field-reference>:wasWithheld
+<field-reference>:isWithheld
+<field-reference>:isDisclosed
+<field-reference>:isMasked
 ----
 
 xref:efx:language-reference/expressions/references.adoc#expr-preferred-language-property[Preferred language property]::
@@ -198,6 +231,78 @@ xref:efx:language-reference/expressions/references.adoc#expr-variable-reference[
 +
 ----
 $<variable-name>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-entity-reference[Entity reference]::
++
+----
+notice
+<entity-name>
+this
+<context-variable>
+<start>.<property>
+.<property>
+<start>.<property>.<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-notice[Current notice]::
++
+----
+notice
+notice.<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-entity-name[Entity name]::
++
+----
+<entity-name>
+<entity-name>.<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-context[Current occurrence]::
++
+----
+this
+this.<property>
+.<property>
+<context-variable>.<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-enclosing-entity[Enclosing entity]::
++
+----
+this.<owner>.<property>
+.<owner>.<property>
+this.<owner>.<owner>.<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-reference-property[Reference to another entity]::
++
+----
+<entity>.<reference>
+<entity>.<reference>.<property>
+<entity>.<reference>[is <type>].<property>
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-stored-identifier[Stored identifier]::
++
+----
+<reference-property>:identifier
+this:identifier
+:identifier
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-identity-lookup[Lookup by identifier]::
++
+----
+<entity-reference>[of <key>]
+<reference-field>[of <key>]
+----
+
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[Type filter]::
++
+----
+<reference>[is <type>]
 ----
 
 xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]::
@@ -444,7 +549,7 @@ LET $<dictionary-name> INDEX <field> BY <key>;
 xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[Dictionary lookup]::
 +
 ----
-$<dictionary-name>[<key>]
+$<dictionary-name>[of <key>]
 ----
 
 xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[User-defined function declaration]::
@@ -578,12 +683,10 @@ xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]:
 ----
 #{<asset-type>|<label-type>|<asset-id>}
 #{<label-type>|<business-term-id>}
-#{<label-type>|<field-id>}
+#{<label-type>|<field-mention>}
 #{<label-type>}
-#{<field-id>}
+#{{<field-reference>}}
 #{${<label-identifier-expression>}}
-#{${<label-type-expression>}|<business-term-id>}
-#{${<label-type-expression>}|<field-id>}
 #{${<asset-type-expression>}|<label-type>|<asset-id>}
 #value
 ----
@@ -787,8 +890,7 @@ AS INFO <rule-identifier>
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]::
 +
 ----
-FOR <field-identifier>
-FOR <node-identifier>
+FOR <mention>
 ----
 
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-in-clause[`IN` clause]::

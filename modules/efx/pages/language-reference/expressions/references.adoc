@@ -1,19 +1,111 @@
 = References
 :page-toclevels: 1
 
-An expression reads the data of the notice through references. A field reference gives the value or values of a
-field, a node reference points to one or more occurrences of a node, and an attribute reference gives an attribute of
-one or more occurrences of a field. A reference is read
-from the context, unless it starts with a slash or follows a context override (`::`). A predicate after a reference
-keeps only the occurrences that meet a condition, and an index selects one occurrence (see
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). Properties, which you write after a colon,
-give other information about a field, such as its content exactly as written, or whether it is withheld from
-publication. This page also describes references to codelists and to variables.
+A _reference_ tells EFX where to find the information you want to use in an expression. A reference
+to notice data selects occurrences of a field, node or attribute. You can use the occurrences
+themselves, for instance to count the lots, or read their values, for instance to compare two dates.
+You can also refer to a <<expr-codelist-reference,codelist>> or a <<expr-variable-reference,variable>>.
+
+[[expr-reference]]
+== Reference to notice data
+
+A reference has a starting point and identifies the data to select from there. Unless the reference
+specifies another starting point, it starts at the
+xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[current occurrence].
+An optional <<expr-qualifier,qualifier>> restricts the selection, for example to the first lot.
+
+There are two ways to write a reference.
+
+* In <<expr-field-notation,field notation>>, you name a field or a node by its identifier.
+  This is the notation of EFX-1. It is useful when, for example, a rule specifies exactly which
+  field to check.
+* In xref:efx:language-reference/expressions/entity-notation.adoc[entity notation], introduced in
+  EFX-2, you name an entity and follow its properties. A reader can see that `Lot.identifier`
+  means the identifier of a lot without having to look up the meaning of `BT-137-Lot`.
+
+The difference matters especially when you need information about a related entity. A lot result
+contains a reference to a lot. To obtain the title of that particular lot, the relationship is
+part of what you need to express. In field notation you can follow the reference with the
+<<expr-navigation,navigation operator>>. In entity notation the relationship is a step in the path.
+
+You can use both notations in the same expression. Each individual reference uses one notation.
+A <<expr-mention,mention>> can look just like a reference. It names the definition of a data
+element wherever the language asks *which field or node* you mean, independently of its occurrences.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-Root COMPUTE BT-137-Lot
+----
+Starting at the root, read the identifiers of all lots in the notice.
+
+[source,efx]
+----
+WITH notice COMPUTE notice.lots.identifier
+----
+The same request in entity notation. Both expressions give the same values in the same order.
+
+[source,efx]
+----
+WITH ND-LotResult COMPUTE BT-13713-LotResult -> BT-21-Lot
+----
+Follow the lot identifier held by the current result and read the title of the lot it identifies.
+
+[source,efx]
+----
+WITH LotResult COMPUTE .lotReference.procurementScope.title
+----
+The same request expressed by following the properties from the lot result to the title.
+
+[[expr-field-notation]]
+== Field notation
+
+In field notation, a data element identifier names a field or node directly. You need only that
+identifier, even if several nodes lie between the starting point and the data element.
+
+.Grammar
+[source,antlr]
+----
+referenceInFieldNotation: ('/' | variableReference '::')? (DataElementId | navigation);
+----
+
+.Syntax
+----
+<identifier>
+/<identifier>
+$<variable-name>::<identifier>
+----
+
+<identifier>:: the xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[identifier]
+of a field or a node.
+<variable-name>:: the name of a context variable.
+
+The definition of the data element determines whether the identifier denotes a field or a node.
+A reference starts in the current context unless a slash or a
+<<expr-context-override,context override>> gives it another starting point.
+The same choice applies to the first field of a <<expr-navigation,navigation>>.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-Lot SELECT BT-137-Lot
+----
+The identifier field of the current lot. The same selector in entity notation is
+`WITH Lot SELECT .identifier`.
 
 [[expr-field-reference]]
 == Field reference
 
-A field reference reads the value of a field from the notice.
+A field reference reads the value of a field from the notice. The forms below use field notation.
+An entity path to a field, such as `Lot.identifier`, reads the same value as the corresponding field identifier.
+
+.Grammar
+[source,antlr]
+----
+fieldReference: DataElementId qualifier*;
+----
 
 .Syntax
 ----
@@ -29,8 +121,8 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[I
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). Predicates and an index can follow each
 other, and each can appear more than once.
 
-A field reference is read from the context: EFX finds the occurrences of the field from there, and reads the value of
-each. A reference can also start from the root of the notice (see <<expr-absolute-reference>>) or from the occurrence
+A relative field reference finds the occurrences of the field from the context and reads the value of each.
+A reference can also start from the root of the notice (see <<expr-absolute-reference>>) or from the occurrence
 that a context variable holds (see <<expr-context-override>>). When a reference gives several values, they come in
 the order in which they appear in the notice (document order).
 
@@ -98,6 +190,13 @@ xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Eval
 == Node reference
 
 A node reference points to the occurrences of a node, which groups related fields in the notice.
+In entity notation, a path ending in an entity selects the corresponding occurrences, as in `notice.lots`.
+
+.Grammar
+[source,antlr]
+----
+nodeReference: DataElementId qualifier*;
+----
 
 .Syntax
 ----
@@ -124,14 +223,14 @@ A node has no value of its own. You use a node reference where EFX needs a place
   xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[Context variable]);
 * after `::` in a <<expr-context-override,context override>>.
 
-Like a field reference, a node reference is read from the context, unless it starts with a slash (see
-<<expr-absolute-reference>>).
+A relative node reference starts from the context. To start at the notice, use an
+<<expr-absolute-reference,absolute reference>>.
 
 *Restrictions*
 
 * You cannot use a node reference as a value: `+ND-SubNode == 'x'+` is an error. Apart from `count`, no built-in
   function accepts a node.
-* No property or attribute reference can follow a node reference.
+* A node can have an attribute. Only a field can supply a field property.
 
 *Examples*
 
@@ -166,54 +265,87 @@ EFX-1 accepted only field and attribute references in presence conditions, and c
 [[expr-attribute-reference]]
 == Attribute reference
 
-An attribute reference reads an XML attribute of a field, such as the codelist name of a code or the language of a
-multilingual field.
+An attribute reference reads the value of an XML attribute, such as the currency of an amount.
+
+.Grammar
+[source,antlr]
+----
+attributeReference: ((baseReference | linkedFieldReference) qualifier*)? attribute;
+----
 
 .Syntax
 ----
-<field-reference>/@<attribute-name>
+<reference>@<attribute-name>
+@<attribute-name>
 ----
 
-<field-reference>:: a <<expr-field-reference,field reference>>. It can have predicates and an index, start with a
-slash, or follow a context override.
-<attribute-name>:: the name of the attribute as it is written in the notice, for example `listName` or `languageID`,
-directly after `@`, without a space.
+<reference>:: optional. A reference to a field or node, including a context variable or a linked
+field. Without a reference, EFX reads the attribute of the current occurrence.
+<attribute-name>:: the name as written in the notice, immediately after `@`.
 
-EFX reads the attribute on each occurrence that the field reference gives. Its value is always a text value. To
-calculate with it, convert it first, for example with `number(…)`. The reference gives a single value or a sequence by
-the same rules as the field reference before it.
+EFX reads the attribute of each selected occurrence. To select the element first, put the qualifier
+before `@`. A qualifier after the attribute applies to the attributes found. For example,
+`Tender.value[at 1]@currencyID` reads the currency of the first amount. `Tender.value@currencyID[at 1]`
+selects the first currency attribute found.
 
-The SDK defines some attributes as fields of their own (see
-xref:efx:language-reference/foundations/notice-data.adoc#data-attribute[Attribute]), and you can also read them with a
-field reference to that field. An attribute reference reads any attribute by its name, whether or not the SDK defines
-a field for it.
+The SDK defines some attributes as fields. For example, `BT-720-Tender@currencyID`,
+`BT-720-Tender-Currency` and `Tender.value@currencyID` refer to the same field.
+The SDK field supplies the type and the field properties. You can also read an attribute without
+a field of its own. Its value is a text value. It cannot supply a field definition or establish a context.
 
 *Restrictions*
 
-* Only a field reference can come before `/@`: a node reference, a variable or any other expression cannot.
+* An attribute cannot have another attribute. Write `BT-720-Tender-Currency` or
+  `BT-720-Tender@currencyID`.
+* Write the reference directly before `@`. A parenthesised expression or a variable holding
+  an ordinary value cannot supply the element.
 
 *Examples*
 
 [source,efx]
 ----
-BT-00-Code/@listName == 'authority-activity'
+WITH Tender.value COMPUTE @currencyID
+----
+The currency of the current tender value. `this@currencyID` gives the same result.
+
+[source,efx]
+----
+WITH context:$amount = Tender.value DISPLAY ${$amount@currencyID};
+----
+The context variable holds the amount field, so it can also supply its currency attribute.
+
+[source,efx]
+----
+BT-00-Code@listName == 'authority-activity'
 ----
 
 [source,efx]
 ----
-'ENG' in BT-00-Text-Multilingual/@languageID
+'ENG' in BT-00-Text-Multilingual@languageID
 ----
-The language of each text value of a multilingual field is an attribute, so there is one value for each language.
 
 [source,efx]
 ----
-BT-00-Code[BT-00-Code == 'x']/@listName
+BT-00-Code[BT-00-Code == 'x']@listName
 ----
+The codelist names of the selected occurrences.
+
+[NOTE,caption="EFX-1"]
+EFX-1 wrote a slash before the attribute, as in `BT-00-Code/@listName`. In EFX-2 write
+`BT-00-Code@listName`. Between two operands, a slash denotes division.
 
 [[expr-absolute-reference]]
 == Absolute reference
 
-An absolute reference starts with a slash and is read from the root of the notice, whatever the context.
+An absolute reference starts at the root of the notice, whatever the context. In field notation it starts
+with a slash. In entity notation start with
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-notice[`notice`].
+
+.Grammar
+[source,antlr]
+----
+absoluteReference: '/' (DataElementId | navigation) qualifier*;
+----
 
 .Syntax
 ----
@@ -236,7 +368,8 @@ the right starting point:
 An absolute field reference gives a single value or a sequence in the same way as the same reference from `ND-Root`:
 it gives a sequence when the field is repeatable, is multilingual, or is below a repeatable node.
 
-An absolute reference cannot come after `::` in a context override. A property, such as `:rawValue`, can follow it
+An absolute reference cannot come after `::` in a context override.
+An instance property, such as `:rawValue`, can follow it
 (see <<expr-raw-value>>).
 
 *Examples*
@@ -266,10 +399,156 @@ BT-00-Text is unique in /BT-00-Repeatable-Text
 
 *See also:* xref:efx:language-reference/foundations/context.adoc#ctx-relative-and-absolute-references[Relative and absolute references]
 
+[[expr-navigation]]
+== Navigation (`+->+`)
+
+In field notation, the navigation operator follows an identifier stored in one field to a field of
+the entity it identifies.
+
+.Grammar
+[source,antlr]
+----
+navigation: (navigationOperand '->')+ DataElementId;
+----
+
+.Syntax
+----
+<source> -> <target>
+<source> -> <source> -> <target>
+----
+
+<source>:: the identifier of a field of type `id-ref`, optionally followed by qualifiers.
+<target>:: the identifier of a field on the entity reached by the last step.
+
+The first source can start with `/` or a <<expr-context-override,context override>>. EFX follows
+the arrows from left to right. At each arrow, the field on the right determines which destination
+to use among the types allowed by the field on the left. The lookup follows the same rules as a
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-reference-property[reference to another entity].
+
+*Restrictions*
+
+* Both operands of every arrow must be field identifiers. A node, an entity name or a property
+  path cannot be an operand.
+* Each intermediate field must itself hold a reference to the next entity. A linked field property
+  or an attribute after the last field applies to the result of the navigation.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-LotResult COMPUTE BT-13713-LotResult -> BT-137-Lot
+----
+The identifier of the lot to which the current result refers. In entity notation, write
+`WITH LotResult COMPUTE .lotReference.identifier`.
+
+[source,efx]
+----
+WITH notice SELECT BT-13714-Tender -> OPT-301-Lot-DocProvider -> BT-500-Organization-TouchPoint
+----
+From each tender, follow the reference to a lot, then the reference to the document provider,
+and select the name of the touchpoint. The corresponding entity path is
+`Tender.lotReference[is Lot].tenderingTerms.documentProviderParty[is Touchpoint].name`.
+
+[source,efx]
+----
+WITH notice SELECT OPT-300-Procedure-Buyer[at 1] -> BT-500-Organization-Company
+----
+All name fields reached from the first buyer reference. This reads an inherited property of a buyer.
+
+[source,efx]
+----
+WITH notice SELECT OPT-300-Procedure-Buyer -> BT-500-Organization-Company[at 1]
+----
+Only the first name field in the whole result. EFX follows all the buyer references before applying
+the final index. The same distinction applies to predicates. In a predicate on the source, `this`
+refers to the field holding the identifier. In a predicate on the destination, `this` refers to the
+destination field.
+
+[source,efx]
+----
+WITH ND-Tenderer COMPUTE OPT-300-Tenderer -> BT-500-Organization-Company[this.Tenderer.isLeader == TRUE]
+----
+The name is inherited from the organisation. The predicate reads the leader indicator of
+the tenderer that supplied the reference. This works because the arrow follows the path
+of the inherited property from the current tenderer. A lookup starting at the notice root
+cannot assume that the current tenderer supplied the name. See
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-enclosing-entity[Enclosing entity].
+
+[source,efx]
+----
+WITH notice SELECT BT-13713-LotResult[BT-142-LotResult == 'selec-w'] -> BT-21-Lot
+----
+Only the references from lot results with the code `selec-w` are followed. The selection gives
+the title fields of the lots reached.
+
+[NOTE,caption="EFX-1"]
+Navigation with `+->+` is new in EFX-2.
+
+[[expr-qualifier]]
+== Qualifier
+
+A qualifier selects from the result on its left. It is the part in square brackets. Several qualifiers
+apply in the order written. The kind of selection determines what can come before the brackets.
+
+.Grammar
+[source,antlr]
+----
+qualifier: '[' (indexer | keyLookup | filter) ']';
+----
+
+.Syntax
+----
+<sequence>[at <position>]
+<reference>[of <key>]
+<reference>[is <type>]
+<reference>[<condition>]
+----
+
+<sequence>:: a sequence of values or occurrences. A single value is a sequence of one.
+<reference>:: a reference to notice data, or the name of a dictionary for a lookup by key.
+<position>:: a number. An xref:efx:language-reference/expressions/sequences.adoc#expr-index[index]
+selects by position in a sequence of values or occurrences.
+<key>:: a text value. A lookup selects by
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-identity-lookup[identifier]
+or by xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[dictionary key].
+<type>:: the name of an entity type. A
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[type filter]
+selects occurrences of that type.
+<condition>:: an indicator. A <<expr-predicate,predicate>> keeps the occurrences for which it is true.
+
+EFX reads the position in `[at …]` and the key in `[of …]` in the context in which you
+wrote the reference. In a predicate, relative references in the condition start at each
+occurrence selected on the left of the brackets. A type filter can also determine which
+properties you can read next.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice COMPUTE Lot[.identifier == 'LOT-0001'][at 1].identifier
+----
+First keep the lots whose identifier is `LOT-0001` and then take the first match.
+Reversing the qualifiers would test only the first lot.
+
+[source,efx]
+----
+WITH TenderingParty COMPUTE
+  .tenderers[of .subContractors.mainContractors:identifier[at 1]].isLeader
+----
+Both `.tenderers` and `.subContractors` start at the current tendering party.
+The key is the first main contractor identifier recorded by its subcontractors.
+The expression checks whether that tenderer leads the party.
+
 [[expr-predicate]]
 == Predicate
 
 A predicate keeps, among the occurrences of a field or a node, only those that meet a condition.
+
+.Grammar
+[source,antlr]
+----
+predicate: '[' expression ']';
+----
 
 .Syntax
 ----
@@ -301,16 +580,15 @@ Several predicates can follow each other: `BT-13-Text[BT-13-Number > 0][BT-13-In
 occurrences that meet both conditions, as `and` would. A predicate after an index tests the occurrence that the index
 selects.
 
-You can write a predicate wherever a field or node reference is accepted, including the context of a template line or
-a rule-set, a context variable, and the reference after `::` in a context override. The only exception is the context
-of a single expression.
+A predicate can also select the context of an EFX expression, a selector, a template line or a rule-set.
+You can apply it to a reference that starts from a context variable.
 
 *Restrictions*
 
 * The condition must be of type indicator. A number in the brackets is not a position: `BT-13-Text[1]` is an error.
   To select by position, write an index: `BT-13-Text[at 1]`.
-* A predicate can only follow a field or node reference. It cannot follow a variable, a sequence in square brackets,
-  an iteration or a function call: `+['a', 'b'][TRUE]+` is an error. To filter such a sequence, use an
+* A predicate needs a field or node occurrence for its context. It cannot filter a sequence of
+  ordinary values such as `+['a', 'b']+`. To filter such a sequence, use an
   xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[iteration].
 * Inside the condition, a field that can have several values from the occurrence that is being tested is a sequence,
   as anywhere else, and you cannot compare it with `==`. Use a
@@ -359,6 +637,12 @@ EFX-1 accepted at most one predicate after a reference.
 A context override reads a field or a node from the occurrence that a context variable holds, instead of from the
 context.
 
+.Grammar
+[source,antlr]
+----
+contextOverride: variableReference '::' (DataElementId | navigation) qualifier*;
+----
+
 .Syntax
 ----
 $<variable-name>::<field-reference>
@@ -370,12 +654,14 @@ xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[con
 <field-reference>, <node-reference>:: the field or node to read from there: an identifier, which can be followed by
 predicates and an index, and for a field by a <<expr-linked-field-property,linked property>>.
 
-The field or node after `::` is read from the occurrence that the variable holds, as if that occurrence were the
-context. The result is a single value when the field gives a single value from that occurrence: `BT-21-Number` gives
+The field or node after `::` is read from the occurrence that the variable holds, as if that occurrence
+were the context. The result is a single value when the field gives a single value from that occurrence:
+`BT-21-Number` gives
 a single value from an occurrence of `ND-RepeatableNode`, so `$n::BT-21-Number` is a single value when `$n` holds one
 occurrence of that node.
 
-You need a context override wherever the context is not the occurrence that you want to read from:
+In entity notation, start the path with the variable, as in `$lot.identifier`.
+In field notation, use `$lot::BT-137-Lot`. The following are common uses of the override.
 
 * An iteration does not change the context. When an iteration takes the occurrences of a node with a context
   variable, you read a field of the current occurrence with `$variable::field`. Without the override, the field would
@@ -390,16 +676,17 @@ the third example.
 
 The override is part of the path to the field: when the variable holds no occurrence, the reference gives no value.
 
-You can use the result wherever a field or node reference is accepted: in presence conditions, before `/@` in an
+You can use the result wherever a field or node reference is accepted: in presence conditions, before `@` in an
 attribute reference, before `:rawValue`, and with a predicate or an index.
 
 *Restrictions*
 
 * Only a context variable can come before `::`. A field, a node or a variable of another type is an error:
   `ND-RepeatableNode::BT-21-Number` is an error.
-* Another `::` cannot follow a context override.
+* Another `::` cannot follow a context override. Use field notation after `::`.
+  To read a property in entity notation, write `$lot.identifier`, without `::`.
 * The reference after `::` cannot start with a slash.
-* A privacy property cannot follow a context override (see <<expr-privacy-property>>).
+* A static field property requires a <<expr-mention,mention>>, which cannot start with a variable.
 
 *Examples*
 
@@ -442,12 +729,59 @@ always clear which occurrence the reference is read from. A node can now follow 
 *See also:* xref:efx:language-reference/expressions/variables.adoc#expr-iterator-variable[Iterator variable],
 xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context changes]
 
+[[expr-mention]]
+== Mention of a field or node
+
+A mention identifies a field or node in the SDK. It names the definition without selecting occurrences
+in the notice.
+
+.Grammar
+[source,antlr]
+----
+mention: mentionInFieldNotation | mentionInEntityNotation;
+----
+
+.Syntax
+----
+<data-element-identifier>
+<entity-name>
+<entity-path>
+----
+
+<data-element-identifier>:: a field or node identifier.
+<entity-name>, <entity-path>:: a name or path in entity notation. A relative path uses the current
+context to identify the definition.
+
+The xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause] and direct
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[labels] use mentions.
+A static field property also requires a mention. A mention can name a linked field or an attribute
+with its own SDK field. A path ending in `:identifier` names the field holding the reference.
+
+A mention has no qualifiers, leading slash, variable or navigation operator. For instance,
+`Lot.identifier` names a field. `Lot[at 1].identifier` selects a particular occurrence and cannot
+be a mention.
+
+*Examples*
+
+[source,efx]
+----
+WITH Lot DISPLAY #{name|.identifier}: ${.identifier};
+----
+Both parts use `.identifier`. The label block displays the name of the field. The expression
+block reads the value of that field on the current lot.
+
 [[expr-field-property]]
 == Field property
 
 A field property gives information about a field other than its value: its content exactly as written, its privacy
 (whether it can be withheld and whether the notice withheld it, why and until when), its text in the preferred
 language, or the moment that it records together with its paired date or time field.
+
+.Grammar
+[source,antlr]
+----
+fieldProperty: staticFieldProperty | instanceFieldProperty | linkedFieldProperty;
+----
 
 .Syntax
 ----
@@ -476,11 +810,21 @@ language, or the moment that it records together with its paired date or time fi
 | `dateTime` | the moment that a date field and its paired time field record, as one value | date-time | <<expr-date-time-property>>
 |===
 
-The linked properties `publicationDate`, `justificationCode` and `justificationDescription` follow a field identifier
-and then work like field references. The privacy properties follow a field identifier; `wasWithheld`, `isWithheld`,
-`isDisclosed` and `isMasked` can also follow one predicate or one index. `rawValue`,
-`preferredLanguage`, `preferredLanguageText` and `dateTime` follow any field reference: it can start with a slash,
-have predicates and an index, and follow a context override. You can put spaces around the colon.
+What precedes the colon depends on what the property describes.
+
+* A static field property, `:privacyCode` or `:isWithholdable`, takes a <<expr-mention,mention>>.
+  It describes the field definition.
+* An instance field property takes a field reference. It uses the selected occurrences.
+  For example, `Tender.value[at 1]:rawValue` reads the first value as written in the notice.
+* A linked field property gives another field. The surrounding construct determines whether
+  that field is mentioned or read.
+
+An instance or linked field property can follow a qualified field reference, including a context
+variable holding a field. Leave out parentheses around the reference. For example,
+`BT-00-Text:rawValue` is valid and `(BT-00-Text):rawValue` is an error.
+
+The xref:efx:language-reference/expressions/entity-notation.adoc#expr-stored-identifier[stored identifier]
+belongs to a reference between entities. It has its own entry.
 
 [NOTE,caption="EFX-1"]
 Field properties are new in EFX-2.
@@ -491,16 +835,22 @@ Field properties are new in EFX-2.
 A linked field property reads one of the fields of the notice that record why a field is withheld and from when it
 can be published.
 
-.Syntax
+.Grammar
+[source,antlr]
 ----
-<field-identifier>:publicationDate
-<field-identifier>:justificationCode
-<field-identifier>:justificationDescription
-<field-identifier>:<linked-property>[<condition>]
+linkedFieldProperty: ':' (PublicationDate | JustificationCode | JustificationDescription);
 ----
 
-<field-identifier>:: a field that can be withheld from publication.
-<linked-property>:: one of `publicationDate`, `justificationCode`, `justificationDescription`.
+.Syntax
+----
+<field-reference>:publicationDate
+<field-reference>:justificationCode
+<field-reference>:justificationDescription
+<field-reference>:<linked-property>[<condition>]
+----
+
+<field-reference>:: the field that can be withheld from publication.
+<linked-property>:: one of `publicationDate`, `justificationCode` and `justificationDescription`.
 <condition>:: optional. See <<expr-predicate>>.
 
 In eForms, a notice can withhold some information from publication. It records, at notice level, why it withholds the
@@ -513,10 +863,11 @@ these fields without naming them:
 `justificationDescription`:: the description of the justification. It is a multilingual field, so it gives one value
 for each language.
 
-A linked property works like a field reference to the linked field. The linked fields are fields of the notice itself,
-so a linked property gives the same values in any context. You can use it wherever you can use a field reference: with
-predicates and an index, after a slash, after a context override, before `/@`, `:rawValue` or
-`:preferredLanguageText`, and in presence conditions.
+A qualifier before the colon selects occurrences of the source field. For example,
+`WITH notice SELECT Tender.value[at 2]:publicationDate` follows the link from the second tender value.
+An index after `:publicationDate` would select among the linked dates.
+A linked field can itself supply an attribute or an
+instance property. In a mention, `Tender.value:publicationDate` names the publication date field.
 
 *Restrictions*
 
@@ -552,19 +903,25 @@ A privacy property describes the privacy of a field, not its value: whether the 
 publication and, if so, whether the notice withheld it, whether it is still withheld, and whether the notice holds its
 masking value or its real value.
 
-.Syntax
+.Grammar
+[source,antlr]
 ----
-<field-identifier>:privacyCode
-<field-identifier>:isWithholdable
-<field>:wasWithheld
-<field>:isWithheld
-<field>:isDisclosed
-<field>:isMasked
+privacyProperty: staticFieldProperty | ':' (WasWithheld | IsWithheld | IsDisclosed | IsMasked);
 ----
 
-<field-identifier>:: the field. `privacyCode` and `isWithholdable` follow the field identifier directly.
-<field>:: the field identifier, optionally followed by a predicate or an index (see <<expr-predicate>> and
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]), which selects occurrences of the field.
+.Syntax
+----
+<field-mention>:privacyCode
+<field-mention>:isWithholdable
+<field-reference>:wasWithheld
+<field-reference>:isWithheld
+<field-reference>:isDisclosed
+<field-reference>:isMasked
+----
+
+<field-mention>:: a <<expr-mention,mention>> of the field, as in `Tender.value:isWithholdable`.
+<field-reference>:: a reference to the occurrences to test. It can start at the notice or at
+a context variable and can have several qualifiers.
 
 A notice records at notice level which information it withholds: the groups of fields that it withholds, why, and the
 date from which the information can be published, if it gives one (see xref:schema:withheld-publication.adoc[Withheld
@@ -592,7 +949,7 @@ All the privacy properties except `privacyCode` are indicators, which you can co
 
 `isMasked` and `isDisclosed` look at the occurrences of the field that EFX reads from the context. When the context
 reaches several occurrences, `isMasked` is `TRUE` when any of them holds the masking value, and `isDisclosed` only
-when none of them does. A predicate or an index after the field selects the occurrences that `isMasked` and
+when none of them does. Qualifiers after the field select the occurrences that `isMasked` and
 `isDisclosed` look at: `BT-00-Text-In-Repeatable-Node[BT-00-Number-In-Repeatable-Node > 0]:isMasked` is `TRUE` when
 any of the selected occurrences is masked. To get the status of each occurrence of a repeatable field, you can also
 use the property in the context of the field or of its node, for example in a template line or a rule-set whose
@@ -601,7 +958,7 @@ context is the field.
 Some fields are withheld only for some of their occurrences. For these fields, the SDK gives a _withholding
 condition_: for example, the name of an organisation is withheld only for tenderers and subcontractors, never for
 buyers. For such a field, `wasWithheld`, `isWithheld`, `isMasked` and `isDisclosed` look only at the occurrences that
-meet the condition, and, with a predicate or an index, only at the selected occurrences that meet it. `wasWithheld` is
+meet the condition. Qualifiers can further limit the occurrences considered. `wasWithheld` is
 then `TRUE` only when the notice lists the privacy code and at least one of these occurrences exists in the context.
 So `isMasked` never looks at the name of a buyer. For any other field, `wasWithheld` and `isWithheld` depend only on
 what the notice withholds, whatever the predicate or the index selects.
@@ -618,9 +975,8 @@ itself be withheld.
 *Restrictions*
 
 * Except for `isWithholdable`, the field must be one that can be withheld from publication.
-* The field cannot start with a slash or follow a context override.
-* `wasWithheld`, `isWithheld`, `isDisclosed` and `isMasked` take at most one predicate or one index. `privacyCode` and
-  `isWithholdable` take neither.
+* `privacyCode` and `isWithholdable` describe the definition. A selection such as
+  `Tender[at 1].value:privacyCode` is an error.
 
 *Examples*
 
@@ -659,13 +1015,11 @@ The example field `BT-00-Conditional-In-Repeatable-Node` has a withholding condi
 `BT-00-Text-In-Repeatable-Node` is `x` in the same node. The property is `TRUE` only for a node that meets this
 condition and where the field holds the masking value.
 
-.From the SDK (`view-templates/1.efx`, indentation removed)
 [source,efx]
 ----
-WITH BT-16-Organization-Company WHEN BT-16-Organization-Company:isMasked DISPLAY #{name}: #{auxiliary|text|undisclosed} OTHERWISE DISPLAY #{name}: $value; // Organization Part Name
+WITH Tender COMPUTE .value:isMasked
 ----
-The line displays a label instead of a masked value. To display the non-disclosure information of the field instead,
-see xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields].
+Whether the notice withheld this tender value and recorded its masking value.
 
 [NOTE,caption="EFX-1"]
 Privacy properties are new in EFX-2.
@@ -677,6 +1031,12 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields
 == Preferred language property
 
 The preferred language properties select one of the text values of a multilingual field, for display in a template.
+
+.Grammar
+[source,antlr]
+----
+preferredLanguageProperty: qualifiedReference ':' (PreferredLanguage | PreferredLanguageText);
+----
 
 .Syntax
 ----
@@ -698,7 +1058,7 @@ whose entries describe how the preferred language is chosen.
 
 *Restrictions*
 
-* You can use these properties in template files only, not in single expressions or rules files.
+* You can use these properties only in template files.
 * The field must be a multilingual text field.
 
 *Examples*
@@ -725,6 +1085,12 @@ all the text values.
 
 The raw value of a field is its content exactly as written in the notice, as a text value.
 
+.Grammar
+[source,antlr]
+----
+rawValue: qualifiedReference ':' RawValue;
+----
+
 .Syntax
 ----
 <field-reference>:rawValue
@@ -747,8 +1113,9 @@ gives one value for each language.
 
 *Restrictions*
 
-* `:rawValue` can only follow a field reference. It cannot follow an attribute reference, a variable or any other
-  expression: `BT-00-Text/@Attribute:rawValue` is an error.
+* `:rawValue` requires a field. An attribute with a field of its own, such as
+  `Tender.value@currencyID`, can supply it. A variable can supply it if it holds a field occurrence.
+  A text variable cannot.
 
 *Examples*
 
@@ -786,6 +1153,12 @@ The raw value is new in EFX-2.
 The property `:dateTime` joins the value of a date field and the value of its paired time field into one
 xref:efx:language-reference/foundations/data-types.adoc#type-date-time[date-time].
 
+.Grammar
+[source,antlr]
+----
+dateTimeProperty: qualifiedReference ':' DateTimeProperty;
+----
+
 .Syntax
 ----
 <field-reference>:dateTime
@@ -814,8 +1187,8 @@ date, even when the two differ. For example, the date `2024-03-01+02:00` and the
 * The field must be a date field or a time field: `BT-00-Text:dateTime` is an error.
 * The field must have a paired field: `BT-00-EndDate:dateTime` is an error, because `BT-00-EndDate` has no time
   field.
-* `:dateTime` can only follow a field reference. It cannot follow a variable or another property:
-  `BT-00-StartTime:rawValue:dateTime` is an error.
+* The reference must still identify a field. A context variable holding the date or time field
+  can supply it. `BT-00-StartTime:rawValue:dateTime` is an error because the raw value is text.
 
 *Examples*
 
@@ -849,6 +1222,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-ti
 == Codelist reference
 
 A codelist reference gives all the codes of a codelist, as a sequence of text values.
+
+.Grammar
+[source,antlr]
+----
+codelistReference: '[' '...' Identifier ']';
+----
 
 .Syntax
 ----
@@ -893,7 +1272,7 @@ A codelist held in a sequence variable of a template file.
 .From the SDK (`validation/rules.efx`)
 [source,efx]
 ----
-  ASSERT BT-01-notice in [...legal-basis-1]
+  ASSERT IN [...legal-basis-1]
     AS ERROR R-D9C-MQY
     FOR BT-01-notice
     IN 1;
@@ -912,6 +1291,12 @@ xref:efx:language-reference/foundations/notice-data.adoc#data-codelist[Codelist]
 
 A variable reference reads the value of a variable or of a parameter.
 
+.Grammar
+[source,antlr]
+----
+variableReference: '$' Identifier;
+----
+
 .Syntax
 ----
 $<variable-name>
@@ -922,8 +1307,8 @@ without a space. Names are case-sensitive.
 
 The name must be declared, and the reference must be within its scope (see
 xref:efx:language-reference/expressions/variables.adoc#expr-scope-of-variables[Scope of variables]). You declare
-variables with `LET` or in a `WITH` clause, in an iteration, or as parameters of a single expression, of a
-user-defined function or of a callable template.
+variables with `LET`, in a `WITH` clause or in an iteration. Expressions, selectors, functions and callable
+templates can also declare parameters.
 
 The reference has the type of the variable. A variable declared with a sequence type, such as `+text*+`, is a
 sequence, and you cannot use it where a single value is required.
@@ -931,13 +1316,14 @@ sequence, and you cannot use it where a single value is required.
 A reference does not compute the value of the variable again: it reads the value computed where the variable is
 declared (see xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]).
 
-A reference to a context variable has two uses. Followed by `::`, it is the starting point of a
-<<expr-context-override,context override>>. Used alone, a context variable that holds a field gives the value of that
-occurrence of the field, with the data type of the field. A context variable that holds a node has no value.
+A context variable holds an occurrence. It can establish a context, start a
+<<expr-context-override,context override>> or supply the start of an entity path. When it holds a field,
+it also gives the value of the field and can supply its instance properties. A node has no value.
 
 An xref:efx:language-reference/expressions/sequences.adoc#expr-index[index] can follow a variable, as in
-`$names[at 1]`, but a predicate cannot. In template files, the name of a dictionary followed by a key in square
-brackets is a xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[dictionary lookup].
+`$names[at 1]`. A predicate needs a context variable that holds a field or node. In template files,
+`$entries[of $key]` is a
+xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[dictionary lookup].
 
 *Examples*
 

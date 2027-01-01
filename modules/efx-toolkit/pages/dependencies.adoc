@@ -1,0 +1,220 @@
+= Finding dependencies
+
+When the value of a field changes, a form may need to recalculate a value or check a rule again.
+The EFX 2 dependency extractors identify the fields, nodes and codelists on which the calculation
+or validation depends. They read EFX source and SDK metadata. Your application can therefore find
+the dependencies before it has a notice to process.
+
+Both extractors use the symbol resolver and the error listener from your
+`TranslatorDependencyFactory`. They require no script, markup or validator generator.
+The examples use `factory` and `version` from xref:efx-toolkit:getting-started.adoc[Getting started].
+
+== Dependencies of an expression
+
+`EfxTranslator.extractComputeDependencies` returns an unmodifiable `Set<String>` of identifiers.
+It includes fields and codelists read by the expression and the repeatable groups that can
+affect the result. Both notations give SDK identifiers.
+
+[example]
+====
+Reading the lot identifier on a result requires the result node and the field that stores the
+reference. Following that reference also requires the lot node and the lot's identifier field.
+
+[source,java]
+----
+var sourceIds = EfxTranslator.extractComputeDependencies(factory, version,
+    "WITH LotResult COMPUTE .lotReference:identifier");
+var targetIds = EfxTranslator.extractComputeDependencies(factory, version,
+    "WITH LotResult COMPUTE .lotReference.identifier");
+// sourceIds contains BT-13713-LotResult and ND-LotResult
+// targetIds also contains BT-137-Lot and ND-Lot
+----
+====
+
+=== Adding or removing a group
+
+Adding or removing an occurrence of a repeatable group can change a calculation or the outcome
+of a validation rule. Both extractors list only repeatable groups as node dependencies.
+They include a selected node if it repeats within its parent, then every repeatable ancestor
+of each field and node they read. A non-repeatable node with no repeatable ancestor adds no
+node dependency. This includes the notice root (`ND-Root`).
+
+For example, each review status can have one review body. Reading the review body type
+depends on the type field and the repeatable review status (`ND-ReviewStatus`). The review
+body (`ND-AppealProcessingParty`) adds no separate trigger.
+
+This assumes that the editor reports changes to fields and additions or removals of repeatable
+groups. If the editor clears a fixed section, it needs to report changes to the fields it clears.
+A test that only checks whether a fixed node exists has no dependency on its individual
+fields. If that test needs to respond to field edits, refer to those fields in the test.
+
+[example]
+====
+A form displays the title of a particular lot. If the user deletes that lot, the form needs to
+recalculate the title. The following two expressions give the same dependencies.
+
+[source,java]
+----
+var byLot = EfxTranslator.extractComputeDependencies(factory, version,
+    "WITH notice COMPUTE Lot[of 'LOT-0002'].procurementScope.title");
+var byTitle = EfxTranslator.extractComputeDependencies(factory, version,
+    "WITH ND-Root COMPUTE BT-21-Lot[BT-137-Lot == 'LOT-0002']");
+----
+
+Both sets contain the identifier field `BT-137-Lot`, the title field `BT-21-Lot` and the
+repeatable node `ND-Lot`. The form can use `ND-Lot` to find the calculation even if it
+receives just one notification for the deletion.
+====
+
+When groups are nested, each can affect the result. For example, a check that reads a tenderer's
+leader indicator depends on both `ND-Tenderer` and `ND-TenderingParty`.
+
+=== Implicit dependencies
+
+The extractor also accounts for the data an operation reads implicitly. For example, `:dateTime`
+requires both the date and the paired time. A withholding condition can itself use other fields,
+nodes and codelists. The extractor reads that condition to include its dependencies.
+
+When an attribute has its own SDK field identifier, the extractor records that identifier.
+A predicate before the attribute contributes the fields it reads. If the attribute has no
+SDK field identifier, the extractor records the field that carries it.
+
+[example]
+====
+`Tender[of 'TEN-0002'].value@currencyID` reads the currency of a tender selected by its
+identifier. In field notation the same selection is
+`BT-720-Tender[OPT-321-Tender == 'TEN-0002']@currencyID`. Both expressions depend on the
+tender identifier and the currency. Changing the amount alone cannot affect the result.
+
+`Tender.value[this > 100]@currencyID` also depends on the amount because the predicate
+tests its value. In `Tender.value[at 1]@currencyID` the position matters. Adding or removing
+an amount can change which currency comes first, so the extractor includes the amount field.
+====
+
+If an editor supplies a field or node identifier that the resolver does not recognise, the
+expression extractor can retain that identifier in the set. An incomplete entity path may have
+no corresponding SDK identifier yet. Successful extraction therefore gives no assurance that
+the expression will translate. Syntax errors still go to the error listener.
+
+== Dependencies of validation rules
+
+`EfxTranslator.extractValidationDependencies` returns a `DependencyGraph` from
+`eu.europa.ted.efx.model.dependencies`. A graph groups the dependencies of each rule under
+the field or node named by its `FOR` clause. It also records the reverse relationship so that
+an application can find the targets affected by a change.
+
+Pass a `Path` to read a rules file and resolve its includes relative to the file's directory.
+The string overload takes the rules themselves. Supply the complete text with includes already
+resolved when using this overload.
+
+[source,java]
+----
+var graph = EfxTranslator.extractValidationDependencies(factory, version,
+    Path.of("eforms-sdk").resolve(version).resolve("validation/rules.efx"));
+String json = graph.toJson();
+----
+
+`getFieldEntries()` and `getNodeEntries()` give the two lists of `TargetDependencies`.
+Use `getId()` to identify an entry.
+
+* `getAssertDependencies()` lists the rules for this target. Each `RuleDependency` gives the rule
+  identifier and the sets returned by `getFields()`, `getNodes()` and `getCodelists()`.
+* `getRequiredByAssertFields()` and `getRequiredByAssertNodes()` list the other targets whose
+  rules depend on this field or node.
+
+[example]
+====
+The rule below checks a lot reference on a lot result. Its `FOR` clause names the referenced lot.
+Consequently the graph lists the rule under the lot node. In the reverse direction, the entry for
+the field holding the reference identifies the lot node as a target affected by a change.
+
+[source,java]
+----
+String checkLot = """
+    --- STAGE 1a ---
+    WITH LotResult
+      ASSERT .lotReference.identifier is present
+        AS ERROR R-TMP-001
+        FOR .lotReference
+        IN *;
+    """;
+var check = EfxTranslator.extractValidationDependencies(factory, version, checkLot);
+var source = check.getFieldEntries().stream()
+    .filter(entry -> entry.getId().equals("BT-13713-LotResult"))
+    .findFirst().orElseThrow();
+source.getRequiredByAssertNodes(); // [ND-Lot]
+----
+====
+
+The graph records the dependencies of the rule set as well as those of each test.
+Codelists appear on the rule that uses them. The reverse lists cover fields and nodes.
+
+A semantic assertion such as `ASSERT IS NOT EMPTY` reads the subject named by `FOR`.
+The extractor follows the references needed to reach the subject and includes its enclosing
+repeatable groups. An entity name can imply a type filter. For example,
+`BuyerOrganisation` selects the same organisations as `Organisation[is BuyerOrganisation]`.
+In both cases, the extractor records the buyer's stored organisation reference and
+the organisation's technical identifier. It needs both fields to identify the buyers.
+An explicit test or a test following `VIA` supplies its own reads. In these cases, naming the
+target in `FOR` alone adds no dependency.
+
+[example]
+====
+These two versions of the same rule have identical dependencies.
+
+[source,efx]
+----
+---- STAGE 1a ----
+WITH notice
+  ASSERT IS NOT EMPTY AS ERROR R-TMP-001 FOR Lot.identifier IN 1;
+----
+
+[source,efx]
+----
+---- STAGE 1a ----
+WITH notice
+  ASSERT Lot.identifier is present AS ERROR R-TMP-001 FOR Lot.identifier IN 1;
+----
+
+Both versions list `ND-Lot` as the only dependency. When the last lot is removed, the form
+can use that node to find the affected target, `BT-137-Lot`.
+====
+
+An `OTHERWISE ASSERT` or `OTHERWISE REPORT` depends on every preceding `WHEN` condition
+in the same rule set. A change to any of these conditions can activate or deactivate the
+fallback. Fields read only by an earlier assertion or report stay with that rule.
+See xref:efx:language-reference/rules/rule-clauses.adoc#rul-otherwise-clause[The OTHERWISE clause].
+
+[example]
+====
+A form checks the lot reference when it points to `LOT-0002`. For any other reference it
+checks the lot result's identifier.
+
+[source,efx]
+----
+---- STAGE 1a ----
+WITH LotResult
+  WHEN .lotReference:identifier == 'LOT-0002'
+    ASSERT .lotReference is present AS ERROR R-AAA-001 FOR .lotReference:identifier IN 1;
+  OTHERWISE ASSERT .identifier == 'RES-9999' AS ERROR R-AAA-002 FOR .identifier IN 1;
+----
+
+Changing the reference to `LOT-0001` activates the second check. The reverse entry for
+`BT-13713-LotResult` therefore includes `OPT-322-LotResult`. The first check follows the
+reference to the lot. The fallback reads only the stored reference and the result identifier.
+====
+
+Validation dependency extraction stops with `SymbolResolutionException` when a field, node
+or entity reference cannot be resolved. For example, a misspelt property in
+`ASSERT Lot.unknownMember is present` raises an error even if the rest of the rule is
+valid. The error identifies the reference and its source position. For a rule in an included
+file the position refers to that file. Correct the reference before generating the index.
+Translation still checks the rule's types and other language constraints.
+
+The validation extractor omits rules restricted to `SCOPE @POST`, adds repeatable ancestors
+before removing the target itself from each dependency set, and omits the rule if the set
+is then empty. A rule that reads only its own target can therefore still depend on an
+enclosing group. A non-repeatable node can still be the target of a rule.
+Use the validation plan described in
+xref:efx-toolkit:implementing-validator-generator.adoc[Implementing ValidatorGenerator] when you
+need the complete set of rules.

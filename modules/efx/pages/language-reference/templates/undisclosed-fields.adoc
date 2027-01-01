@@ -47,7 +47,7 @@ WITH BT-00-Text-In-Repeatable-Node DISPLAY #{name}: $value;
 When the field is masked, the line displays the name of the field, then the tag.
 
 This works however the template displays the value: with an expression block such as `+${BT-00-Text}+`, with `$value`,
-or with a label block that displays the label of a code, such as `+#{BT-00-Code}+` (see
+or with a label block that displays the label of a code, such as `+#{{BT-00-Code}}+` (see
 xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block] and
 xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]). It also covers the formatting
 added to a value, such as the currency of an amount:
@@ -148,8 +148,8 @@ only some of these values.
 [[tpl-undisclosed-some-values]]
 === Checking only the values that the line uses
 
-After `MASKED`, a field can have a predicate or an index, as in an expression block. It selects the values that the
-line checks. A masked value that it does not select does not replace the content of the line:
+After `MASKED`, a field reference can have several qualifiers. EFX applies them in order and checks
+only the occurrences they select. A masked value outside the selection leaves the line unchanged.
 
 [source,efx]
 ----

@@ -18,6 +18,12 @@ xref:efx:language-reference/expressions/operators.adoc[Operators].
 You write a sequence as values in square brackets, or you take it from a reference, a variable, an iteration or a
 function call.
 
+.Grammar
+[source,antlr]
+----
+listExpression: '[' expression (',' expression)* ']';
+----
+
 .Syntax
 ----
 [<value>]
@@ -114,6 +120,12 @@ xref:efx:language-reference/functions/sequence.adoc[Sequence functions]
 
 An index selects one value of a sequence, or one occurrence of a field or node, by its position.
 
+.Grammar
+[source,antlr]
+----
+index: '[' At expression ']';
+----
+
 .Syntax
 ----
 <sequence>[at <position>]
@@ -124,8 +136,9 @@ reference, a variable, a function call that returns a sequence, or any other seq
 have predicates or another index.
 <position>:: an expression that gives a single number: `1` for the first value, `2` for the second, and so on.
 
-The keyword `at` shows that the brackets hold a position. Brackets without `at` hold a condition, that is, a
-xref:efx:language-reference/expressions/references.adoc#expr-predicate[predicate].
+The keyword `at` distinguishes the position from a lookup key, a type or a condition
+(see xref:efx:language-reference/expressions/references.adoc#expr-qualifier[Qualifier]).
+A single value counts as a sequence of one.
 
 An index selects the value at the given position in the whole sequence: `BT-13-Text[at 2]` is the second of all the
 values of `BT-13-Text` found from the context, in document order. The result is a single value of the type of the
@@ -140,14 +153,14 @@ position again in each round: `for number:$i in [1, 2] return BT-13-Text[at $i]`
 `BT-13-Text`.
 
 After a field or node reference, an index selects one occurrence of the field or node. You can then use the result
-wherever you can use a field or node reference: with `:rawValue`, before `/@`, in a presence condition, or with a
+wherever you can use a field or node reference: with `:rawValue`, before `@`, in a presence condition, or with a
 predicate, which then tests the selected occurrence. A predicate written before the index applies first:
 `BT-13-Text[BT-13-Text != ''][at 1]` is the first value that is not empty.
 
-An index can also follow the field or node of a context. You can write it in the context of a template line, of a
-rule-set, of a context variable (in a `WITH` clause or in an iteration), in the `INDEX` clause of a dictionary and in
-a selector. The index then selects one of all the occurrences that the context matches. In a nested template line, it
-counts the occurrences within the current context of the parent template line (see
+An index can select the context of an EFX expression, a selector, a template line or a rule-set.
+It can also select the occurrence held by a context variable or indexed by a dictionary.
+In a nested template line, an index on a relative reference counts the occurrences within the
+current occurrence of the parent template line (see
 xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context changes]).
 
 *Restrictions*
@@ -224,6 +237,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]
 An iteration computes a sequence. It computes an expression once for each value of one or more sequences, and puts
 the results together.
 
+.Grammar
+[source,antlr]
+----
+iterationExpression: For iteratorList Return Distinct? expression;
+----
+
 .Syntax
 ----
 for <iterator> return <expression>
@@ -255,9 +274,9 @@ iterator changes slowest: `for number:$x in [1, 2], number:$y in [10, 20] return
 `12`, `22`. An iterator can use the variables of the iterators written before it, as in
 `for number:$x in [1, 2], number:$y in [$x, 10] return $y`.
 
-An iteration does not change the context: EFX reads a field reference in the expression from the context of the
-whole expression. To refer to the fields of the current occurrence of a context variable, use a context override,
-such as `$n::BT-00-Text-In-Repeatable-Node` (see
+An iteration leaves the surrounding context unchanged. To read a field of an occurrence held by
+a context variable, start the reference with the variable. In entity notation, write `$lot.identifier`.
+In field notation, write `$lot::BT-137-Lot` (see
 xref:efx:language-reference/expressions/references.adoc#expr-context-override[Context override]).
 
 The iterator variables exist only inside the iteration. The expression after `return` extends as far as possible to
@@ -336,6 +355,12 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 == Quantified expression
 
 A quantified expression tests whether a condition is `TRUE` for every value of a sequence, or for at least one value.
+
+.Grammar
+[source,antlr]
+----
+quantifiedExpression: (Every | Some) iteratorList Satisfies expression;
+----
 
 .Syntax
 ----

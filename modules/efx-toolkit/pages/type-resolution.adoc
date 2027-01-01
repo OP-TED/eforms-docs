@@ -63,15 +63,15 @@ The class `EfxTypeLattice` provides operations to move around the grid:
 [source,java]
 ----
 // Get the primitive type from any variant
-EfxTypeLattice.toPrimitive(StringScalar.class)  // → String.class
+EfxTypeLattice.toPrimitive(EfxDataType.StringScalar.class); // EfxDataType.String.class
 
 // Convert between cardinalities
-EfxTypeLattice.toScalar(String.class)    // → StringScalar.class
-EfxTypeLattice.toSequence(String.class)  // → StringSequence.class
+EfxTypeLattice.toScalar(EfxDataType.String.class);   // EfxDataType.StringScalar.class
+EfxTypeLattice.toSequence(EfxDataType.String.class); // EfxDataType.StringSequence.class
 
 // Check cardinality
-EfxTypeLattice.isScalar(StringScalar.class)    // → true
-EfxTypeLattice.isSequence(StringScalar.class)  // → false
+EfxTypeLattice.isScalar(EfxDataType.StringScalar.class);   // true
+EfxTypeLattice.isSequence(EfxDataType.StringScalar.class); // false
 ----
 
 == Expression hierarchy
@@ -81,8 +81,8 @@ EfxTypeLattice.isSequence(StringScalar.class)  // → false
 The toolkit records the type of an expression in two ways, side by side:
 
 Class hierarchy::
-The Java class hierarchy (`StringExpression extends ScalarExpression`) lets Java choose the right method for each
-class, and lets the code test classes with `instanceof`.
+The Java type hierarchy (`StringExpression` implements `ScalarExpression` through its base class)
+lets Java choose the right method for each class and lets the code test classes with `instanceof`.
 
 Annotation::
 The annotation `@EfxDataTypeAssociation` declares the EFX data type of the class, so that the type checks can read
@@ -141,7 +141,7 @@ it. The translator finds the type of each part of an expression, and checks it, 
 
 === The visitor and its sub-expressions
 
-The class `EfxExpressionVisitor` translates the expressions of EFX-2. It visits the parse tree: each visit
+`EfxExpressionVisitor` in `eu.europa.ted.efx.translation` translates EFX 2 expressions. It visits the parse tree: each visit
 translates the parts inside a part of the expression first, and then the part itself. A visit returns a
 `Subexpression`: the translated expression, with its type, and its `Origin`, that is, what the sub-expression is
 written as, such as a field, a node, a variable, a literal or the result of an operator.
@@ -163,6 +163,10 @@ Every part of the language that takes arguments is a `Construct`, checked in the
 * the functions and templates that a file declares;
 * the clauses of statements and declarations, such as the condition after `WHEN` or the value of a variable, in
   `Clause`.
+
+`Clause` and `ExpressionConstruct` are in `eu.europa.ted.efx.model.constructs`.
+In the built-in catalogue, `TemporalFunctions` covers dates, times, date-times and durations.
+It replaces `DateTimeFunctions`.
 
 A construct that translates its calls, a `Composable`, has one `Overload` for each way in which it can be written. An
 overload pairs a `Signature`, that is, the types of its parameters and of its result, with a `Composer`, which calls
@@ -213,21 +217,29 @@ line 1:21 Type mismatch. Operator '==' cannot take 'text*' and 'text'. Its left 
 
 === Types of references
 
-The translator does not compute the type of a reference itself: the symbol resolver gives it. For a field, the
-symbol resolver gives the path as an instance of the class that matches the type of the field in the SDK and its
-repeatability from the context. `XPathSymbolResolver`, the base class of `SdkSymbolResolver`, does it as follows:
+The symbol resolver supplies a typed path for a field or node in a given context.
+The visitor then accounts for any qualifiers and for how the expression uses the reference.
+For example, the identifiers of all lots form a sequence. An index selecting one lot before
+reading the identifier gives at most one value.
 
-[source,java]
-----
-if (isFieldRepeatableFromContext(sdkField, context)) {
-  return SequencePath.instantiate(relativeScript, FieldTypes.fromString(sdkField.getType()));
-} else {
-  return ScalarPath.instantiate(relativeScript, FieldTypes.fromString(sdkField.getType()));
-}
-----
+For entity notation, `SymbolResolver.PropertyType` describes a property at a path in the
+composition. A reference can have both a primitive type and a target entity type. The part
+of the expression that the author wants to read determines which one the translator uses.
 
-The types of variables and parameters come from their declarations, and the types of functions from their
-signatures.
+[example]
+====
+In a lot result, `.lotReference:identifier` reads an `id-ref` field, which gives text in EFX.
+`.lotReference` selects a lot node. In `.lotReference.procurementScope.title` the type of the
+last field determines the type of the value. The title field can give a text in each language.
+====
+
+For a primitive property, use the field type at the selected path. A property declared as a
+number can be recorded in an integer field. The Core Library preserves both definitions.
+See xref:eforms-core:business-entities.adoc[Reading business entities] and
+xref:efx-toolkit:symbol-resolver.adoc#_computing_repeatability[Computing repeatability].
+
+The types of variables and parameters come from their declarations, and the types of functions
+from their signatures.
 
 == The type checker of the call stack
 
@@ -259,10 +271,10 @@ become a single value.
 [source,java]
 ----
 // Valid: scalar promotes to sequence
-canConvert(StringExpression.class, StringSequenceExpression.class)  // → true
+TypeChecker.V2.canConvert(StringExpression.class, StringSequenceExpression.class);  // true
 
 // Invalid in V2: sequence cannot narrow to scalar
-canConvert(StringSequenceExpression.class, StringExpression.class)  // → false
+TypeChecker.V2.canConvert(StringSequenceExpression.class, StringExpression.class);  // false
 ----
 
 == Maps between field types and classes

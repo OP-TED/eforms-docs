@@ -19,6 +19,12 @@ sections, in any order.
 A template section declares a callable template: template content with a name and parameters, which template lines
 display with `INVOKE`. So you write the content once, and display it in several places.
 
+.Grammar
+[source,antlr]
+----
+templateSection: templateHeader parametersDeclaration? templateLine+;
+----
+
 .Syntax
 ----
 --- TEMPLATE <template-name> ---
@@ -27,8 +33,8 @@ LET <parameter>, <parameter>, …;
 …
 ----
 
-<template-name>:: the name of the callable template: letters and digits, starting with a letter, in parts that can
-be separated by single hyphens, such as `labelled-value` (see
+<template-name>:: the name of the callable template, such as `labelled-value`. It follows the rules
+for names (see
 xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[Identifiers]).
 `LET`:: optional. The line that declares the parameters of the template, directly after the header. Without it,
 the template has no parameters.
@@ -37,6 +43,10 @@ xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-functio
 such as `text:$label` or `+text*:$values+`.
 <template-line>:: one or more template lines: the content of the template (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Template line]).
+
+The declaration and the invocation use the same name rules. For example, `Item-Row`, `date`
+and `count` are valid template names. Write `INVOKE Item-Row();` to call a template named
+`Item-Row` that takes no arguments.
 
 The header is a line of its own: at least three hyphens, the keyword `TEMPLATE`, the name of the template, and at
 least three hyphens. A comment can follow it. Template sections come after the global declarations and before the
@@ -73,8 +83,6 @@ other templates, and it cannot invoke a template declared in a later section.
 * No template section can come after the main section.
 * Two templates cannot have the same name, and a template cannot have the name of a variable, a dictionary or a
   user-defined function of the file.
-* The name of a template cannot be a keyword of expressions, such as `date`, `text` or `count`, because an
-  invocation could not name it.
 * The translator gives each template line a name made of its section and its number: `body01` for the first line of
   the main section, `t01` for the first line of a template `t`. A template cannot have a name that the translator
   gives to a line, such as `body01`, or `t01` when a template `t` has more than one line.
@@ -148,6 +156,12 @@ Callable templates are new in EFX-2.
 
 The main section holds the template lines that describe the full display of the notice.
 
+.Grammar
+[source,antlr]
+----
+mainSection: MainSectionHeader? mainSectionLines;
+----
+
 .Syntax
 ----
 --- MAIN ---
@@ -201,6 +215,12 @@ In EFX-1, a template file contained only the template lines of the main section,
 
 The header section describes the header of the notice: the parts that identify the notice at the top of its
 display, such as its heading, its title, its type and the date of its publication.
+
+.Grammar
+[source,antlr]
+----
+headerSection: HeaderSectionHeader (headerSectionLines | includeDirective);
+----
 
 .Syntax
 ----
@@ -331,6 +351,12 @@ The header section is new in EFX-2.
 The summary section describes a short view of the notice, which the application can display besides the full
 view.
 
+.Grammar
+[source,antlr]
+----
+summarySection: SummarySectionHeader (templateLine* | includeDirective);
+----
+
 .Syntax
 ----
 --- SUMMARY ---
@@ -396,6 +422,12 @@ The summary section is new in EFX-2.
 
 The navigation section describes aids to move around the displayed notice, such as a table of contents with links
 to its main parts.
+
+.Grammar
+[source,antlr]
+----
+navigationSection: NavigationSectionHeader (templateLine* | includeDirective);
+----
 
 .Syntax
 ----

@@ -9,6 +9,11 @@ then the one EFX-1 name that EFX-2 still accepts, then what is new. Each item li
 [[app-breaking-changes]]
 == Changes that require EFX-1 expressions to be adapted
 
+Attribute references::
+In EFX-1 you write `BT-00-Code/@listName`. In EFX-2 write `BT-00-Code@listName`.
+The leading slash of an absolute reference stays in place. See
+xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference].
+
 Sequences in square brackets::
 You write a sequence of values as `+['a', 'b']+`, no longer as `+('a', 'b')+`. See
 xref:efx:language-reference/expressions/sequences.adoc#expr-sequence-construction[Sequence construction].
@@ -34,15 +39,15 @@ Only a context variable can come before `::`: `$n::BT-21-Number`. EFX-1 also acc
 `ND-RepeatableNode::BT-21-Number`. You now write such a reference with an iteration or a context variable. See
 xref:efx:language-reference/expressions/references.adoc#expr-context-override[Context override].
 
-Single expressions and template lines without braces::
+Expressions, selectors and template lines without braces::
 You now write:
 +
-* a single expression as `WITH <context> COMPUTE <expression>`, no longer as `+{<context>} ${<expression>}+`;
+* an expression with its context as `WITH <context> COMPUTE <expression>`, no longer as `+{<context>} ${<expression>}+`;
 * a selector as `WITH <context> SELECT <selection>`, no longer as `+{<context>} &{<selection>}+`;
 * a template line as `WITH <context> DISPLAY <template>;`, no longer as `{<context>} <template>`.
 +
 See
-xref:efx:language-reference/expressions/expression-forms.adoc[Expression forms] and
+xref:efx:language-reference/expressions/expression-forms.adoc[EFX expressions and selectors] and
 xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Template line].
 
 Outline numbers::
@@ -55,7 +60,8 @@ References such as `preceding::BT-…` are no longer accepted. See
 xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference].
 
 References to other notices removed::
-References of the form `notice(…)/BT-…` are no longer accepted. Rules files receive information from other notices
+The word `notice` now refers to the current notice. References of the form `notice(…)/BT-…`
+are no longer accepted. Rules files receive information from other notices
 through dynamic functions. See
 xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration].
 
@@ -121,8 +127,14 @@ for xref:efx:language-reference/functions/conversion.adoc#fn-text[`text`]. In ne
 == New in EFX-2
 
 EFX Expressions::
-* the `WITH … COMPUTE` form of a single expression, and selectors (`WITH … SELECT`), which return the occurrences
-  that a reference points to (see xref:efx:language-reference/expressions/expression-forms.adoc[Expression forms]);
+* xref:efx:language-reference/expressions/entity-notation.adoc[entity notation] for referring to
+  the properties of business entities, including the stored identifier of a reference
+* xref:efx:language-reference/expressions/references.adoc#expr-navigation[navigation] between fields with `+->+`
+* xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifiers] for selection by
+  position, identifier, type or condition
+* the `WITH … COMPUTE` form of an expression and selectors (`WITH … SELECT`), which return the occurrences
+  that a reference points to (see
+  xref:efx:language-reference/expressions/expression-forms.adoc[EFX expressions and selectors]);
 * types found by the translator for every part of an expression, and any single value accepted where a sequence is
   expected (see xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]);
 * variables: declarations with `LET`, variables in context declarations, sequence types, context variables and

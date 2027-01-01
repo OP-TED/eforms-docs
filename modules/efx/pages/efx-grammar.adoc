@@ -21,48 +21,58 @@ lines and rules. It can generate them in several programming languages, includin
 
 == One grammar for the three flavours
 
-The grammar defines the three flavours of EFX. Each flavour has its own entry rule, the rule where reading starts:
+An entry rule tells the parser what it is about to read. EFX expressions and selectors share an entry rule.
+A template file and a rules file each have their own entry rule. A fourth entry rule, `parameterValue`,
+reads a parameter value supplied separately by the application.
 
 [cols="1,2"]
 |===
 | Entry rule | Reads
 
-| `singleExpression` | a single expression (EFX Expressions)
+| `singleExpression` | an EFX expression with `WITH … COMPUTE` or an EFX selector with `WITH … SELECT`
+| `parameterValue` | a literal or a sequence of literals supplied as the value of a parameter
 | `templateFile` | a template file (EFX Templates)
 | `rulesFile` | a rules file (EFX Rules)
 |===
 
 == Syntax only
 
-The grammar describes only the syntax of EFX: how you write the parts of an expression, a template file or a rules
-file, and how they are grouped. It says nothing about their types. A single rule, `expression`, reads every
-expression, whatever its type. The order of its alternatives gives the precedence of the operators, that is, which
-operators apply first. A program that
-reads EFX must find the types itself, from the SDK metadata and from the declarations, and check them (see
+The grammar describes how to write and group the parts of an expression, a template file or a rules file.
+A single rule, `expression`, reads expressions of every type. The order of its alternatives determines
+which operators apply first. To check the types of the operands, a program also needs the definitions of
+the data elements and the declarations in the EFX source (see
 xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type checking]).
 
-The grammar contains no code in any programming language. So you can generate a parser from it in every language
-that ANTLR supports.
+For example, the lexer recognises `BT-137-Lot` and `ND-Lot` as data element identifiers.
+The parser accepts either in a reference. A translator uses the SDK to find out which denotes a
+field and which denotes a node. It makes the same check for a path in
+xref:efx:language-reference/expressions/entity-notation.adoc[entity notation], such as `notice.lots.identifier`.
+
+The surrounding rule determines what the name does. A
+xref:efx:language-reference/expressions/references.adoc#expr-mention[mention] identifies a definition.
+A reference can select occurrences. For example, the target after `FOR` is a mention, whereas the
+context after `WITH` can select occurrences with a predicate.
+
+The grammar contains no actions written in a particular target language. You can generate a parser in
+any language that ANTLR supports.
 
 == Versions
 
 The grammar in SDK 2 defines EFX-2. The SDK 1 versions contain the grammar of EFX-1.
 
-Changes to the grammar that would make existing expressions invalid come only with a new major version of the SDK.
-Within a major version, the grammar can grow, but every expression that was valid stays valid.
+Use the grammar that accompanies the SDK files you read. During the SDK 2 previews the grammar
+can still change. The xref:efx:language-reference/appendices/changes-from-efx-1.adoc[changes from EFX-1]
+explain how the syntax and meaning of expressions differ between the two versions.
 
-== Using the grammar
+== Where the SDK uses the grammar
 
-EFX does not run on its own. Applications translate it into a language that they can run, such as XPath, XSLT or
-Schematron. A program that translates or checks EFX starts from a parser generated from this grammar.
-
-The xref:efx-toolkit:index.adoc[EFX Toolkit for Java] contains such a parser. It also contains translators of
-expressions into XPath and of rules files into Schematron. Its template translator needs a generator for the target
-markup, which the application supplies; the
-xref:eforms-common:notice-viewer:index.adoc[Notice Viewer sample application] supplies one for XSLT. You can extend
-the toolkit for other target languages.
+Use `singleExpression` for a condition, calculation or selector in the
+xref:fields:index.adoc[field metadata]. Read each xref:viewer-templates:index.adoc[view template]
+with `templateFile`. The entry point for the xref:schematrons:validation.adoc[validation rules] is
+`rulesFile`. A source file included from another file can supply just part of a template or rules file.
 
 '''
+
 *See also:*
 
 * xref:efx:index.adoc[eForms Expression Language (EFX)]

@@ -21,8 +21,8 @@ a template translator calls this method.
 Only a rules translator calls this method.
 `createErrorListener()`:: The ANTLR error listener that receives the syntax errors. Return
 `ThrowingErrorListener.INSTANCE`, from `eu.europa.ted.efx.exceptions`, so that the translator throws them as
-exceptions with their line and column. With a plain `BaseErrorListener`, the translator does not report a syntax
-error, and the translation fails later with an exception that does not explain it.
+exceptions with their line and column. A plain `BaseErrorListener` discards these reports
+and can leave the cause of a later failure unclear.
 
 A method for a component that your application does not use can throw `UnsupportedOperationException`. The
 `sdkVersion` is the version of the SDK whose EFX you translate. The `qualifier` selects a variant of a component when
@@ -42,8 +42,9 @@ public class JavaScriptScriptGenerator implements ScriptGenerator {
 ----
 
 `ComponentFactory.getSymbolResolver`, `getScriptGenerator`, `getMarkupGenerator` and `getValidatorGenerator` look up
-the annotated class for the version and qualifier, and create it. `ComponentFactory` creates the symbol resolver once
-for each version and qualifier, and then reuses it.
+the annotated class for the version and qualifier and create it. The factory reuses each symbol
+resolver for the same version string, qualifier and normalised absolute SDK root. See
+xref:efx-toolkit:using-symbol-resolver.adoc#_choosing_when_to_share_a_resolver[Choosing when to share a resolver].
 
 Each combination of role, major version and qualifier can have only one class. The toolkit already registers
 `SdkSymbolResolver`, `XPathScriptGenerator` and `SchematronGenerator` for SDK 2, without a qualifier. So give a
@@ -67,57 +68,86 @@ started does for `SchematronGenerator`. A class that your factory creates direct
 * `new EfxTranslatorOptions(DecimalFormat, String primaryLanguage, String... otherLanguages)`: other languages, for
   example for the labels of a template. Other constructors also set the namespace of user-defined functions, the
   profiler, and an `IncludedFileResolver`. The `IncludedFileResolver` decides where the translator reads the files
-  named in the `#include` directives of rules files, for example from a database instead of the file system.
+  named in `#include` directives in templates and rules.
+
+For file input, the EFX 2 translators resolve includes relative to the file's directory unless you supply
+a resolver. For text or stream input with includes, supply one explicitly. For example,
+`TranslatorOptions.withResolver(options, new FileSystemIncludedFileResolver(directory))` returns options
+that use the given directory. The file resolver is in `eu.europa.ted.efx.includes`.
 
 === Obtaining a translator
 
 `EfxTranslator` has static methods that create a translator and translate in one call, as in Getting started. To
-translate many files, get a translator once from `EfxTranslatorFactory`, and reuse it:
+translate many files, obtain a translator from `eu.europa.ted.efx.component.EfxTranslatorFactory`.
+The example uses a dependency factory that supplies all three generators. If you use the factory from
+Getting started, omit the template translator until you supply a markup generator.
 
 [source,java]
 ----
 TranslatorOptions options = EfxTranslatorOptions.DEFAULT;
 EfxExpressionTranslator expressions =
-    EfxTranslatorFactory.getEfxExpressionTranslator("2.0.0", factory, options);
+    EfxTranslatorFactory.getEfxExpressionTranslator("2.0", factory, options);
 EfxTemplateTranslator templates =
-    EfxTranslatorFactory.getEfxTemplateTranslator("2.0.0", factory, options);
+    EfxTranslatorFactory.getEfxTemplateTranslator("2.0", factory, options);
 EfxRulesTranslator rules =
-    EfxTranslatorFactory.getEfxRulesTranslator("2.0.0", factory, options);
+    EfxTranslatorFactory.getEfxRulesTranslator("2.0", factory, options);
 ----
 
-Each method also has a form with a qualifier after the version.
+Each method also has a form with a qualifier after the version. This selects the *translator*
+implementation and passes the same qualifier to your dependency factory. To use the default translator
+with a custom generator, choose the generator's qualifier inside the dependency factory.
 
 == Translating expressions
+
+The translator substitutes the parameter values supplied by the caller in declaration order.
+In the following example the number `3` supplies the value of `$limit`.
 
 [source,java]
 ----
 String script = expressions.translateExpression(
     "WITH ND-Root, number:$limit COMPUTE count(BT-21-Procedure) > $limit", "3");
-// count(cac:ProcurementProject/cbc:Name/normalize-space(text())) > 3
+// (/*) ! (count(cac:ProcurementProject/cbc:Name/normalize-space(text())) > 3)
 ----
 
-The expression is a single expression or a selector (see
-xref:efx:language-reference/expressions/expression-forms.adoc[Expression forms]). The arguments after it are the
-values of its parameters, in the order of their declaration, written as EFX literals.
+The input can be an EFX expression or an EFX selector (see
+xref:efx:language-reference/expressions/expression-forms.adoc[Expression forms]).
+Write parameter values as EFX literals. Supply a single value for
+a scalar parameter and a list for a sequence parameter. The EFX 2 translator checks the type and
+number of values before using a parameter.
+
+Evaluate a standalone EFX 2 translation once against the notice. The XPath generator uses the
+simple map operator (`!`) for a calculation and a path (`/`) for a selector. Use an XPath 3.1
+processor such as Saxon. If your application previously iterated through context occurrences
+itself, remove that outer iteration. To calculate a value for a particular lot, select it in
+`WITH`, for example `+WITH Lot[of 'LOT-0002'] COMPUTE .identifier+`.
+
+In EFX 1 the application still supplies the occurrence for relative expressions and selectors.
+An absolute selector can be evaluated against the notice document.
 
 == Translating templates
 
+Use `renderTemplate` to translate a view template into a file in your target markup language.
+The template for a notice subtype is in the `view-templates` folder of the SDK.
+
 [source,java]
 ----
-String markup = templates.renderTemplate(Path.of("eforms-sdk/2.0.0/view-templates/16.efx"));
+String markup = templates.renderTemplate(Path.of("eforms-sdk/2.0/view-templates/16.efx"));
 ----
 
 `renderTemplate` also takes the template as a `String` or an `InputStream`, and optionally other
 `TranslatorOptions`. It gives the output file that your markup generator put together in `composeOutputFile`, such
-as a complete XSLT stylesheet (see xref:efx-toolkit:implementing-markup-generator.adoc[Implementing MarkupGenerator]). Write it to a file
-and store it with the version of the SDK that it comes from.
+as a complete XSLT stylesheet (see xref:efx-toolkit:implementing-markup-generator.adoc[Implementing MarkupGenerator]).
+Write it to a file and store it with the version of the SDK that it comes from.
 
 == Translating rules
+
+Pass `translateRules` the path to one stage to generate the validation files for that stage.
+For the complete set of rules, use `validation/rules.efx` in the same SDK folder.
 
 [source,java]
 ----
 Map<String, String> files = rules.translateRules(
-    Path.of("eforms-sdk/2.0.0/validation/stage-1a.efx"));
+    Path.of("eforms-sdk/2.0/validation/stage-1a.efx"));
 ----
 
 The result maps file names to their content. With `SchematronGenerator`, the files are:
@@ -134,6 +164,55 @@ pattern file whose rules all call external services exists only under `dynamic/`
 Write the files to disk under the same relative paths, so that the `include` statements of the complete files find
 them.
 
+== Reporting errors
+
+Distinguish a problem in the EFX from an inconsistency in the metadata. These failures have
+different remedies.
+
+* `EfxCompilationException` covers errors in the EFX, including `SymbolResolutionException` for an
+  unknown symbol and `TypeMismatchException` for an operation on incompatible operands. Report the
+  source position when available.
+* With `ThrowingErrorListener.INSTANCE`, an ANTLR syntax error raises `ParseCancellationException`.
+  Catch `EfxCompilationException` first because it extends that exception.
+* `SdkInconsistencyException` extends `IllegalStateException`. Check the SDK version and its metadata,
+  for example when a field names a codelist missing from the SDK. Handle this exception separately.
+  A code such as `UNKNOWN_CODELIST` has a different meaning when an author names an unknown codelist
+  in EFX and when the SDK itself names one.
+
+If a custom resolver supplies a contradictory mapping, the toolkit can also raise
+`TranslatorConfigurationException` with the code `INVALID_ENTITY_DECLARATION`. Check the
+path supplied by the resolver and its reverse mapping.
+
+The toolkit exceptions are in `eu.europa.ted.efx.exceptions`. ANTLR's `ParseCancellationException`
+is in `org.antlr.v4.runtime.misc`. A factory can also fail to create a component, and file operations
+can fail before translation begins.
+
+[#toolkit-upgrade]
+== Updating a translator
+
+If you extend the SDK 2 translators, update the imports in your implementation. The following
+package names are relative to `eu.europa.ted.efx`.
+
+[cols="1,3"]
+|===
+| Package | Classes
+
+| `includes` | `FileSystemIncludedFileResolver` and `IncludeProcessor`
+| `parser` | `EfxErrorReportingLexer` and `EfxErrorStrategy`
+| `translation` | `TranslatorListener`, `EfxExpressionVisitor`, `Subexpression`, `Origin` and
+`Translation`
+| `model.constructs` | `Clause` and `ExpressionConstruct`
+| `model.templates` | `TemplateNavigationValidator` (formerly `NavigationCheck`)
+| `model.builtins` | `TemporalFunctions` (formerly `DateTimeFunctions`)
+|===
+
+If you supply your own symbol resolver, check the
+xref:efx-toolkit:using-symbol-resolver.adoc#_updating_an_existing_implementation[changes to its interface].
+Both dependency extractors now require a resolver. For generators, check the
+xref:efx-toolkit:implementing-script-generator.adoc[operations on date-times and durations] and
+the mapping of `EfxDataType.DateTime` in
+xref:efx-toolkit:implementing-markup-generator.adoc[the markup generator].
+
 == Integration patterns
 
 Translating everything when you import the SDK (recommended)::
@@ -143,7 +222,8 @@ script.
 
 Reusing translations::
 If you translate while your application runs, store each result, by SDK version and file, and reuse it. Reuse the
-translators as well. The toolkit creates the symbol resolver once for each SDK version.
+translators for successive calls. Applications that share an SDK resolver across threads must synchronise
+their translations or provide each thread with its own resolver and repositories.
 
 Versions::
 Store the translated files of each SDK version separately, and select them by the SDK version of the notice. Always

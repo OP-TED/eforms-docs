@@ -17,7 +17,14 @@ xref:efx:language-reference/templates/content.adoc[content].
 == Template file
 
 A template file is a text file, with the extension `.efx`. It describes what to display for a notice, and how to
-structure the information displayed.
+structure the information displayed. The template body consists of the callable templates, if any, followed by
+the main section. The remaining sections are optional.
+
+.Grammar
+[source,antlr]
+----
+templateFile: includeDirective* globalDeclaration* templateBody otherSections? EOF;
+----
 
 .Syntax
 ----
@@ -146,6 +153,12 @@ xref:efx:language-reference/rules/rules-file.adoc#rul-rules-file[Rules file]
 The include directive inserts the content of another file into a template file. With it, you can split a large
 template file into several files, and share common parts between template files.
 
+.Grammar
+[source,antlr]
+----
+includeDirective: IncludeDirective IncludePath;
+----
+
 .Syntax
 ----
 #include "<path>"
@@ -215,6 +228,12 @@ The include directive is new in EFX-2.
 == Comments and blank lines in templates
 
 Comments document a template file, and blank lines separate its parts. They have no effect on what is displayed.
+
+.Grammar
+[source,antlr]
+----
+COMMENT: '//' ~[\r\n\f]*;
+----
 
 .Syntax
 ----

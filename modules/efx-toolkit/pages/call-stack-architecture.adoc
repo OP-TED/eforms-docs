@@ -2,10 +2,10 @@
 
 == Overview
 
-This page explains how the EFX-2 translators keep track of what they translate. It describes the class `Translation`,
-which holds the state of one translation, and the two stacks in it: the `CallStack`, for the scope of names, and the
-`ContextStack`, for the context. A stack is a list in which the last item added is the first one taken off. The page
-is for contributors who need to understand or change the translators.
+A translator has to keep track of the names that are visible at each point in the source
+and the occurrence in the notice from which a reference is read. These can change independently.
+The EFX 2 translators use a `CallStack` for names and translated parts of statements, and a
+`ContextStack` for the data selected at each step.
 
 == Two ways of going through the parse tree
 
@@ -13,7 +13,7 @@ The parser gives the structure of a file as a tree, the parse tree. The EFX-2 tr
 ways:
 
 The listener, for statements::
-The class `TranslatorListener`, and its subclasses for single expressions, templates and rules, are ANTLR listeners:
+The class `TranslatorListener`, and its subclasses for expressions, templates and rules, are ANTLR listeners:
 ANTLR calls their methods as it enters and leaves each node of the parse tree. They translate the parts of a file
 that are not expressions, such as template lines, declarations, sections, stages and rules. They walk the tree with
 an `ExpressionSkippingWalker`, which does not go into expressions and contexts.
@@ -26,17 +26,20 @@ So the parts of an expression never go through a stack. Only the result of the w
 puts it on the `CallStack`, for the statement that contains the expression. For example, the listener puts the value
 of an expression block of a template line there, for the template line to take it off.
 
-== Translation: the state of one translation
+== The state of one translation
 
-A `Translation` holds what one translation needs:
+`Translation` in `eu.europa.ted.efx.translation` brings together the services and the two
+stacks that the listener and visitor need for one translation. A translator can process
+several inputs in succession. For each new input, `TranslatorListener` calls `Translation.next()`
+and creates a fresh visitor. The new translation reuses the symbol resolver, the script generator
+and the parser for expressions supplied by the SDK. It starts with two empty stacks.
 
-* the `SymbolResolver` and the `ScriptGenerator`;
-* a `CallStack`, with the type checker of SDK 2;
-* a `ContextStack`, which uses the symbol resolver to compute the paths of contexts.
+The translator parses a supplied parameter value separately. It then uses a new `Translation`
+to translate the value and check its type in isolation from the local declarations of the
+expression that receives it.
 
-Each translation starts with a new `Translation`, and a new visitor, so that the declarations and contexts of one
-translation are not visible in the next one. The value of a parameter of a single expression is also translated in a
-`Translation` of its own.
+A markup generator receives a `TranslatorContext` from `eu.europa.ted.efx.interfaces` to find
+out which section of the template it is rendering.
 
 == CallStack: scope and the parts of statements
 
@@ -54,7 +57,8 @@ in a template line goes on the stack when ANTLR leaves it, and the template that
 ----
 @Override
 public void exitTextBlock(TextBlockContext ctx) {
-  this.translation.stack().push(new TextContentTemplateFragment(ctx.getText()));
+  final String text = ctx.FreeText() != null ? ctx.getText().replace("\\:", ":") : ctx.getText();
+  this.translation.stack().push(new TextContentTemplateFragment(text));
 }
 ----
 
@@ -129,25 +133,29 @@ public void popStackFrame() {
 
 The `CallStack` also keeps the parse tree nodes that the translation is in, with `pushParserContext` and
 `popParserContext`. An error raised without a position of its own, for example by the symbol resolver, then gives the
-position of the node in which it happened.
+position of the node in which it happened. For a function invocation,
+`getFunction(name, invocation)` places an unknown function error at the supplied call site.
+`getFunction(name)` uses the current parser context.
 
 == ContextStack: the context
 
-The `ContextStack` keeps track of something else: *the place in the notice* from which the expressions are read. Each
-`Context` on the stack holds:
+The `ContextStack` keeps track of the current selection. While the toolkit is resolving a
+reference, it can identify a selection before it has generated a path in the target language.
+A `Context` therefore records the selection independently of its translated paths.
 
-Symbol::
-The identifier of the field or node, for example `BT-00-Text` or `ND-Lot`.
+* `element()` gives the selected field or node and `symbol()` its identifier.
+* `fieldNotation()` lists the field and node IDs in the order the reference follows them.
+  `entityNotation()` gives the corresponding path in parts when the path is known.
+* `narrowedEntityType()` gives the more specific entity type established by a filter.
+  For example, in `Organisation[is BuyerOrganisation].isGroupLead`, the translator uses
+  `withEntityType("BuyerOrganisation")` to create a context in which it can resolve
+  `.isGroupLead`. The XML node stays the same.
+* `absolutePath()` and `relativePath()` give the translated paths once they have been
+  supplied. `withPaths` adds the paths and optional variable to a new context while
+  retaining the selection.
 
-Absolute path::
-The full path from the root of the notice to this place.
-
-Relative path::
-The path from the previous context to this place.
-
-The translator needs both paths to write correct code. It uses absolute paths to compute how contexts relate to each
-other, and relative paths to write the code that moves from one place to another. The `ContextStack` asks the symbol
-resolver for both:
+A direct field reference needs the absolute path and the path relative to the preceding
+context. The following method illustrates how the stack obtains both from the symbol resolver.
 
 [source,java]
 ----
@@ -178,6 +186,14 @@ context that it holds:
 ----
 private final Map<Variable, Context> contextsOfVariables = new IdentityHashMap<>();
 ----
+
+=== Returning to an enclosing occurrence
+
+A nested line can refer to an occurrence selected by an enclosing line. Following a reference
+can take the current selection to another branch of the notice. In that case walking up the XML
+tree may lead to a different occurrence. `TemplateLineBindings` keeps track of the line that
+supplied the selection so that the translator can retain that occurrence in a variable when needed.
+See xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture].
 
 === Reads of the context
 

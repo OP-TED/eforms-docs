@@ -1,76 +1,160 @@
 = XML Structure
 
-== Introduction
+The XML structure in the xref:fields:index.adoc[field metadata] describes where the fields of a notice
+occur in the XML. It groups the fields into nodes and specifies the order of the XML elements
+within each node.
 
-The field metadata in the fields repository file (fields.json) describe the properties and behaviour of each field. Each field, representing an element in an XML document, is ultimately part of a greater tree-like structure. Actually, there is more than one such structure that each field is a part of:
-
-* The physical structure in which each field is stored inside the notice XML file.
-This page documents how this physical structure is represented in the SDK.
-* The visual structure that is used to present a notice on the screen for filling it in.
-This structure is provided by the xref:notice-types:index.adoc[notice type definitions].
-* The visual structure that is used to visualise a notice (e.g. in PDF or HTML).
-This structure will be provided in the form of notice templates in a future release of the SDK.
-
-This physical structure (XML structure) is included in the eForms SDK to allow implementers to discern the location of a field when creating or validating a notice XML file.
+The same fields can be grouped differently on a form or in a displayed notice. The
+xref:notice-types:index.adoc[notice type definitions] describe the structure of the form.
+The xref:viewer-templates:index.adoc[view templates] describe the structure of the display.
 
 == XML structure in the field repository
 
-The XML structure is provided as a flat list of "nodes" at the end of the field repository file (fields.json). Every node represents an XML element. Each node can "contain" other nodes and/or fields. Every field provides a `parentNodeId` property which points to its parent node in the XML structure. Every node provides a `parentId` property which points to its parent node. Using this information you can reconstruct the entire XML tree. The absolute XPath of each node is also provided as well as the XPath relative to its parent node.
+The two formats in SDK 2 supply the same node definitions.
 
-NOTE: The `xmlStructure` list provided in fields.json is a flat list. The logical hierarchy of the nodes is represented using the `parentId` property.
+[cols="1,2,1"]
+|===
+| Format | File | Array
 
-NOTE: Not every possible XML element is represented with a node in the provided structure. Some XML elements have been omitted (actually combined with their only child element) because they do not directly contain more than one child node or any fields of their own.
+| xref:fields:forward-format.adoc#nodes[Forward format] | `fields/fwd/nodes.json` | `nodes`
+| xref:fields:sdk-1-format.adoc#nodes[SDK 1 format] | `fields/fields.json` | `xmlStructure`
+|===
 
-NOTE: The XPath provided for some nodes in the `xmlStructure` specifies a predicate (within square brackets). This is because the same XML element may have different semantics depending on some condition. This variation in semantics is significant for the physical structure of the notice (XML structure) and is represented with separate nodes in the `xmlStructure` list.
+In each format the array is a flat list. The links between the records give the nodes
+their tree structure.
 
-In the abstract therefore:
+A _node_ represents a place in the notice that can contain fields and other nodes.
+Starting at a field, follow `parentNodeId` to its node. Then follow `parentId` on each node
+until you reach the root. Starting at the root, you can follow the same links in reverse.
 
-* The physical structure of an XML notice is represented in the SDK with the use of a hierarchy of "nodes" and "fields".
-* Each node represents an XML element that contains other nodes or fields.
-* XML elements that contain only one child element, are combined together with their only child element into one "node".
-* XML elements with conditionally varying semantics are represented by multiple "nodes" (one for each variant).
+For example, the following records give the path to the title of a lot.
 
+[cols="2,2,3"]
+|===
+| Identifier | Parent | `xpathRelative`
 
-== Properties of a node
+| `ND-Root` | | `/*`
+| `ND-Lot` | `ND-Root` | `cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']`
+| `ND-LotProcurementScope` | `ND-Lot` | `cac:ProcurementProject`
+| `BT-21-Lot` | `ND-LotProcurementScope` | `cbc:Name`
+|===
 
-The following snippet shows the information provided for each node.
-
-[source,json]
-----
-  {
-    "id" : "ND-Lot", // <1>
-    "parentId" : "ND-Root", // <2>
-    "xpathAbsolute" : "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']", // <3>
-    "xpathRelative" : "cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']", // <4>
-    "repeatable" : true, // <5>
-    "identifierFieldId" : "BT-137-Lot", // <6>
-    "captionFieldId" : "BT-21-Lot" // <7>
-  }
-----
-<1> Identifier of the node.
-<2> Identifier of the direct parent node that contains the node.
-<3> Location of the node in an XML notice, as an absolute XPath.
-<4> Location of the node in an XML notice, as an XPath relative to its parent node.
-<5> Indicates if the node can be repeated inside its parent.
-<6> Indicates the field of type `id` that identifies specific instances of this node, only present if applicable.
-<7> Indicates the field that can be used to help a user recognise a specific instance of this node, like a name or title. Only present if applicable.
-
-The absolute XPath of a node can be constructed from the XPaths of its parent and successive ancestors. We provide it for each node as a convenience.
+Each row after the root tells you which XML elements to select within the preceding row.
+The last row comes from the field definitions. Joining the relative steps gives the absolute
+XPath of the title. Keeping the steps separate lets you read the titles of one particular lot.
 
 == Document root
 
-In the eForms schema, there are several elements that can be used as document root, depending on the type of notice: `PriorInformationNotice`, `ContractNotice`, etc.
-
-As the structure of the XML is consistent and quite similar between those various document roots, we have chosen to not make a distinction between them in our description of the XML structure. So there is a single root node, indicated as follows:
+A notice can have one of several document elements, for example `ContractNotice` or
+`ContractAwardNotice`. The xref:notice-types:index.adoc[notice type definition] determines which
+one to use. The field repository uses a single node for all of them. The XPath `/*` selects
+the document element whatever its name.
 
 [source,json]
 ----
-  {
-    "id" : "ND-Root",
-    "xpathAbsolute" : "/*",
-    "xpathRelative" : "/*",
-    "repeatable" : false
-  }
+{
+  "id": "ND-Root", // <1>
+  "xpathAbsolute": "/*", // <2>
+  "xpathRelative": "/*", // <3>
+  "repeatable": false, // <4>
+  "businessEntityId": "Notice" // <5>
+}
+----
+<1> The same `id` identifies the root node for every notice subtype.
+<2> The absolute XPath `/*` selects the document element.
+<3> At the root, `xpathRelative` is the same as `xpathAbsolute`.
+<4> There is only one document element.
+<5> The `businessEntityId` connects this node to the xref:fields:business-entities.adoc#composition[root
+    entity] of the notice.
+
+The root is the only node without a parent. Its definition therefore has no `parentId`.
+
+== Properties of a node
+
+A node definition specifies the location of the node and whether it can repeat within its parent.
+It may also identify the fields that distinguish its occurrences. The following record describes
+the lot node.
+
+[source,json]
+----
+{
+  "id": "ND-Lot", // <1>
+  "parentId": "ND-Root", // <2>
+  "xpathAbsolute": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']", // <3>
+  "xpathRelative": "cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']", // <4>
+  "xsdSequenceOrder": [ // <5>
+    {
+      "cac:ProcurementProjectLot": 42
+    }
+  ],
+  "repeatable": true, // <6>
+  "identifierFieldId": "BT-137-Lot", // <7>
+  "captionFieldId": "BT-21-Lot", // <8>
+  "businessEntityId": "Lot" // <9>
+}
+----
+<1> `id` identifies the node.
+<2> `parentId` identifies the node immediately above it in the node tree.
+<3> `xpathAbsolute` locates the lot in the document.
+<4> `xpathRelative` locates the lot within its parent.
+<5> `xsdSequenceOrder` gives the <<sequence,order of the elements>> on the relative path.
+<6> `repeatable` indicates whether several occurrences are permitted within one occurrence of the parent.
+<7> `identifierFieldId` names the field holding the identifier of an individual lot.
+<8> `captionFieldId` names the field that helps a reader recognise the lot, here its title.
+<9> `businessEntityId` identifies the business entity associated with the node.
+
+The test in square brackets is part of the location. Both `ND-Lot` and `ND-LotsGroup`
+use `cac:ProcurementProjectLot`. The value of `cbc:ID/@schemeName` distinguishes `Lot`
+from `LotsGroup`.
+
+The node identifier `ND-Lot` is common to all the lots. To distinguish them, we can show
+the title of each lot alongside its identifier. The caption field can occur further down
+the tree, as `BT-21-Lot` does here.
+
+Several entities can share a node. To find out which entities use a node as their anchor,
+see the xref:fields:business-entities.adoc#hierarchy[entity hierarchy].
+
+[#sequence]
+== Order of elements
+
+The xref:schemas:index.adoc[schema] specifies an order for the children of an XML element. The `xsdSequenceOrder`
+array records that order for each element on a relative path. For example, the lot node
+specifies position `42` for `cac:ProcurementProjectLot` among the children of the document
+element. This is a place in the schema sequence. Earlier optional elements can be absent, and
+several lots can occupy that place.
+
+One step in the node tree can cover several XML elements. For example, the node
+`ND-RootExtension` has the following path from the root.
+
+[source,xpath]
+----
+ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent/efext:EformsExtension
 ----
 
-The xref:notice-types:index.adoc[notice type definitions] indicate the root element that must be used for each specific notice type.
+There is one entry in `xsdSequenceOrder` for each of those four elements. The order of each
+is relative to its immediate XML parent. The same principle applies to fields. For example,
+the lot reference `BT-13713-LotResult` has the following location and order within `ND-LotResult`.
+
+[source,json]
+----
+{
+  "xpathRelative": "efac:TenderLot/cbc:ID", // <1>
+  "xsdSequenceOrder": [
+    {
+      "efac:TenderLot": 16 // <2>
+    },
+    {
+      "cbc:ID": 1 // <3>
+    }
+  ]
+}
+----
+<1> The relative path from the lot result to the field comprises two elements.
+<2> `efac:TenderLot` has position `16` among the children of the lot result.
+<3> `cbc:ID` has position `1` among the children of `efac:TenderLot`.
+
+An attribute such as `@schemeName` on `cbc:ID` adds no element to the sequence.
+
+An XML node and a business entity answer different questions. For example, the lot reference
+above is physically inside the lot result. The lot it identifies is a child of the document
+element. The xref:fields:business-entities.adoc#references[entity metadata] connects them.

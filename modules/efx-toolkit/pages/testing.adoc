@@ -10,9 +10,8 @@ This page describes how to check this, with the material that the SDK and the to
 
 == Strategy: compare with the reference implementation
 
-The XPath script generator and the Schematron generator of the toolkit, and the XSLT markup generator of the Notice
-Viewer, are the reference. Test your generator by comparing its results with theirs, rather than by reading the code
-that it writes:
+Use the toolkit's XPath and Schematron generators and the Notice Viewer's XSLT markup generator
+as reference implementations. Compare what the generated code does when run on the same input.
 
 . Translate the same EFX with your generator and with the reference one.
 . Run both outputs on the same notices.
@@ -27,8 +26,8 @@ The SDK provides the EFX to translate and the notices to run it on:
 
 `view-templates`:: The template files of all notice subtypes.
 `validation`:: The rules files, by validation stage.
-`fields/fields.json`:: The single expressions of the field constraints, for example the conditions under which a
-field is mandatory.
+`fields/fwd/fields.json` in SDK 2 and `fields/fields.json` in SDK 1:: The EFX expressions in the field
+constraints, such as the conditions under which a field is mandatory.
 `examples/notices`:: Example notices. Notices whose names start with `INVALID_` are invalid on purpose. The notices
 `cn_24_FRA_comments.xml` and `can_24_FRA_comments.xml` are the most complete, with comments that name the business
 terms.
@@ -44,9 +43,15 @@ implementation gives:
   examples of the xref:efx:language-reference/index.adoc[EFX Language Reference] use the same fields.
 * `EfxExpressionEvaluationTest` evaluates the XPath of expressions with Saxon and checks the values. It shows what an
   expression means, for example how it is grouped and what an index selects.
-* `SdkCorpusTranslationTest` translates all the view templates and rules of the SDK, and writes the outputs, so
-  that you can compare two builds file by file. It runs only when you ask for it:
-  `mvn test -Dgroups=corpus -DexcludedGroups=`.
+* `SdkBusinessEntityResolverTest` checks how references select occurrences, including the distinction between
+  reading a stored identifier and following a reference. `MapBackedEntityResolutionTest` exercises a
+  resolver with its own data and paths.
+* `ReferenceRewriteGrammarTest` checks rewriting. `EfxComputeDependencyExtractorTest` and
+  `EfxValidationDependencyExtractorTest` cover the two forms of dependency extraction.
+* `SdkCorpusTranslationTest` translates the SDK view templates and rules. For each template it also
+  rewrites the references in both directions and checks that the generated output stays the same
+  with the test markup generator. It writes the results under `target/corpus/output`.
+  Run the optional tests with `mvn test -Dgroups=corpus -DexcludedGroups=`.
 * `SymbolResolverContractTest` is an abstract test of the behaviour that a symbol resolver must have. Extend it to
   test a symbol resolver of your own.
 
@@ -68,6 +73,23 @@ attribute fields.
 Repeatable and multilingual fields::
 A reference to a repeatable field gives a sequence, and a multilingual field gives one text for each language.
 Check that your sequences behave as those of XPath, for example in `count` and `in`.
+
+Entity references::
+Compare field and entity notation in the same context. Test a reference whose target is missing,
+two source identifiers that lead to the same target, and two different occurrences with equal
+values. Include an organisation acting in several roles. Check that the selected occurrence
+remains the same after xref:efx-toolkit:rewriting-references.adoc[rewriting the reference].
+
+Structural metadata::
+If your resolver supplies xref:efx-toolkit:using-symbol-resolver.adoc#sequence-order[sequence positions],
+test fields that share a repeating intermediate container. Check two nodes that share a position
+but select different elements, and a field together with its attribute. Omit a position on one
+branch to verify that the rewriter preserves the original selection.
+
+Dependencies::
+Compare the identifiers obtained before and after a rewrite. Check that reading a stored
+identifier leaves out the target field and that following the reference includes it. Include a
+paired date and time and a field with a withholding condition.
 
 Template output structure::
 The nesting of lines, outline numbers, headings and navigation ids (see

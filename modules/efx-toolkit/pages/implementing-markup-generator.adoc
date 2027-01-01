@@ -154,8 +154,9 @@ Declares a user-defined function. The parameters come in the order of their decl
 type. The type that the function gives is the data type of the expression.
 
 `renderDictionaryDeclaration(String name, PathExpression match, StringExpression key)`::
-Declares a dictionary: an index of the occurrences that `match` selects, by the key that `key` computes from each
-of them.
+Indexes the field occurrences selected by `match` using the text that `key` computes for each one.
+A lookup returns all matching occurrences in document order. If several references select the same
+occurrence, index it once. Distinct occurrences with the same value each need an entry.
 
 == Content
 
@@ -182,7 +183,7 @@ label has a singular and a plural form: choose the form that fits the quantity.
 
 `renderLabelFromExpression(Expression expression, TranslatorContext translatorContext)`::
 `renderLabelFromExpression(Expression expression, NumericExpression quantity, TranslatorContext translatorContext)`::
-Renders a label whose key is the value of an expression, such as `+#{$value}+` for a code. The expression can give
+Renders a label whose key is the value of an expression, such as `+#{{BT-00-Code}}+` for a code. The expression can give
 several keys.
 
 `renderHyperlink(Markup label, StringExpression url, TranslatorContext translatorContext)`::
@@ -195,7 +196,7 @@ Renders a line break, such as `<br/>` in HTML.
 `renderWithholdableField(Markup value, FieldPrivacy privacy, TranslatorContext translatorContext)`::
 Renders a field that can be withheld from publication, where a block displays its value: an expression block such as
 `+${BT-00-Text}+`, `+${BT-00-Text[BT-00-Code == 'x']}+`, `+${BT-00-Text-Multilingual:preferredLanguageText}+` or
-`$value`, or a label block that displays the label of its value, such as `#value` or `+#{BT-00-Code}+`. `value` is the
+`$value`, or a label block that displays the label of its value, such as `#value` or `+#{{BT-00-Code}}+`. `value` is the
 markup already rendered for the value, with its unit if it has one, or the label of the value. `privacy`, a
 `FieldPrivacy` from the package `eu.europa.ted.efx.model.templates`, holds, as expressions, what each privacy property
 of the field gives where the block displays the field: `wasWithheld()`, `isWithheld()`, `isMasked()`, `isDisclosed()`,
@@ -219,6 +220,25 @@ The `TranslatorContext` shows which section the translator is translating: `getC
 `NAVIGATION` or `HEADER` in those sections, and `DEFAULT` in the main section and in the callable templates. The
 translator translates a callable template once, and the template is displayed wherever it is invoked. So the current
 section does not show in which sections its lines will be displayed.
+
+=== Resolving label keys
+
+When a label names a field, node or indicator explicitly, the translator resolves a directly
+written identifier before calling the markup generator. A relative property name is resolved in the
+context of the template line. An explicit `node` requires a node. Both `field` and `indicator` require
+a field, and `indicator` also requires the indicator data type.
+
+[example]
+====
+In a `Tender` context, `+#{field|name|.value}+` and `+#{name|.value}+` identify
+`BT-720-Tender`. Both supply the field name label. In `+#{code|name|currency.EUR}+`
+the dot is part of the code identifier.
+====
+
+For other asset types, the translator passes the literal ID through as one token, including
+punctuation such as dots and hyphens. To supply an ID with spaces or delimiters, use an expression
+block in the full label. When an expression supplies a part or the whole key, the generated code
+obtains the computed text when the template runs.
 
 == Fragments
 
@@ -279,8 +299,10 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaratio
 `Argument` is a `Parameter` with a value, `getValue()`: the translated expression that computes it. Compute the
 values inside the loop, because they can depend on the occurrence.
 
-A line without a context declaration at the top of a callable template is displayed in the context in which the
-template is invoked, so the translator does not put its call in a loop.
+For an ordinary template line, omitting the context selects the root, including on a nested
+line. Use `WITH this` to keep the current occurrence. A line at the top of a callable template
+without a context declaration is displayed where the template is invoked. The translator
+therefore emits no context loop for that line.
 
 === renderFragmentInvocation
 
@@ -426,8 +448,10 @@ xref:efx:language-reference/templates/sections.adoc#tpl-navigation-section[Navig
 in the summary section is neither.
 
 The suffix comes from the occurrence for which the line is displayed. So a navigation entry finds its heading only
-when both are displayed for the same occurrence. The translator checks that a heading of the main section has the
-address of each navigation entry, but it cannot check that the occurrence is the same.
+when both are displayed for the same occurrence. `TemplateNavigationValidator` checks
+that each navigation address has a corresponding heading in the main section. It also checks
+for recursive invocations and conflicting heading addresses along the same display path.
+Only at run time can the application establish which occurrences a notice contains.
 
 == composeNoticeHeader
 
@@ -480,9 +504,9 @@ where and how to display each of them.
 
 == Deprecated methods
 
-The interface keeps older forms of several methods, marked `@Deprecated(forRemoval = true)`. They have default
-implementations, and the translator does not call them. Do not override them: they will disappear before version
-2.0.0. They include the forms of `composeFragmentDefinition` without a `FragmentOutline`, the form of
+Use the current signatures for new implementations. The interface keeps older forms of several
+methods with default implementations, marked `@Deprecated(forRemoval = true)`.
+They include the forms of `composeFragmentDefinition` without a `FragmentOutline`, the form of
 `renderFragmentInvocation` without an `OutlineOffset`, the forms of the render methods without a
 `TranslatorContext`, the forms of `composeOutputFile` without a `header`, and the forms of `renderVariableExpression`
 without a `fieldType`.

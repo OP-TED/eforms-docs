@@ -1,0 +1,219 @@
+= Business entities in EFX
+:page-toclevels: 1
+
+An expression can refer to the lots of a notice, the title of each lot or the lot to which
+a particular result refers. In each case you can name the subject of the expression and
+the information you want about it.
+
+The xref:fields:business-entity-model.adoc[business entity model] explains these relationships
+using the example of a municipality buying school equipment. We use the same example here.
+The first lot, `LOT-0001`, is for school furniture. The second, `LOT-0002`, is for laboratory
+equipment. The first result, `RES-0001`, concerns the second lot.
+
+[[data-entity]]
+== From the notice to a property
+
+In xref:efx:language-reference/expressions/entity-notation.adoc[entity notation], `notice`
+refers to the whole notice. A dot introduces the name of a property. For example, `notice.lots`
+selects the lots in the notice.
+
+If a property gives you an entity, you can continue by naming one of its properties.
+In `notice.lots.identifier`, the first step selects the lots and the second reads the
+identifier of each lot. If you want the title instead, you first need the procurement
+scope of each lot. The title is a property of that scope.
+
+Read the following examples from left to right. `WITH` sets the starting point for the
+expression. `COMPUTE` gives the value of the expression that follows it.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice COMPUTE notice.lots.identifier
+----
+The two identifiers, `LOT-0001` and `LOT-0002`, in the order of the lots in the notice.
+
+[source,efx]
+----
+WITH notice COMPUTE notice.lots.procurementScope.title
+----
+The titles “School furniture” and “Laboratory equipment”, assuming one language in this notice.
+
+[source,efx]
+----
+WITH notice COMPUTE count(notice.lots)
+----
+The number of lot instances. In our example the result is `2`.
+
+*See also:* xref:fields:business-entity-model.adoc#entity-properties[Properties],
+xref:efx:language-reference/expressions/references.adoc#expr-reference[Reference to notice data]
+
+[[data-entity-property]]
+== Reading a property in context
+
+When an expression starts at a particular lot, that lot is its
+xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[context].
+A leading dot means that the first property belongs to the current occurrence.
+For example, `.identifier` in the context of a lot gives the identifier of just that lot.
+
+`WITH notice.lots` selects both lots in this example. EFX evaluates the expression
+first for the lot for school furniture and then for the lot for laboratory equipment.
+To select just the second lot, write `+WITH notice.lots[at 2]+`.
+
+The context also determines which property a name denotes. Both a lot and a lot result
+have an `identifier` property. In the context of a result, `.identifier` identifies the result.
+To reach the lot, you need to follow the result's reference to it.
+
+The path `notice.result` selects the outcome of the procedure. From there, `lotResults`
+selects the individual lot results. In the examples below, the first value comes from
+the first lot result.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice.lots COMPUTE .identifier
+----
+The two values are `LOT-0001` and `LOT-0002`.
+
+[source,efx]
+----
+WITH notice.lots COMPUTE .procurementScope.title
+----
+With one title per lot the values are “School furniture” and “Laboratory equipment”.
+
+[source,efx]
+----
+WITH notice.result.lotResults COMPUTE .identifier
+----
+For the first lot result the answer is `RES-0001`.
+
+*See also:* xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-context[Current occurrence]
+
+[[data-referential-composition]]
+== Following a reference
+
+The first result has two identifiers of interest. Its own `identifier` is `RES-0001`.
+Its `lotReference` holds `LOT-0002`, the identifier of the lot it concerns. This is the
+example of xref:fields:business-entity-model.adoc#referential-composition[referential composition]
+in the business entity model.
+
+You can read the identifier recorded on the result with `:identifier`. You can also follow
+the reference to the lot and continue the path from there. A dot before the next property
+means that the property belongs to the lot.
+
+This distinction matters even when both expressions give the same value. If the result
+identifies a lot missing from the notice, the stored identifier is still available.
+Following the reference then gives no lot.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice.result.lotResults COMPUTE .lotReference:identifier
+----
+The lot identifier recorded on the first result is `LOT-0002`.
+
+[source,efx]
+----
+WITH notice.result.lotResults COMPUTE .lotReference.identifier
+----
+The identifier read from the lot itself is also `LOT-0002`.
+
+[source,efx]
+----
+WITH notice.result.lotResults COMPUTE .lotReference.procurementScope.title
+----
+For the first result the answer is “Laboratory equipment”, the title of the second lot.
+
+*See also:* xref:efx:language-reference/expressions/entity-notation.adoc#expr-stored-identifier[Stored identifier],
+xref:efx:language-reference/expressions/references.adoc#expr-navigation[Navigation in field notation]
+
+[[data-polymorphic-composition]]
+== Reading an inherited property
+
+The municipality is described in the notice as an organisation and as a buyer. Its name
+is recorded on the organisation and its legal type on the buyer. From the buyer we can
+read both properties. You write the name of an
+xref:fields:business-entity-model.adoc#type-inheritance[inherited property] in the same way
+as the name of a property defined directly on the buyer.
+
+For the legal type, EFX reads the information recorded on the buyer. For the name, EFX
+follows the reference to the organisation automatically. This is how
+xref:fields:business-entity-model.adoc#polymorphic-composition[polymorphic composition]
+affects the value of a reference.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice.buyers COMPUTE .buyerLegalType
+----
+The code `la` for a local authority.
+
+[source,efx]
+----
+WITH notice.buyers COMPUTE .name
+----
+The name recorded for the organisation, “Municipality of Riverton”.
+
+[source,efx]
+----
+WITH notice.buyers COMPUTE this:identifier
+----
+The organisation identifier held by the buyer, `ORG-0001`. Here `this` means the current buyer.
+
+*See also:*
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-reference-property[Reference to another entity]
+
+[[data-anchor]]
+== Starting with a type name
+
+When a type has a single location in the notice, the node at that location is called
+its _anchor_. You can then start a reference with the type name. For example, `Lot` starts with an
+upper-case letter and names a type. In `notice.lots`, `lots` starts with a lower-case letter
+and names a property of the notice.
+
+A type name selects occurrences relative to the current context. Starting at the notice,
+`Lot` selects all its lots. Starting at one lot, `Lot` selects that lot. The path `notice.lots`
+always starts at the notice.
+
+Some types have no anchor. An address of type `CompanyAddress` can belong to an organisation
+or to one of its touchpoints. To select the address, specify whose address you want.
+
+Several types can also share an anchor. For example, `Organisation` and `BuyerOrganisation`
+use the same node. The second name selects only the organisations that act as buyers.
+
+In the examples, `SELECT` gives the occurrences themselves. A condition in square brackets
+keeps only the occurrences for which that condition is true.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice SELECT Lot
+----
+Selects the lots themselves. From the notice, `WITH notice SELECT notice.lots` gives the same selection.
+
+[source,efx]
+----
+WITH Lot COMPUTE .procurementScope.title
+----
+Reads the title from the procurement scope of the current lot.
+
+[source,efx]
+----
+WITH notice SELECT Buyer.address
+----
+Selects the addresses of the buyers.
+
+[source,efx]
+----
+WITH notice COMPUTE count(BuyerOrganisation[.isGroupLead])
+----
+The condition `.isGroupLead` keeps the buyer organisations that lead a group. The result
+is the number of such organisations.
+
+*See also:* xref:efx:language-reference/expressions/entity-notation.adoc#expr-entity-name[Entity name],
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[Type filter],
+xref:efx:language-reference/foundations/context.adoc[Context]

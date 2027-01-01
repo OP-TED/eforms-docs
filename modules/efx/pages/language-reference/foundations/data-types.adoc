@@ -40,7 +40,7 @@ A code field and a text field both have text values.
 
 [source,efx]
 ----
-WITH ND-Root COMPUTE count(BT-00-Text-Multilingual[BT-00-Text-Multilingual/@languageID == 'FRA']) > 0
+WITH ND-Root COMPUTE count(BT-00-Text-Multilingual[BT-00-Text-Multilingual@languageID == 'FRA']) > 0
 ----
 True when the multilingual field has a French text value.
 
@@ -253,6 +253,12 @@ In EFX-1, this type was called `measure`, and the functions `add-duration` and `
 
 A sequence is an ordered series of zero or more values of the same data type.
 
+.Grammar
+[source,antlr]
+----
+sequenceType: primitiveType '*';
+----
+
 .Syntax
 ----
 <type>*
@@ -315,6 +321,12 @@ EFX-1 wrote sequences in parentheses, `+('a', 'b')+`, and had no sequence types 
 The type `context` is the type of the variables that hold a place in the notice, one occurrence of a field or a node,
 instead of a value.
 
+.Grammar
+[source,antlr]
+----
+contextVariable: Context ':' '$' Identifier (In | '=') qualifiedReference;
+----
+
 .Syntax
 ----
 context:$<name> in <field-or-node-reference>
@@ -329,9 +341,9 @@ occurrence in turn: `for context:$node in ND-RepeatableNode return …`. In the 
 a rule-set, with `=`, it gives a name to that context: `WITH context:$node = ND-RepeatableNode` (see
 xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[Context variable]).
 
-You then use the variable with `::`, to read a field from the place that it holds: `$node::BT-21-Number`. A context
-variable that holds a field can also be used as a value: it gives the value of the field in that place. A context
-variable that holds a node has no value.
+Use the variable as the start of a reference. `$node::BT-21-Number` reads a field in field notation,
+and `$lot.identifier` reads a property in entity notation. A context variable that holds a field also
+gives the value of that field. A node has no value of its own.
 
 There is no sequence of contexts (`+context*+`), and you cannot use `context` as the type of a parameter, a function
 or a variable declared with `LET`.
@@ -380,8 +392,9 @@ property `:dateTime`.
 | `duration` | duration | A number and a unit (`DAY`, `WEEK`, `MONTH` or `YEAR`), read together as one duration.
 |===
 
-The SDK defines the field types in its metadata (`fields/fwd/data-types.json`). You can combine fields whose types
-give the same EFX data type: you can add an amount to an integer, and compare a code with a text value.
+You can combine values of fields whose types give the same EFX data type. For example, you can add an
+amount to an integer and compare a code with a text value. For the definitions used in eForms, see
+xref:fields:index.adoc#data-types[Field data types].
 
 *Examples*
 

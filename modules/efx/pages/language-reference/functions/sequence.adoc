@@ -41,6 +41,12 @@ letters are different. They compare numbers by value, so `2` and `2.0` are equal
 
 Returns the number of values in a sequence, or the number of occurrences of a node.
 
+.Grammar
+[source,antlr]
+----
+countFunction: CountFunction '(' expression ')';
+----
+
 .Syntax
 ----
 count(<sequence>) → number
@@ -89,6 +95,12 @@ xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length]
 
 Returns the number of values in a sequence that repeat an earlier value.
 
+.Grammar
+[source,antlr]
+----
+countDuplicatesFunction: CountDuplicatesFunction '(' expression ')';
+----
+
 .Syntax
 ----
 count-duplicates(<sequence>) → number
@@ -123,6 +135,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-duplicates[Duplicate
 == distinct-values
 
 Returns the values of a sequence without duplicates.
+
+.Grammar
+[source,antlr]
+----
+distinctValuesFunction: DistinctValuesFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -162,6 +180,12 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration 
 
 Returns the values that occur more than once in a sequence.
 
+.Grammar
+[source,antlr]
+----
+getDuplicatesFunction: GetDuplicatesFunction '(' expression ')';
+----
+
 .Syntax
 ----
 get-duplicates(<sequence>) → sequence
@@ -197,6 +221,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-duplicates[Duplicate
 == value-union
 
 Returns the values that occur in either of two sequences.
+
+.Grammar
+[source,antlr]
+----
+valueUnionFunction: ValueUnionFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -234,6 +264,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-distinct-values[distinct-
 == value-intersect
 
 Returns the values that occur in both of two sequences.
+
+.Grammar
+[source,antlr]
+----
+valueIntersectFunction: ValueIntersectFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -279,6 +315,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-membership[Membershi
 
 Returns the values of a sequence that do not occur in another sequence.
 
+.Grammar
+[source,antlr]
+----
+valueExceptFunction: ValueExceptFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 value-except(<sequence-1>, <sequence-2>) → sequence
@@ -316,6 +358,12 @@ xref:efx:language-reference/functions/indicator.adoc#fn-sequence-equal[sequence-
 == sort
 
 Returns the values of a sequence in ascending order.
+
+.Grammar
+[source,antlr]
+----
+sortFunction: SortFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -369,6 +417,12 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]
 
 Returns the values of a sequence in reverse order.
 
+.Grammar
+[source,antlr]
+----
+reverseFunction: ReverseFunction '(' expression ')';
+----
+
 .Syntax
 ----
 reverse(<sequence>) → sequence
@@ -400,6 +454,12 @@ New in EFX-2.
 == subsequence
 
 Returns a part of a sequence, given its starting position and, optionally, its length.
+
+.Grammar
+[source,antlr]
+----
+subsequenceFunction: SubsequenceFunction '(' expression ',' expression (',' expression)? ')';
+----
 
 .Syntax
 ----
@@ -440,6 +500,12 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]
 == index-of
 
 Returns the position of the first occurrence of a value in a sequence.
+
+.Grammar
+[source,antlr]
+----
+indexOfFunction: IndexOfFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -485,6 +551,12 @@ xref:efx:language-reference/functions/text.adoc#fn-index-of-substring[index-of-s
 == split
 
 Splits a text value into a sequence of text values at each occurrence of a delimiter.
+
+.Grammar
+[source,antlr]
+----
+splitFunction: SplitFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----

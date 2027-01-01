@@ -45,7 +45,7 @@ several categories, its entry is in one of them, and the others mention it.
 |===
 
 You can use the functions of the last category in template files only. You can use all the other functions
-everywhere: in single expressions, in template files and in rules files.
+in expressions used on their own, in template files and in rules files.
 
 You write many tests and calculations with operators rather than functions, for example `is present`, `in`, `like`,
 `{plus}` and `==` (see xref:efx:language-reference/expressions/operators.adoc[Operators]). For the patterns that
@@ -55,18 +55,22 @@ xref:efx:language-reference/expressions/regular-expressions.adoc[Regular express
 [[fn-how-entries-are-presented]]
 == How entries are presented
 
-Each function has one entry. The anchor of the entry is `fn-` followed by the name of the function. An entry gives:
+Each entry describes one function. It gives the purpose of the function, the
+xref:efx:language-reference/index.adoc#intro-notation[grammar] of the call, its syntax and its parameters.
+The description, restrictions and examples follow. The entry also lists related entries and explains
+any differences from EFX-1.
 
-* the purpose of the function;
-* its syntax and its parameters;
-* a description of what it does;
-* its restrictions;
-* examples;
-* the differences from EFX-1;
-* related entries.
+The grammar shows where the arguments occur and which of them you can omit. In the grammar of
+xref:efx:language-reference/functions/text.adoc#fn-substring[`substring`], for example,
+the question mark applies to the comma and the expression that supplies the length.
 
-The syntax shows each form of the function on its own line, as a signature, that is, the name of the function, its
-parameters and the type of its result:
+[source,antlr]
+----
+substringFunction: SubstringFunction '(' expression ',' expression (',' expression)? ')';
+----
+
+The syntax gives a signature for each form of the function. Each signature shows the name,
+the parameters and the type of the result.
 
 ----
 substring(<text>, <start>) → text

@@ -19,6 +19,12 @@ indicator, has its entry with the conversion functions.
 
 Negates an indicator.
 
+.Grammar
+[source,antlr]
+----
+notFunction: Not '(' expression ')';
+----
+
 .Syntax
 ----
 not(<condition>) → indicator
@@ -59,6 +65,12 @@ not(BT-00-StartDate < BT-00-EndDate and BT-00-Number > 0)
 
 Tests whether a text value contains another text value.
 
+.Grammar
+[source,antlr]
+----
+containsFunction: ContainsFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 contains(<text>, <substring>) → indicator
@@ -94,6 +106,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-pattern-matching[Pat
 
 Tests whether a text value begins with another text value.
 
+.Grammar
+[source,antlr]
+----
+startsWithFunction: StartsWithFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 starts-with(<text>, <prefix>) → indicator
@@ -125,6 +143,12 @@ xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
 
 Tests whether a text value ends with another text value.
 
+.Grammar
+[source,antlr]
+----
+endsWithFunction: EndsWithFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 ends-with(<text>, <suffix>) → indicator
@@ -155,6 +179,12 @@ xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
 == empty
 
 Tests whether a text value has no characters.
+
+.Grammar
+[source,antlr]
+----
+emptyFunction: Empty '(' expression ')';
+----
 
 .Syntax
 ----
@@ -202,6 +232,12 @@ xref:efx:language-reference/functions/text.adoc#fn-string-length[string-length]
 == sequence-equal
 
 Tests whether two sequences contain the same values, in any order.
+
+.Grammar
+[source,antlr]
+----
+sequenceEqualFunction: SequenceEqualFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----

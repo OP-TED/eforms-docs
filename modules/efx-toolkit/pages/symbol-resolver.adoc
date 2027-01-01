@@ -1,314 +1,274 @@
 = Symbol resolver architecture
 
-== Overview
+An EFX reference can identify the same information in several ways. The translator must establish
+which field or node the author means, which occurrences to select and how to reach them from the
+current context. The first question concerns the SDK definitions. The other two also depend on
+where the reference occurs in the EFX source.
 
-During the translation of EFX, the interface `SymbolResolver` gives information about what the parts of the eForms
-SDK mean. The parser handles the syntax, and the `CallStack` manages the names declared in EFX, such as variables and
-functions. The `SymbolResolver` gives the meaning of the fixed names of the SDK: fields, nodes and codelists.
+This page explains how the EFX 2 translators, rewriter and dependency extractors use the same
+definitions. For the methods that an application implements, see
+xref:efx-toolkit:using-symbol-resolver.adoc[Using the symbol resolver].
 
-This page explains the role of the `SymbolResolver`, the design of its interface, and the patterns on which it rests.
+== Names defined by the SDK and names declared in EFX
 
-== The symbol resolution problem
+The `SymbolResolver` supplies definitions for names in the SDK. It knows, for example, which
+node represents a lot and which field holds its identifier. The `CallStack` keeps track of
+declarations in the EFX source, including variables and functions. A context variable connects
+the two. Its name belongs to an EFX scope and its value is an occurrence of a field or node.
 
-EFX expressions contain references to eForms entities:
+For a reference in field notation, `getDataElement` identifies a field or node by its SDK
+identifier. For a reference in entity notation, the translator also needs the business entity
+model. A property name alone can be insufficient even if its declaring entity is known.
+The composition determines which field or node supplies the property at the selected path.
 
-----
-BT-00-Text                    // Field reference
-ND-Lot                        // Node reference
-[...notice-type]              // Codelist reference
-----
+== From an EFX reference to a field or node
 
-These are *symbols*: names for which the translator must find the information that they stand for:
+The grammar identifies the parts of a reference. The following classes in
+`eu.europa.ted.efx.references` give those parts their meaning.
 
-* the XPath that locates `BT-00-Text` in the XML;
-* its data type;
-* whether it is repeatable;
-* its parent node.
+`EfxReferenceResolver`::
+Resolves references in field and entity notation. It finds the starting point from the enclosing
+`WITH` clause, predicate, context variable or template line. During translation it uses the active contexts.
+When rewriting or extracting dependencies it can find the relevant declarations in the parse tree.
 
-This information is in the metadata of the eForms SDK, not in the EFX grammar. The `SymbolResolver` reads it for the translator.
+`BusinessEntityResolver`::
+Uses the `SymbolResolver` to follow the properties from that starting point. It checks which
+entity supplies each property, whether a reference must be followed and which fields and nodes
+are involved. It also finds alternative ways of naming a selection when rewriting EFX.
 
-== Static and dynamic symbols
-
-EFX has two kinds of symbols, which the translator looks up in different ways:
+[example]
+====
+In `WITH Lot SELECT .identifier` the context is a lot. In `WITH Part SELECT .identifier` it is a
+part. Resolving the two paths against the SDK gives two different fields.
 
 [cols="1,2,2"]
 |===
-|Kind |Examples |Looked up by
+| Context | Path in the composition | Field
 
-|Static symbols
-|Fields (`BT-00-Text`), nodes (`ND-Lot`), codelists (`notice-type`)
-|`SymbolResolver`, in the SDK metadata
-
-|Dynamic symbols
-|Variables (`$x`), functions (`?my-function`), templates (`my-template`)
-|`CallStack`, according to the scope
+| `Lot` | `notice.lots.identifier` | `BT-137-Lot`
+| `Part` | `notice.parts.identifier` | `BT-137-Part`
 |===
+====
 
-The SDK defines the static symbols, and they never change during the translation. The EFX code declares the dynamic
-symbols, which follow the rules of scope.
+The translator can use the resulting paths to generate code. The rewriter can express the same
+selection in another notation. The dependency extractors can record the identifiers involved
+without generating code.
 
-The `SymbolResolver` handles only static symbols. Its name says what it does: it resolves the symbols of the SDK,
-that is, it finds their metadata. The `CallStack` finds variables and functions.
+=== How the toolkit represents a reference
 
-== The SymbolResolver interface
+The classes in `eu.europa.ted.efx.model.references` describe three related concepts.
 
-The interface provides several groups of operations:
+`PropertyPath`::
+An absolute path in the SDK composition. Its string form starts at `notice`. Its list form
+contains only the property names below the root, as expected by the Core Library's
+`getNoticeProperty` method. The empty list represents the root in `PropertyPath`.
+The Core Library gives you the root definition through `getNotice()`.
 
-=== Path resolution
+`EntityReference`::
+The context and the names of the steps in an entity reference. An author can name an entity
+directly or start at the current occurrence. Resolving a reference requires knowing which
+context the author used.
 
-Its main task is to find the paths that lead to the data of a symbol in the notice:
+`FieldReference`::
+The context and target expressed as lists of `SymbolResolver.DataElement` objects. A reference
+can involve several data elements because the application may need to follow an identifier
+before reading the requested value.
 
-[source,java]
-----
-// Absolute paths from the document root
-PathExpression getAbsolutePathOfField(String fieldId);
-PathExpression getAbsolutePathOfNode(String nodeId);
+== Following an identifier
 
-// Relative paths from a context
-PathExpression getRelativePathOfField(String fieldId, String contextId);
-PathExpression getRelativePathOfNode(String nodeId, String contextId);
-----
+The SDK model describes the source and the possible targets separately.
+`getDataElementOfEntityProperty` identifies the source field for a reference.
+`getLookupNodeOfEntityProperty` identifies the target node when the composition specifies one.
+`getIdentifierFieldOfTargetEntity` takes the target entity's SDK identifier and returns the ID of
+the field to compare on each candidate. The translator determines which candidates to consider
+in the current context. Reading the stored identifier alone requires no target lookup.
 
-It returns the paths as `PathExpression` objects, which hold a text with its type. The syntax of the path, such as
-XPath or JSONPath, depends on the implementation.
+[example]
+====
+A lot result can identify a lot described elsewhere in the notice. The two EFX expressions below
+read from different occurrences.
 
-=== Type information
+[cols="2,2,2"]
+|===
+| In the context of `LotResult` | Field notation | Information read
 
-With the types of fields, the translator writes code with the right types:
+| `.lotReference:identifier`
+| `BT-13713-LotResult`
+| The identifier recorded in the result, even if the lot is missing.
 
-[source,java]
-----
-String getTypeOfField(String fieldId);           // e.g., "text", "code", "number"
-String getRootCodelistOfField(String fieldId);   // For code-type fields
-----
+| `.lotReference.identifier`
+| `BT-13713-LotResult -> BT-137-Lot`
+| The identifier on the matching lot. If the lot is missing, there is no value.
+|===
+====
 
-=== Hierarchy
+To generate a lookup, the translator needs paths from the stored reference field to the
+container of the target instances, and from that container to the target node. The
+container can be a repeated part of a notice. Searching all instances of the target entity
+in the document could then select an instance belonging to a different container.
 
-The SDK defines a hierarchy of nodes and fields:
+[example]
+====
+The same organisation can be a tenderer in several tendering parties. For
+`SubContractor.mainContractors.isLeader` the relevant tenderers belong to the subcontractor's
+own tendering party.
 
-[source,java]
-----
-String getParentNodeOfField(String fieldId);
-String getRootNodeId();
-PathExpression getRootPath();
-----
+[cols="2,2"]
+|===
+| Starting point | Selection
 
-=== Repeatability analysis
+| Main contractor reference field `OPT-301-Tenderer-MainCont`
+| The containing tendering party, `ND-TenderingParty`.
 
-An important question is whether a field or node gives one value or several:
+| That tendering party
+| Its tenderers, `ND-Tenderer`.
 
-[source,java]
-----
-boolean isFieldRepeatableFromContext(String fieldId, String contextNodeId);
-boolean isNodeRepeatableFromContext(String nodeId, String contextNodeId);
-----
+| Each tenderer
+| The organisation identifier in `OPT-300-Tenderer`. Compare it with the stored reference
+before reading the leader indicator.
+|===
+====
 
-Repeatability *depends on the context*. A field that has one value in its parent node can give several values when
-the translator reads it from a higher context, because a node between them repeats.
+Several source references can select the same target. The generated selection must return each
+target occurrence once, in document order. Two distinct occurrences with equal values remain
+distinct. See xref:efx-toolkit:implementing-script-generator.adoc#_path_and_field_references[Path and field references].
 
-The path methods use repeatability too. They return the path as an object of a class that matches the type of the
-field and its repeatability from the context: a `StringPath` for a text field with one value, a
-`StringSequencePath` for a text field with several values, a `NodePath` or a `NodeSequencePath` for a node, and so
-on. The translator relies on this class for its type checks, so a symbol resolver of your own must return the right
-class.
+=== Filtering by identifier
 
-=== Codelists and notice subtypes
+For `[of …]` the translator evaluates the key in the enclosing context. It then filters
+the occurrences on the left of the brackets. For a node, the resolver supplies the field
+that identifies an instance. For an `id-ref` field, the translator compares the value
+of the field itself with the key. Each matching field occurrence remains available for
+further qualifiers and attribute access.
 
-For validation and for writing code, the resolver can list the codes of a codelist, and the notice subtypes of the
-SDK:
+[example]
+====
+`LotResult.lotReference:identifier[of 'LOT-0002']` and `BT-13713-LotResult[of 'LOT-0002']`
+select the same stored references. With two matching results, both expressions give two
+field occurrences. Reading them needs no lookup of the lot. To select the results themselves,
+write `LotResult[.lotReference:identifier == 'LOT-0002']`.
+====
 
-[source,java]
-----
-List<String> expandCodelist(String codelistId);
-List<SdkNoticeSubtype> getAllNoticeSubtypes();
-----
+See xref:efx:language-reference/expressions/entity-notation.adoc#expr-identity-lookup[Lookup by identifier].
 
-=== Attribute fields
+=== Choosing a target entity
 
-Some fields are XML attributes rather than XML elements:
+A reference field may identify instances of several entities. In this case the property type
+can give their common base entity and the lookup may have no single node. The translator
+uses `getReferencedEntityIdsOfField` to check which targets are possible. A type filter
+can then specify which one the author means. The translator asks for the matching field
+of that entity.
 
-[source,java]
-----
-boolean isAttributeField(String fieldId);
-String getAttributeNameFromAttributeField(String fieldId);
-PathExpression getAbsolutePathOfFieldWithoutTheAttribute(String fieldId);
-----
+[example]
+====
+`Tender.lotReference` can identify a lot or a group of lots. Its type names `Section`.
+`Tender.lotReference[is Lot].identifier` selects the identifier on a lot.
+`Tender.lotReference[is LotsGroup].identifier` selects the identifier on a group.
+====
 
-With these methods, the translator writes correct XPath for fields that are attributes.
+A change notice can refer to an entire section by a fixed identifier. In that case
+`getChangeIdentifierOfEntity` supplies the value to match. For example, `BUYER` selects all
+buyers. The translator checks for a fixed identifier first, even when individual instances
+also have an identifier field. A reference to a particular lot uses the lot's instance identifier.
+See xref:fields:business-entities.adoc#change-identification[Change identification].
 
-== Implementation: XPathSymbolResolver and SdkSymbolResolver
+=== Inheritance and the role of an organisation
 
-The toolkit splits the implementation into two classes:
+`SymbolResolver.getBaseEntity("Buyer")` returns the SDK identifier `"BuyerOrganisation"`.
+The SDK implementation obtains the immediate base entity from `SdkBusinessEntity.getBaseEntity()`
+in the Core Library and returns its identifier. To read an inherited value, the translator also needs to
+know which instance supplies it. In polymorphic composition the reserved property `+_self_+`
+provides that reference. It is part of the resolver's metadata. An EFX author names the
+inherited property directly.
+
+[example]
+====
+`Buyer.name` reads the name on the organisation acting as the buyer. The field
+`OPT-300-Procedure-Buyer` identifies the organisation. The translator follows that identifier
+to `ND-Organization` and reads `BT-500-Organization-Company` on the matching instance.
+====
+
+[#_implementation_xpathsymbolresolver_and_sdksymbolresolver]
+== Obtaining the metadata
+
+`XPathSymbolResolver` and `SdkSymbolResolver` are in `eu.europa.ted.eforms.sdk`.
 
 `XPathSymbolResolver`::
-An abstract class that holds all the logic: the paths, the types, the repeatability, the attribute fields and so on.
-It does not know where the metadata comes from. It reads the fields, nodes, codelists and data types through
-abstract methods: `fieldById`, `nodeById`, `codelistById`, `dataTypeById`, `allNodes` and `getAllNoticeSubtypes`.
+Implements the path calculations and the field, node, attribute, codelist and data type lookups
+for XML. A subclass supplies `fieldById`, `nodeById`, `codelistById`, `dataTypeById`, `allNodes`
+and `getAllNoticeSubtypes`. A subclass supporting entity notation also supplies the business
+entity lookups.
 
 `SdkSymbolResolver`::
-A subclass that reads the metadata from the files of an SDK on disk, with the repositories of the library
-`eforms-core-java`: the fields and nodes from `fields/fields.json`, the codelists from `codelists`, and the notice
-subtypes from `notice-types/notice-types.json`.
-
-[source,java]
-----
-@SdkComponent(versions = { "1", "2" }, componentType = SdkComponentType.SYMBOL_RESOLVER)
-public class SdkSymbolResolver extends XPathSymbolResolver {
-
-  protected SdkFieldRepository fieldById;
-  protected SdkNodeRepository nodeById;
-  protected Map<String, SdkCodelist> codelistById;
-  protected Map<String, SdkNoticeSubtype> noticeTypesById;
-  protected SdkDataTypeRepository dataTypeById;
-
-  // ...
-
-  @Override
-  protected SdkField fieldById(final String fieldId) {
-    return this.fieldById.get(fieldId);
-  }
-}
-----
-
-So, to read the metadata from another store, such as a database, extend `XPathSymbolResolver` and implement only
-these loading methods. The paths it gives are XPath paths. For another kind of path, such as JSON paths, implement
-`SymbolResolver` yourself.
-
-`XPathSymbolResolver` is not thread-safe: it completes the links between fields and nodes when it first needs them,
-and keeps some results in memory, without synchronisation. Keep each resolver in one thread, or synchronise the access
-to it.
-
-=== One resolver for each SDK version
-
-The `ComponentFactory` keeps one symbol resolver for each SDK version and qualifier in memory, so that it does not
-load the metadata again and again:
-
-[source,java]
-----
-public static synchronized SymbolResolver getSymbolResolver(final String sdkVersion, final String qualifier,
-    final Path sdkRootPath) throws InstantiationException {
-  VersionQualifier key = ComponentFactory.INSTANCE.new VersionQualifier(sdkVersion, qualifier);
-
-  // Check if already exists
-  SymbolResolver existing = instances.get(key);
-  if (existing != null) {
-    return existing;
-  }
-
-  // Create new instance (this can throw InstantiationException)
-  SymbolResolver newInstance = ComponentFactory.INSTANCE.getComponentImpl(sdkVersion,
-      SdkComponentType.SYMBOL_RESOLVER, qualifier, SymbolResolver.class, sdkVersion, sdkRootPath);
-
-  // Store and return
-  instances.put(key, newInstance);
-  return newInstance;
-}
-----
-
-This follows the *flyweight pattern*: all the translations that use the same SDK version share the same resolver.
-Because the resolver is not thread-safe, translations that share it must not run in parallel threads, unless you
-synchronise them.
+Uses the Core Library repositories, including the SDK 2 business entity repository. It converts
+the Core Library's property classes to the results specified by `SymbolResolver`. The interface
+therefore allows another implementation to answer the same questions from a different store.
 
 === Computing repeatability
 
-A field gives several values from a context in these cases:
+The type of a path depends on where evaluation starts. From a node context, a field can give
+several values if the field repeats, if it is multilingual, or if the path down to the field
+passes through a repeating node. The resolver walks from the field's parent towards the root
+until it reaches a node shared with the context's ancestry. The shared node already denotes a
+particular occurrence and does not contribute to repetition.
 
-. the field itself is repeatable;
-. the field is multilingual: it has one XML element for each language;
-. a repeatable node lies between the parent node of the field and the context. The context node itself does not
-  count, even if it repeats, because the translation is then inside one of its occurrences.
+From a field occurrence, the field itself and its named attributes are single-valued.
+For other fields, the resolver uses the containing node of the context field.
+The relative path carries this information in its Java class, for example `StringPath` or
+`StringSequencePath`. Qualifiers can further restrict a selection. See
+xref:efx-toolkit:type-resolution.adoc#_types_of_references[Types of references].
 
-When the context is the field itself, the field gives one value, even if it is repeatable or multilingual. From the
-context of another field, a field repeats as it does from the parent node of that field.
+[#selection-tree]
+== Preserving the selected occurrences
 
-== The component system
+A relative reference starts at a particular occurrence. Reading the same field from a higher
+node can include values from other occurrences. The translator must preserve the starting
+occurrence when selecting by identifier. The rewriter has the same obligation when it
+shortens a reference or moves a predicate.
 
-The EFX Toolkit uses a system of components to support several SDK versions. The annotation `@SdkComponent`
-registers each implementation with the major versions of the SDK that it supports, as `SdkSymbolResolver` does above
-with `versions = { "1", "2" }`. The `ComponentFactory` then finds the right implementation for the version in use:
+[example]
+====
+Two lots have submission deadlines at 09:00 and 14:30. From the date of the first deadline,
+the corresponding time is 09:00. Starting again at the notice root could select both times.
+The two fields share the submission deadline node within a particular lot.
+====
 
-----
-getSymbolResolver("1.10.0", sdkPath)  →  SdkSymbolResolver (matches "1")
-getSymbolResolver("2.0.0", sdkPath)   →  SdkSymbolResolver (matches "2")
-----
+`BusinessEntityResolver` builds an internal `DataElementTree` as it encounters fields and nodes.
+The tree records the declared parents and the field to which each attribute belongs.
+The xref:efx-toolkit:using-symbol-resolver.adoc#sequence-order[sequence of positions] supplied by
+the resolver also accounts for intermediate containers that have no SDK node.
 
-In this way, the toolkit supports several SDK versions at the same time. For the qualifier, which tells apart several
-implementations for the same version, see
-xref:efx-toolkit:wiring-and-running.adoc#_component_registration[Component registration].
+The tree keeps a separate identity for each field or node even when several definitions share a
+position. For example, lots, parts and groups of lots occupy the same position in the schema.
+The children of a lot belong to that lot alone.
 
-== Design patterns
+To check a route through an intermediate node, the Toolkit follows the parent links from
+both ends to their nearest common container. It can tell whether the proposed node lies on
+that route without inspecting the syntax of the target language. Going higher requires
+separate evidence that the branch below is unique. For a predicate, the Toolkit also checks
+which occurrence supplies the value used in the test.
 
-=== Abstract data type
+If the resolver cannot supply the necessary positions, the Toolkit keeps the original route.
+The result of xref:efx-toolkit:rewriting-references.adoc[rewriting a reference] can therefore
+retain a field identifier within an expression that otherwise uses entity notation.
 
-The interface `SymbolResolver` follows the pattern of an *abstract data type*. It defines operations, and hides how
-they work. The code that calls it works with field identifiers, and receives paths, types and indicators, never the
-data structures of the SDK.
+== Choosing a spelling for a reference
 
-Because of this:
+An SDK identifier can appear at several paths in the composition. The rewriter uses the inverse
+lookups to find candidates and checks them in the context in which the reference was written.
+For example, the name field of an organisation can supply the name of a buyer or of a tenderer.
+Its field identifier alone cannot tell the rewriter which role the author selected.
 
-* there can be several implementations: one that reads the SDK, one that stands in for it in tests, or one that reads
-  another store of data;
-* an implementation can change without any change to the code that calls it;
-* the interface states clearly what information is available.
+In `eu.europa.ted.efx.rewriter`, `ReferenceSpellingSelector` chooses how to write the reference
+in the requested notation. Its `Spelling` record holds the chosen text and the corresponding
+entity reference when known.
+`ScopedReferenceRewriter` takes account of the surrounding references and variables.
+`TemplateReferenceRewriter` uses the bindings of enclosing template lines to retain the selected
+occurrence. `SourceEdits` applies the replacements to the original source, using the line map
+to distinguish the file being rewritten from the files it includes.
 
-=== Separation of concerns
-
-The interface keeps clear limits between the tasks of the components:
-
-[cols="1,2"]
-|===
-|Task |Component
-
-|Reading the SDK metadata
-|`SymbolResolver`
-
-|Scope of variables and functions
-|`CallStack`
-
-|Syntax of the target language
-|`ScriptGenerator`
-
-|Context
-|`ContextStack`
-|===
-
-The `SymbolResolver` does not write code in the target language. It gives the information that other components use
-to write code.
-
-== Relationship to other components
-
-The `SymbolResolver` works with several components of the translator:
-
-ContextStack::
-Uses `getAbsolutePathOfField`, `getRelativePathOfField` and the same methods for nodes, to compute the paths of each
-new context.
-
-Expression visitor::
-Asks for the path of each field and node reference from the current context, which gives its type and
-repeatability. It also asks for the type of fields, their attributes, their privacy settings and the codes of
-codelists.
-
-The `ScriptGenerator` does not call the `SymbolResolver`. It receives the paths that the resolver gave, already typed,
-and turns them into code, for example with `contextualizePath`.
-
-== Example
-
-For the field reference `BT-00-Text`, read from the context `ND-Root`, the expression visitor asks the resolver for
-the path of the field from the context:
-
-[source,java]
-----
-PathExpression path = symbols.getRelativePathOfField("BT-00-Text", "ND-Root");
-// A StringPath if BT-00-Text has one value from ND-Root, a StringSequencePath otherwise
-----
-
-The class of the path carries the type and the number of values, so the visitor does not need to ask for them
-separately. It then passes the path to the script generator, for example to `composeFieldValueReference`, when it
-needs the value of the field.
-
-'''
-*See also:*
+== Further reading
 
 * xref:efx-toolkit:call-stack-architecture.adoc[Call stack architecture]
-* xref:efx-toolkit:type-resolution.adoc[Type system internals]
-* xref:efx:efx-grammar.adoc[EFX grammar]
+* xref:efx-toolkit:dependencies.adoc[Finding dependencies]
+* xref:efx:language-reference/expressions/entity-notation.adoc[Entity notation]

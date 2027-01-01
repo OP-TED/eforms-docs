@@ -11,31 +11,37 @@ a rules file into Schematron. Both translations use only these components, so yo
 
 == Adding the toolkit to your project
 
-The toolkit is published on Maven Central:
+Add this dependency to your `pom.xml`. Set `efx-toolkit.version` to the version of the Java library.
+The application will supply the SDK version separately when it calls the translator.
 
 [source,xml]
 ----
 <dependency>
   <groupId>eu.europa.ted.eforms</groupId>
   <artifactId>efx-toolkit-java</artifactId>
-  <version>2.0.0-alpha.10</version>
+  <version>${efx-toolkit.version}</version>
 </dependency>
 ----
 
-The 2.0.0 versions of the toolkit translate EFX-2. They are pre-releases until SDK 2 is released. Use the latest
-one. This guide describes the version in development, so a few methods can differ in the latest pre-release.
+Published versions are available from Maven Central. This guide describes the development version
+following `2.0.0-alpha.12`. To use the new methods before release, build the matching SDK 2 and
+xref:eforms-core:index.adoc[eForms Core Library] first, then build the toolkit. Use the versions
+specified in the toolkit's `pom.xml`. The examples below use `2.0.0-SNAPSHOT` of the toolkit.
 
 == Obtaining the SDK
 
-The toolkit reads the metadata of the fields, nodes and codelists from the files of the SDK. It expects a folder
-with one subfolder for each version, named after the version, such as `eforms-sdk/2.0.0`. You can extract the SDK
-into this folder yourself. You can also let the eForms Core Library, which the toolkit already uses, download it from
-Maven Central:
+The toolkit needs the metadata of the SDK version whose EFX you translate. In the examples, the
+version is `"2.0"` and the SDK root is `eforms-sdk`. Place the SDK files under `eforms-sdk/2.0`.
+For example, the fields file should be at `eforms-sdk/2.0/fields/fwd/fields.json`.
 
-[source,java]
-----
-SdkDownloader.downloadSdk(new SdkVersion("2.0.0"), Path.of("eforms-sdk"));
-----
+For a published SDK, you can also use the
+xref:eforms-core:sdk-files.adoc[Core Library downloader]. If you use an exact version including a patch
+number or a pre-release suffix, use that version both for the folder name and for the translator.
+The examples using entity notation require the three SDK 2 business entity files.
+
+The toolkit selects a translator for the major SDK version. Its parsers are built from the SDK grammars
+when the toolkit is compiled. Changing the SDK folder supplies new metadata. To use new syntax you also
+need a toolkit built with a grammar that recognises it.
 
 == Your first translation
 
@@ -103,28 +109,30 @@ public class FirstTranslation {
     Path sdkRoot = Path.of("eforms-sdk");
     TranslatorDependencyFactory factory = new ToolkitDependencyFactory(sdkRoot);
 
+    String version = "2.0";
+
     // An expression, translated to XPath
-    String xpath = EfxTranslator.translateExpression(factory, "2.0.0",
+    String xpath = EfxTranslator.translateExpression(factory, version,
         "WITH ND-Root COMPUTE BT-01-notice == 'other'");
     System.out.println(xpath);
 
     // A rules file, translated to Schematron
-    Map<String, String> files = EfxTranslator.translateRules(factory, "2.0.0",
-        sdkRoot.resolve("2.0.0/validation/stage-1a.efx"));
+    Map<String, String> files = EfxTranslator.translateRules(factory, version,
+        sdkRoot.resolve(version).resolve("validation/stage-1a.efx"));
     System.out.println(files.size() + " files");
   }
 }
 ----
 
-The program prints:
+With the SDK 2 files used for this example the program prints the XPath and the number of files generated.
 
 ----
-cbc:RegulatoryDomain/normalize-space(text()) = 'other'
+(/*) ! (cbc:RegulatoryDomain/normalize-space(text()) = 'other')
 103 files
 ----
 
 The XPath reads the legal basis of the notice, the field `BT-01-notice`, at its path in the XML. The translation of
-the rules file gives a map from file names to their content:
+the rules file gives a map from file names to their contents. The number of files depends on the rules in the SDK.
 
 * the Schematron pattern files, under `static/` and `dynamic/`;
 * in each of these folders, a `complete-validation.sch` that includes the pattern files;
@@ -132,9 +140,28 @@ the rules file gives a map from file names to their content:
 
 Write the files to disk, or keep them in memory for your validator.
 
-When an expression or a file has an error, the translator throws an exception with the line and the column, such as
-`line 1:21 Type mismatch. Operator '==' cannot take 'text' and 'number'. Its right operand must be 'text'.` for
-`WITH ND-Root COMPUTE BT-01-notice == 1`.
+With this error listener, a syntax or type error stops the translation and identifies the position
+in the source. For example, `WITH ND-Root COMPUTE BT-01-notice == 1` compares text with a number.
+The error identifies the comparison operator at line 1, column 21 and reports the expected type.
+
+== Translating an entity reference
+
+An EFX selector gives the path of a field or node. An expression can read its value. The translator
+resolves both in the context specified by `WITH`. For example, from a lot, the identifier is a child
+element. Add the following calls inside `main` to see how the two results differ.
+
+[source,java]
+----
+String path = EfxTranslator.translateExpression(factory, version, "WITH Lot SELECT .identifier");
+String value = EfxTranslator.translateExpression(factory, version, "WITH Lot COMPUTE .identifier");
+// path  = (/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot'])/(cbc:ID)
+// value = (/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']) ! (cbc:ID/normalize-space(text()))
+----
+
+Using `WITH ND-Lot SELECT BT-137-Lot` gives the same path. Evaluate each generated XPath once
+against the XML document, with the namespace prefixes bound to the namespaces of the notice.
+With two lots, the selector gives two elements and the calculation gives their two values.
+See xref:efx:language-reference/expressions/entity-notation.adoc[Entity notation].
 
 == Translating templates
 
@@ -146,15 +173,11 @@ of the https://github.com/OP-TED/eforms-notice-viewer[Notice Viewer] sample appl
 
 == Further reading
 
+* xref:efx-toolkit:rewriting-references.adoc[Rewriting references], to convert EFX between the two notations.
+* xref:efx-toolkit:dependencies.adoc[Finding dependencies], to determine which SDK definitions the EFX uses.
 * xref:efx-toolkit:which-translator.adoc[Choosing a translator], to choose the translators and components for
   your application.
 * xref:efx-toolkit:wiring-and-running.adoc[Assembling and running a translator], for the options, the reuse of
   translators and the output of each translator.
 * The Implementation guide, starting with xref:efx-toolkit:expression-model.adoc[The expression and markup model],
   to write generators of your own.
-
-'''
-*See also:*
-
-* xref:efx-toolkit:index.adoc[EFX Toolkit overview]
-* xref:efx-toolkit:which-translator.adoc[Choosing a translator]

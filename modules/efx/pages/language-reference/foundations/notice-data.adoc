@@ -1,26 +1,29 @@
 = Notice data
 :page-toclevels: 1
 
-EFX works on the data of one notice at a time. The eForms SDK describes this data as a tree of nodes and fields, and
-EFX names them by their identifiers, never by their place in the XML document. This page describes that tree: the
-notice, its fields and nodes, the attributes of fields, the repeatability that decides whether a reference gives one
-value or several, and codelists. The page
-xref:efx:language-reference/expressions/references.adoc[References] shows how you write nodes and fields in an
-expression.
+Suppose you want to check that every lot in a notice has a title. Counting the titles will not
+answer the question. One lot might have titles in two languages and another have none. You need
+to be able to pick out each lot and ask about its own titles. EFX lets you do this because it
+preserves the grouping of the data in the notice.
 
 [[data-notice]]
 == Notice
 
-A notice is the document that EFX expressions, templates and rules work on.
+A _notice_ is the document that an expression, template or rule reads. An expression reads one
+notice at a time. In eForms, the notice subtype determines which information the notice can contain.
 
-An eForms notice is an XML document that follows the eForms schemas. Its notice subtype, such as `16` or `E3`, decides
-which fields it can contain. The SDK describes the content of notices in its field metadata (folder `fields`): the
-nodes that give a notice its structure, the fields that hold its data, and their properties.
+EFX describes the information in a notice as a tree. A _field_ holds a value. A _node_ groups
+fields and other nodes. We call both fields and nodes _data elements_. The _root_ is the node that
+represents the entire notice. In eForms, its identifier is `ND-Root`.
 
-An EFX expression always reads one notice, through references to its fields and nodes. Translators use the SDK
-metadata to find the data in the XML document, so expressions do not depend on the XML structure. The root of every
-notice is the node `ND-Root`, and all other nodes and all fields are below it. An element of the XML document that no
-field or node of the SDK describes cannot be named in an expression.
+A _reference_ selects data from that tree. You can name a field or node by its identifier. You can
+also name the subject the information describes and say which of its properties you want (see
+xref:efx:language-reference/foundations/business-entities.adoc[Business entities in EFX]).
+Both ways of writing a reference let you read the data without knowing how it is stored in XML.
+
+In the examples, read `WITH` as “starting at” and `COMPUTE` as “find the value of”.
+`ND-RepeatableNode` belongs to the
+xref:efx:language-reference/index.adoc#intro-example-fields[illustrative data] used in this reference.
 
 *Examples*
 
@@ -32,13 +35,45 @@ Tests whether the notice contains at least one occurrence of the node `ND-Repeat
 
 *See also:* xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]
 
+[[data-occurrence]]
+== Definition and occurrence
+
+The _definition_ of a data element gives it a name and a place in the tree. An _occurrence_ is
+one appearance of that element in a particular notice. A definition can have no occurrences,
+one occurrence or several.
+
+For example, `ND-Lot` identifies the node defined for a lot. In a notice with two lots there are
+two occurrences of that node. Each contains its own occurrence of the identifier field `BT-137-Lot`.
+The values of the field might be `LOT-0001` and `LOT-0002`. These are identifiers of individual lots.
+The identifier of the field itself is `BT-137-Lot` in both lots.
+
+A field can occur without containing a value. That is why EFX distinguishes asking whether the
+field is present from asking whether it is empty.
+
+*Examples*
+
+[source,efx]
+----
+WITH ND-Root COMPUTE count(ND-Lot)
+----
+Counts the occurrences of the lot node. In this notice the answer is `2`.
+
+[source,efx]
+----
+WITH ND-Lot COMPUTE BT-137-Lot
+----
+Reads the identifier in one lot. The answer depends on which lot we start from.
+
+*See also:* xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context],
+xref:efx:language-reference/expressions/references.adoc#expr-mention[Mention]
+
 [[data-field]]
 == Field
 
 A field is a part of a notice that holds a value, such as a title, a date or an amount.
 
-The SDK metadata gives each field, among other properties, an identifier such as `BT-00-Text`, a type such as `text`,
-`date` or `amount`, the node that contains it, and whether it is repeatable. A field of type `code` or `internal-code`
+The definition of a field gives its identifier, its type, the node that contains it and whether it can repeat.
+For example, `BT-00-Text` has the type `text`. A field of type `code` or `internal-code`
 also has a codelist. Some fields have privacy settings, which give access to related information, such as the date
 from which a withheld value can be published (see
 xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]).
@@ -69,17 +104,18 @@ xref:efx:language-reference/expressions/operators.adoc#expr-presence[Presence]
 
 A node is a part of a notice that groups fields and other nodes, for example a lot.
 
-The SDK metadata gives each node an identifier, such as `ND-RepeatableNode`, the node that contains it, and whether it
-is repeatable. `ND-Root` is the only node that no other node contains.
+The definition of a node gives its identifier, its parent and whether it can repeat.
+`ND-Root` is the only node that no other node contains.
 
-A node has no value: you cannot compare it or use it in a calculation. A node stands for a place in the notice, and
-you use it where a place is needed:
+A node has no value of its own. You can count the lots in a notice, but you cannot add two lots.
+To add their estimated values, you would read the amount field in each lot.
 
-* as the context of an expression, a template line or a rule-set;
-* in a presence condition;
-* in `count`, to count its occurrences;
-* with a predicate or an index, to select some of its occurrences;
-* in a context variable, to read fields from one of its occurrences with `::`.
+You can use a node in several ways.
+
+* Start an expression, a template line or a rule-set at that node.
+* Test for its presence or count its occurrences with `count`.
+* Use a xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifier] to select occurrences.
+* Keep a particular occurrence in a context variable and read data from it.
 
 *Examples*
 
@@ -107,15 +143,16 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 [[data-attribute]]
 == Attribute
 
-An attribute is a value attached to a field, such as the currency of an amount or the language of a text value.
+An attribute is a value attached to an XML element. The element can represent a field or a node.
+Examples include the currency of an amount and the language of a text value.
 
 In the XML document, these values are in attributes of the XML element that holds the field: an amount has its
 currency in `currencyID`, a multilingual text field has its language in `languageID`, and a code has the name of its
 codelist in `listName`. The SDK defines most of them as fields of their own, called attribute fields, which you refer
 to like any other field. The SDK field `BT-36-Lot-Unit`, for example, is the unit of the field `BT-36-Lot`.
 
-You can also read an attribute by its name, with an attribute reference, as in `BT-00-Text/@Attribute`. Its value is a
-text.
+You can also read an attribute by name, as in `BT-00-Text@Attribute` or `Tender.value@currencyID`.
+In the context of the amount field, `@currencyID` alone reads the currency.
 
 You do not read the unit of a field of type `duration` separately: EFX combines the number and the unit into one
 duration (see xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]).
@@ -130,7 +167,7 @@ WITH ND-Root COMPUTE BT-00-Attribute == 'x'
 
 [source,efx]
 ----
-WITH ND-Root COMPUTE BT-00-Text/@Attribute == 'x'
+WITH ND-Root COMPUTE BT-00-Text@Attribute == 'x'
 ----
 The same attribute, read through an attribute reference.
 
@@ -142,7 +179,7 @@ The same attribute, read through an attribute reference.
 Repeatability says whether a field or a node can occur more than once, and so whether a reference to it gives a single
 value (scalar) or a sequence of values.
 
-In the SDK metadata, a field or a node is repeatable when it can occur more than once in the node that contains it.
+A field or a node is repeatable when it can occur more than once in the node that contains it.
 In an expression, however, what matters is whether a reference can give more than one value _from the place where you
 write it_, its context. A reference to a field gives a sequence when:
 
@@ -152,10 +189,10 @@ write it_, its context. A reference to a field gives a sequence when:
   because the context is always a single occurrence of that node.
 
 Otherwise, the reference gives a single value. So the same field can give a single value from one context and a
-sequence from another. An absolute reference, which starts with `/`, is read from the root of the notice, so every
+sequence from another. When you start from the root with `/` in field notation or `notice` in entity notation, every
 repeatable node above the field counts.
 
-Repeatability is decided from the SDK metadata, before any notice is read. A reference that may give several values is
+Repeatability is decided from the definitions, before any notice is read. A reference that may give several values is
 a sequence, even when a particular notice contains only one value. Where a single value is required, for example in a
 comparison or a calculation, such a reference is an error. You can write the expression in other ways:
 
@@ -213,7 +250,7 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type chec
 
 A codelist is a list of codes: the values that a field of type `code` or `internal-code` can take.
 
-The SDK metadata links each code field to a codelist, such as `country` or `main-activity`. The value of the field is
+The definition of a code field links it to a codelist, such as `country` or `main-activity`. The value of the field is
 one of the codes, for example `FRA`, and EFX reads it as a text value. Some codelists are tailored: they contain only
 part of the codes of another codelist, for particular notice subtypes or fields.
 
@@ -228,11 +265,11 @@ xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block])
 WITH ND-Root COMPUTE BT-00-Code in [...authority-activity]
 ----
 
-.From the SDK (`validation/rules.efx`)
+.From the SDK (`validation/rules.efx`, other rules in the rule-set omitted)
 [source,efx]
 ----
 WITH BT-01-notice
-  ASSERT BT-01-notice in [...legal-basis]
+  ASSERT IN [...legal-basis]
     AS ERROR R-F73-H6C
     FOR BT-01-notice
     IN *;

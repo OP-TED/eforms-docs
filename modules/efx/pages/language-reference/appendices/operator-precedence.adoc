@@ -2,8 +2,10 @@
 :page-toclevels: 1
 
 When an expression contains several operators, precedence decides which operators apply first. The table lists the
-operators from the highest precedence to the lowest. Operators on the same level have the same precedence, and the
-last column shows how EFX groups several of them in a row. Parentheses change the order that precedence sets (see
+operators from the highest precedence to the lowest. Operators on the same row have equal precedence,
+except in row 4, which lists the conditions in order of decreasing precedence. Each condition and its
+negative form have the same precedence. The last column shows how EFX groups successive operations.
+Parentheses change the order that precedence sets (see
 xref:efx:language-reference/expressions/operators.adoc#expr-parentheses-and-precedence[Parentheses and precedence]).
 
 [[app-operator-precedence]]
@@ -14,10 +16,11 @@ xref:efx:language-reference/expressions/operators.adoc#expr-parentheses-and-prec
 | Level | Operators | Grouping
 
 | 1
-| parentheses `( … )`; function calls; and what follows a reference or another expression: a predicate `[…]`, an
-index `[at …]`, an attribute `/@<name>`, a context override `::` and the properties `:rawValue`, `:preferredLanguage`,
-`:preferredLanguageText` and `:dateTime`
-| from left to right
+| parentheses `( … )`, function calls, references (including `.`, `::`, `+->+` and `@`), properties and
+xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifiers]
+(`[at …]`, `[of …]`, `[is …]` and predicates)
+| successive qualifiers apply from left to right. A qualifier after the last field of a
+xref:efx:language-reference/expressions/references.adoc#expr-navigation[navigation] applies to the whole result.
 
 | 2
 | `+*+` (multiplication), `/` (division), `%` (remainder)
