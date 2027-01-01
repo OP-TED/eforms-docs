@@ -19,6 +19,12 @@ xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include 
 An API endpoint declaration gives a name to an external service (an API) that dynamic functions call during the
 validation of a notice. It can also give the address of that service.
 
+.Grammar
+[source,antlr]
+----
+apiEndpointDeclaration: ENDPOINT StringLiteral (AT StringLiteral)? ';';
+----
+
 .Syntax
 ----
 ENDPOINT "<endpoint-name>";
@@ -80,6 +86,15 @@ A dynamic function declaration declares a function whose result comes from a cal
 validation of a notice. With dynamic functions, rules can use information that is not in the notice, for example
 information about other notices or about organisations.
 
+The signature consists of a question mark, the function name and the parameter list in parentheses.
+If there are no parameters, write empty parentheses.
+
+.Grammar
+[source,antlr]
+----
+dynamicFunctionDeclaration: LET Dynamic ':' signature CALL API StringLiteral? onErrorClause? ';';
+----
+
 .Syntax
 ----
 LET dynamic:?<function-name>(<parameters>) CALL API;
@@ -94,7 +109,6 @@ write the name after a question mark, as for user-defined functions.
 <parameters>:: optional. Parameter declarations separated by commas, each made of a type and a variable name, for
 example `text:$id` or `+text*:$ids+`. You write them as in a
 xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[user-defined function declaration].
-You must write the parentheses, even when the function has no parameters.
 <endpoint-name>:: optional. The name of a declared API endpoint, as a text literal. Without it, the function calls the
 endpoint named `default`.
 <label-identifier>:: optional. The identifier of the label that gives the message reported when a call fails, as a
@@ -201,6 +215,12 @@ xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]
 A global variable is a variable declared at the start of a rules file, before the first validation stage. Every
 rule of the file can use it.
 
+.Grammar
+[source,antlr]
+----
+globalVariableDeclaration: LET variableInitializer ';';
+----
+
 .Syntax
 ----
 LET <type>:$<variable-name> = <expression>;
@@ -216,9 +236,8 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[I
 <function-name>, <arguments>:: a call to a dynamic function, for a dynamic variable (see
 xref:efx:language-reference/expressions/variables.adoc#expr-dynamic-variable[Dynamic variable]).
 
-EFX computes a global variable once for each notice. Its expression has no context: EFX reads the field and node
-references in it from the root of the notice. So a reference to a field that can occur more than once gives the
-values of all its occurrences in the notice.
+EFX computes a global variable once per notice, with the root of the notice as its context. A reference
+to a repeatable field therefore gives the values of all its occurrences in the notice.
 
 You can use a global variable in every validation stage of the rules file: in stage variables, in `WITH` clauses and
 in rules. You can also use it in the global variables that follow it. You can mix global variables and dynamic
@@ -262,7 +281,7 @@ WITH ND-SubNode
   ASSERT $text-count <= $max-number
     AS ERROR R-M3C-U8N
     FOR BT-13-Text
-    IN *
+    IN *;
 ----
 Rules in two validation stages that use the global variables declared above.
 

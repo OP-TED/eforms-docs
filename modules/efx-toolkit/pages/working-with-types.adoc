@@ -239,13 +239,21 @@ target language handles each type in its own way.
 
 == Types that only the metadata gives
 
-The grammar of EFX describes only the syntax, so the parser does not know any types. The toolkit finds the type of
-each part of an expression during the translation: from the literals, from the declarations of variables and
-functions, from the results of the parts inside it, and from the SDK metadata for references.
+A field's type and the number of occurrences it can have in a given context come from the SDK.
+The same field can supply a single value in one context and a sequence in another. The generator
+receives the corresponding Java class whichever notation the author used.
 
-For example, when EFX refers to `BT-00-Text`, the symbol resolver finds in the SDK metadata that it is a text field
-that does not repeat in the current context, and gives its path as a `StringPath`. If the same field repeated, it
-would give a `StringSequencePath` instead. Your methods never receive an expression whose type is unknown.
+[example]
+====
+From the notice root, `Lot.identifier` can select the identifiers of several lots. The path
+is a `StringSequencePath`. Within one lot, `.identifier` selects a single identifier and the
+path is a `StringPath`. The field identifier is `BT-137-Lot` in both cases.
+====
+
+When a reference property leads to another entity, a generator may receive several paths in
+succession. The identifier stored on a lot result is a field. Following it selects a lot node.
+Reading the title of that lot selects a multilingual field. Use the type of the expression
+supplied at each step.
 
 For how the toolkit finds these types, see xref:efx-toolkit:type-resolution.adoc[Type system internals].
 

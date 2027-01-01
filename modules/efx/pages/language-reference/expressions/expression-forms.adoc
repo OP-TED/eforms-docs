@@ -1,17 +1,28 @@
-= Expression forms
+= EFX expressions and selectors
 :page-toclevels: 1
 
-An EFX expression that you use on its own, outside a template file or a rules file, must say from which place in the
-notice it is read. So you write it in one of two forms: a single expression, which computes a value, or a selector,
-which points to data in the notice. Both can also declare parameters, whose values the application gives when it uses
-the expression. In template files and rules files, you write expressions without these forms, because the template
-line or the rule-set already gives the context.
+An *EFX expression* computes a value or a sequence of values. An *EFX selector* identifies
+occurrences of fields, nodes or attributes in a notice. For example, an expression can give you
+the identifier of a lot. A selector can give you the XML element that holds that identifier.
+
+Every expression and selector has a xref:efx:language-reference/foundations/context.adoc[context].
+It determines which occurrence of a field or node a relative reference starts from.
+In a rule or a template, the surrounding construct supplies the context for an expression.
+When you write an expression on its own or a selector, you specify the context with `WITH`.
+
+The xref:efx:efx-grammar.adoc[SDK grammar] groups both forms under the rule `singleExpression`.
+This reference presents the two alternatives separately as `efxExpression` and `efxSelector`.
 
 [[expr-single-expression]]
-== Single expression
+== EFX expression
 
-A single expression is an EFX expression that stands on its own: it names its context and computes a value from the
-notice.
+Use `WITH … COMPUTE` to specify the context and the expression to evaluate in that context.
+
+.Grammar
+[source,antlr]
+----
+efxExpression: WITH qualifiedReference (',' parameterList)? COMPUTE expression ';'? EOF;
+----
 
 .Syntax
 ----
@@ -19,27 +30,34 @@ WITH <context> COMPUTE <expression>
 WITH <context>, <parameter-declaration>, … COMPUTE <expression>
 ----
 
-<context>:: the identifier of a field or a node. The expression is read from an occurrence of the field or node (see
-xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]).
-<parameter-declaration>:: optional, any number: one parameter declaration, such as `number:$max`. Separate the
-declarations with commas, with no comma after the last one (see
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]).
-<expression>:: any EFX expression. Its value is the result of the single expression.
+<context>:: a reference to a field or node in either notation, with optional qualifiers
+(see xref:efx:language-reference/foundations/context.adoc#ctx-evaluation-context[Evaluation context]).
+<parameter-declaration>:: optional. You can declare one or more parameters, such as `number:$max`.
+Separate the declarations with commas, with no comma after the last one (see
+<<expr-parameters-of-a-single-expression,Parameters of expressions and selectors>>).
+<expression>:: the expression to evaluate. You can use any EFX expression valid in the given context.
 
-You use a single expression where an EFX expression is stored or exchanged on its own. The field metadata of the SDK,
-for example, uses single expressions for the conditions under which a field is mandatory or forbidden. The
-application that uses a single expression chooses the occurrence of the context from which it is read.
+The field metadata of the SDK uses this form for calculations and for conditions that determine
+whether a field is mandatory or forbidden.
 
-The result can have any data type, and can be a single value (scalar) or a sequence. For example,
+`WITH` selects the context occurrences from the notice. EFX evaluates the expression once for
+each occurrence, in document order. It combines the results in that order, keeping repeated
+values. If no occurrence matches, the result is empty.
+
+For example, `WITH Lot COMPUTE .identifier` and `WITH ND-Lot COMPUTE BT-137-Lot` give the
+identifiers of all the lots. A qualifier can restrict the selection. To read only the first
+identifier, select the first lot with `+WITH Lot[at 1] COMPUTE .identifier+`.
+
+The result of `COMPUTE` is a value or a sequence of values. To return the elements themselves,
+use a <<expr-selector,selector>>. For example,
 `WITH ND-Root COMPUTE BT-13-Text` gives all the values of `BT-13-Text`, a sequence of text values.
 
-You can write a single expression on several lines, with comments. You can end it with a semicolon, but you do not
-have to.
+You can write `WITH … COMPUTE` on several lines and include comments. The final semicolon is optional.
 
 *Restrictions*
 
-* The context is only the identifier of a field or a node: it cannot have a predicate (`WITH ND-RepeatableNode[…]`),
-  start with a slash (`WITH /ND-Root`) or declare a context variable.
+* The context must identify a field or a node. The `WITH` clause before `COMPUTE` cannot declare
+  a context variable. The parameters following the context supply values for the body.
 
 *Examples*
 
@@ -60,7 +78,14 @@ WITH ND-RepeatableNode
 COMPUTE BT-21-Number > 0
     and count(BT-23-Number) > 2
 ----
-A single expression on several lines.
+An expression written on several lines.
+
+[source,efx]
+----
+WITH notice.lots[at 1] COMPUTE .identifier
+----
+
+The identifier of the first lot, if there is one. The index selects the lot before EFX reads its identifier.
 
 .From the SDK (`fields/fields.json`)
 [source,efx]
@@ -70,17 +95,25 @@ WITH ND-LocalLegalBasisWithID COMPUTE BT-01(c)-Procedure is not present
 The condition under which the field `BT-01(d)-Procedure` is forbidden.
 
 [NOTE,caption="EFX-1"]
-EFX-1 wrote a single expression with braces: `+{ND-Root} ${BT-00-Number + 1}+`. EFX-2 writes `WITH … COMPUTE`
-instead, in the same way as the rest of the language. EFX-2 does not accept the form with braces.
+EFX-1 enclosed the context and the expression in braces, as in `+{ND-Root} ${BT-00-Number + 1}+`.
+In EFX-1 the application supplies the context occurrence. EFX-2 uses `WITH … COMPUTE`
+and selects the context occurrences from the notice.
 
-*See also:* xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector],
+*See also:* xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[EFX selector],
 xref:efx:language-reference/templates/content.adoc#tpl-expression-block[Expression block]
 
 [[expr-selector]]
-== Selector
+== EFX selector
 
-A selector points to data in the notice: it gives the occurrences of a field, a node or an attribute, that is, where
-they are, not their values.
+Use `WITH … SELECT` to specify the context and the reference that identifies the required occurrences.
+A translator converts the selector into a path in the target language, such as XPath for XML.
+An application evaluates that path to obtain the selected elements or attributes.
+
+.Grammar
+[source,antlr]
+----
+efxSelector: WITH qualifiedReference (',' parameterList)? SELECT qualifiedReference ';'? EOF;
+----
 
 .Syntax
 ----
@@ -88,34 +121,52 @@ WITH <context> SELECT <selection>
 WITH <context>, <parameter-declaration>, … SELECT <selection>
 ----
 
-<context>:: the identifier of a field or a node, as in a single expression.
-<parameter-declaration>:: optional, any number: one parameter declaration, as in a single expression.
-<selection>:: a field reference, a node reference or an attribute reference. It can start with a slash, and
-predicates and indexes can follow it, in any order. A field reference can also end with a linked field property, such
-as `:publicationDate` (see
-xref:efx:language-reference/expressions/references.adoc#expr-linked-field-property[Linked field property]).
+<context>:: a reference to a field or node, as in `WITH … COMPUTE`.
+<parameter-declaration>:: optional. You can declare one or more parameters, as in `WITH … COMPUTE`.
+<selection>:: a reference in either notation. A field, a node or an attribute can be selected.
+The reference can include qualifiers, navigation or a link to another field.
 
-Selectors exist because an application that uses EFX with a tool that works directly on the XML document sometimes
-needs to know where the data is, not what it contains. For example, a selector can tell an XML processor which XML
-elements to select.
+For example, an application that highlights an input in a form can use a selector to find the
+corresponding field occurrence.
 
-As with a single expression, you can end the `WITH … SELECT` form with a semicolon.
+The final semicolon is optional, as in `WITH … COMPUTE`.
 
-A selector is read like the same reference in an expression: from the context, or from the root of the notice when it
-starts with a slash. It gives every occurrence that the reference matches, so it does not matter here whether the
-field or node is repeatable. The occurrences come in document order, that is, in the order in which they occur in the
-notice. An index selects one of them: `+WITH ND-Root SELECT ND-RepeatableNode[at 2]+` gives the second occurrence of
-the node (see
+A relative reference starts at the context occurrence. A leading `/` or `notice` starts at the root.
+The selector gives each matching occurrence once, in document order. If several references
+lead to the same element, the selector gives that element once. Two different elements with
+the same value remain two occurrences. If the context selects nothing, the result is empty.
+
+An index selects one occurrence. For example, `+WITH ND-Root SELECT ND-RepeatableNode[at 2]+`
+gives the second occurrence of the node (see
 xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]).
 
 *Restrictions*
 
 * You use a selector only on its own. It cannot appear inside an expression, and an expression cannot take the place
   of the selection: `+WITH ND-Root SELECT BT-00-Text == 'x'+` and `WITH ND-Root SELECT count(BT-13-Text)` are errors.
-* The selection cannot be a literal, a variable, a context override (`$n::BT-21-Number`) or a
-  xref:efx:language-reference/expressions/references.adoc#expr-raw-value[raw value] (`BT-00-Number:rawValue`).
+* The selection must identify a field, node or attribute. A literal, a variable holding a value
+  or a property such as `BT-00-Number:rawValue` gives a value and cannot be the selection.
 
 *Examples*
+
+[source,efx]
+----
+WITH Lot SELECT .identifier
+----
+
+The elements that hold the lot identifiers. `WITH Lot COMPUTE .identifier` gives their values.
+
+[example]
+====
+Suppose three lot results refer to the second lot, the first lot and the second lot again.
+
+* `WITH LotResult COMPUTE .lotReference.identifier` gives three values, `LOT-0002`,
+  `LOT-0001` and `LOT-0002`.
+* `WITH LotResult SELECT .lotReference.identifier` selects two identifier elements, one
+  on each lot, in the order of the lots in the notice.
+* `WITH LotResult SELECT .lotReference:identifier` selects the three elements that hold
+  the references on the lot results.
+====
 
 [source,efx]
 ----
@@ -132,11 +183,12 @@ The occurrences of the node that meet the condition.
 ----
 WITH ND-SubNode SELECT /BT-00-Text
 ----
-Read from the root of the notice, whatever the context.
+If the notice has an `ND-SubNode`, select `BT-00-Text` from the root of the notice.
+The same field occurrence is returned once even if there are several subnodes.
 
 [source,efx]
 ----
-WITH ND-Root SELECT BT-00-Text/@Attribute
+WITH ND-Root SELECT BT-00-Text@Attribute
 ----
 An attribute.
 
@@ -148,16 +200,23 @@ The second occurrence of the node, in document order.
 
 [NOTE,caption="EFX-1"]
 EFX-1 has selectors from SDK 1.16 onwards, written with braces: `+{ND-Root} &{BT-13-Text}+`. EFX-2 writes
-`WITH … SELECT` instead, and does not accept the form with braces.
+`WITH … SELECT` instead. For a relative EFX-1 selector the application supplies the context
+occurrence. An absolute EFX-1 selector starts at the root of the notice.
 
 *See also:* xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference],
 xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node reference],
 xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference]
 
 [[expr-parameters-of-a-single-expression]]
-== Parameters of a single expression
+== Parameters of expressions and selectors
 
-A parameter is a named value that a single expression or a selector receives from the application that uses it.
+A parameter is a named value that the application supplies to an EFX expression or selector.
+
+.Grammar
+[source,antlr]
+----
+parameterDeclaration: typeDeclaration ':' '$' Identifier;
+----
 
 .Syntax
 ----
@@ -176,6 +235,12 @@ by commas, and use them in the expression by their name, such as `$threshold`.
 The application gives one value for each parameter, in the order of the declarations. A value is a literal of the
 declared type or, for a sequence parameter, literals in square brackets:
 
+.Grammar
+[source,antlr]
+----
+parameterValue: (scalarParameterValue | sequenceParameterValue) EOF;
+----
+
 .Syntax of a parameter value
 ----
 <literal>
@@ -185,8 +250,8 @@ declared type or, for a sequence parameter, literals in square brackets:
 <literal>:: a text, number, indicator, date, time, date-time or duration literal (see
 xref:efx:language-reference/expressions/literals.adoc[Literals]).
 
-A parameter value is a literal, not an expression: a field reference or a calculation such as `50 + 50` is an error,
-and so is a text value written without quotes. You write it on its own, without braces: `100`, not `+{100}+`.
+Supply each parameter value on its own. For example, write `100` for a number and `+'works'+`
+for a text value. A field reference or a calculation such as `50 + 50` is an error.
 
 User-defined functions, callable templates and dynamic functions declare their parameters in the same way (see
 xref:efx:language-reference/templates/declarations.adoc#tpl-user-defined-function-declaration[User-defined function declaration],

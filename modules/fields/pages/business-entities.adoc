@@ -1,0 +1,678 @@
+= Business entity metadata
+:page-toclevels: 2
+
+The business entity metadata defines the entities used to describe an eForms notice,
+their properties and the relationships between them. It specifies which fields and nodes
+in the XML notice correspond to each property.
+
+The SDK records the relationships described in
+xref:fields:business-entity-model.adoc[Business entities] in two different structures.
+The entity hierarchy relates each derived entity to its base entity. The composition
+describes how the entities fit together to form a notice.
+
+The xref:fields:forward-format.adoc[forward format] provides the business entity metadata
+in three JSON files in `fields/fwd/`.
+
+[cols="2,1,3"]
+|===
+| File | Array | Contents
+
+| <<properties,`business-entity-properties.json`>> | `properties`
+| The properties of each entity, including their types and whether they can repeat.
+
+| <<composition,`business-entity-composition.json`>> | `properties`
+| The fields and nodes that correspond to each property, starting from the notice as a whole.
+
+| <<hierarchy,`business-entity-hierarchy.json`>> | `hierarchy`
+| The base entity of each derived entity, the node associated with each entity and
+the way in which its instances are identified, where applicable.
+|===
+
+The identifier of an entity connects its record in the hierarchy to its property definitions
+and to each place where it occurs in the composition. A field or node identifier connects
+a record in the composition to the corresponding definition in
+xref:fields:forward-format.adoc#field-properties[`fields.json`] or
+xref:fields:xml-structure.adoc[`nodes.json`].
+
+The three files describe what a notice can contain. The individual notice determines
+which instances occur and what values their properties have. The examples below show only
+the records and properties relevant to each explanation.
+
+[#properties]
+== Property definitions
+
+The `properties` array in `business-entity-properties.json` is a flat list. The pair
+`entityId` and `name` identifies a property. A property name alone can be ambiguous,
+as different entities can have properties with the same name.
+
+The `entityId` identifies the entity that has the property. When the property gives
+access to another entity, `entityType` identifies that other entity. To find its
+properties, look for records whose `entityId` is equal to this `entityType`.
+
+.The lots of a notice and the procurement scope of a lot
+[example]
+====
+The first record below describes the lots of a notice. The second describes the
+procurement scope of each lot.
+
+[source,json]
+----
+{
+  "properties": [
+    {
+      "name": "lots", // <1>
+      "entityId": "Notice", // <2>
+      "entityType": "Lot", // <3>
+      "repeatable": true // <4>
+    },
+    {
+      "name": "procurementScope",
+      "entityId": "Lot", // <5>
+      "entityType": "LotProcurementScope", // <6>
+      "repeatable": false // <7>
+    }
+  ]
+}
+----
+<1> The name of the property is `lots`.
+<2> The property belongs to `Notice`.
+<3> Each value of `lots` is an instance of `Lot`.
+<4> One notice can describe several lots.
+<5> The second record describes a property of `Lot`, the entity named by `entityType` in the first record.
+<6> The `procurementScope` property gives access to an instance of `LotProcurementScope`.
+<7> Each lot can have at most one procurement scope.
+====
+
+=== The type of a property
+
+The SDK uses two entries to describe the type of a property. The value of `dataType`
+identifies a primitive data type in xref:fields:forward-format.adoc#data-types[`data-types.json`].
+The value of `entityType` identifies an entity in the <<hierarchy,entity hierarchy>>.
+
+The combination of these two entries tells us how the property relates to the information
+in the notice. The SDK omits an entry that does not apply.
+
+[cols="2,2,2"]
+|===
+| Kind of property | `dataType` | `entityType`
+
+| A value recorded in a field | The primitive data type of the value | Omitted
+| Structural composition | Omitted | The contained entity
+| Referential composition | `id-ref` | The referenced entity or a common base entity of the possible targets
+|===
+
+This distinction applies to the properties of the business entity model. The file also
+contains reserved entries whose names begin with `+_lookup_+`. Each such entry specifies
+where to look for the target of a <<references,reference>>. Of the two entries for the
+type, only `entityType` is present in a lookup, although the lookup does not represent
+structural composition.
+
+.A field, a contained entity and a reference
+[example]
+====
+A lot has an identifier and a procurement scope. A lot result refers to the lot it concerns.
+
+[cols="2,2,1,2"]
+|===
+| `entityId` | `name` | `dataType` | `entityType`
+
+| `Lot` | `identifier` | `id` |
+| `Lot` | `procurementScope` | | `LotProcurementScope`
+| `LotResult` | `lotReference` | `id-ref` | `Lot`
+|===
+
+The last property has both entries. The reference field holds an identifier, and the
+instance it identifies is a lot.
+====
+
+[#property-repeatability]
+=== Repeatability
+
+The `repeatable` flag indicates whether a property can have more than one value for
+a *single instance* of the entity that has the property. When several instances occur in
+the same notice, the flag applies to each of them separately.
+
+.The lots of a notice and their identifiers
+[example]
+====
+The following records describe the same notice at two different levels.
+
+[source,json]
+----
+{
+  "properties": [
+    {
+      "name": "lots",
+      "entityId": "Notice",
+      "entityType": "Lot",
+      "repeatable": true // <1>
+    },
+    {
+      "name": "identifier",
+      "entityId": "Lot",
+      "businessTermId": "BT-137",
+      "dataType": "id",
+      "repeatable": false // <2>
+    }
+  ]
+}
+----
+<1> A notice can have several lots.
+<2> Each lot has at most one identifier.
+
+A notice describing two lots can therefore contain two lot identifiers even though
+the `identifier` property of `Lot` is not repeatable.
+====
+
+For a property recorded in a field, the field and the property can have different
+repeatability. The field definition applies within its parent node. The property definition
+applies within the entity. A node between the entity and the field can itself repeat.
+
+.References to the lots in a group
+[example]
+====
+The `lotReferences` property of `GroupComposition` lists the lots that belong to a group.
+The field `BT-1375-Procedure` holds one lot identifier in each occurrence of its parent
+node, `ND-GroupCompositionLotReference`. This node can repeat within one group.
+The property is therefore repeatable even though the field is not.
+====
+
+=== Inherited and overridden properties
+
+The file lists inherited properties on each derived entity. The optional `inherits`
+entry identifies the entity that declares the property. That entity may be several
+levels above the derived entity in the hierarchy.
+
+When a derived entity overrides a property, its own definition applies. The record
+for the overriding property gives the new definition and omits `inherits`. Where
+present, `businessTermId` identifies the business term represented by the property.
+
+.The title of a lot
+[example]
+====
+A lot's procurement scope inherits its title from the general definition of a procurement
+scope.
+
+[source,json]
+----
+{
+  "name": "title", // <1>
+  "entityId": "LotProcurementScope", // <2>
+  "businessTermId": "BT-21", // <3>
+  "dataType": "text-multilingual", // <4>
+  "repeatable": false, // <5>
+  "inherits": "ProcurementScope" // <6>
+}
+----
+<1> The property is called `title`.
+<2> It is available on `LotProcurementScope`.
+<3> It represents the business term BT-21.
+<4> The title can be given in several languages.
+<5> These language versions are values of the same multilingual title.
+<6> `ProcurementScope` declares the property.
+
+The procurement scope of a part also inherits `title` from `ProcurementScope`.
+Both titles represent BT-21, although they are recorded in different fields.
+====
+
+[#composition]
+== Composition of the notice
+
+To find the field or node corresponding to a property, we need to know where the
+property occurs in the composition of the notice. An entity can be used in several
+places and a property can correspond to a different field or node in each place.
+
+The file `business-entity-composition.json` is a nested structure. The top-level `id`
+identifies the root entity, `Notice`. Its `properties` array describes the properties
+of the notice. Within this array each record has a `name` and a `type`.
+
+`entity`::
+For a contained entity, `entityType` names the entity, `nodeId` identifies its node
+and a nested `properties` array describes its properties at this location.
+
+`primitive`::
+The `fieldId` identifies the field that holds the value. The `primitiveType` gives the
+data type of that field. For a reference, the field holds an identifier and a separate
+record describes the <<references,lookup>>.
+
+The `absoluteXpath` of a field or node gives its location in the XML document. The
+corresponding property in the field and node definitions is spelt `xpathAbsolute`.
+See xref:fields:xml-structure.adoc[XML structure] for the relationship between the
+absolute path and the path relative to the parent node.
+
+.From the notice to the identifier of a lot
+[example]
+====
+The following extract shows the two steps in the path `notice.lots.identifier`.
+
+[source,json]
+----
+{
+  "id": "Notice", // <1>
+  "properties": [
+    {
+      "name": "lots", // <2>
+      "type": "entity",
+      "nodeId": "ND-Lot", // <3>
+      "absoluteXpath": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']",
+      "entityType": "Lot", // <4>
+      "properties": [ // <5>
+        {
+          "name": "identifier",
+          "type": "primitive", // <6>
+          "fieldId": "BT-137-Lot", // <7>
+          "absoluteXpath": "/*/cac:ProcurementProjectLot[cbc:ID/@schemeName='Lot']/cbc:ID", // <8>
+          "primitiveType": "id" // <9>
+        }
+      ]
+    }
+  ]
+}
+----
+<1> The root entity is `Notice`.
+<2> The first step follows the `lots` property.
+<3> The node `ND-Lot` represents a lot in the XML notice.
+<4> The properties available at this step are those of `Lot`.
+<5> The nested array gives their locations within the lot.
+<6> The second step, `identifier`, leads to a field.
+<7> The field is `BT-137-Lot`.
+<8> The XPath locates the `cbc:ID` element within each lot.
+<9> The value is an identifier.
+
+The file gives the definition of `lots` once. It applies to every lot in a notice.
+====
+
+=== The same property in different parts of a notice
+
+The sequence of property names from the root to a particular property is its _path_.
+The SDK uses the complete path to distinguish the different places where the property
+occurs. In xref:efx:language-reference/expressions/entity-notation.adoc[entity notation],
+each dot introduces the next property in the path.
+
+.The titles of lots and parts
+[example]
+====
+A lot and a part each have a procurement scope. Both scopes have a `title` property.
+The first step in the path determines which title field to use.
+
+[cols="3,2,1"]
+|===
+| Path | Node containing the title | Field
+
+| `notice.lots.procurementScope.title` | `ND-LotProcurementScope` | `BT-21-Lot`
+| `notice.parts.procurementScope.title` | `ND-PartProcurementScope` | `BT-21-Part`
+|===
+====
+
+.The addresses of an organisation and its touchpoints
+[example]
+====
+An organisation and its points of contact, called touchpoints, can each have an address.
+The `address` property has type `CompanyAddress` in both cases.
+
+* `notice.organisations.address` leads to `ND-CompanyAddress`.
+* `notice.organisations.touchpoints.address` leads to `ND-TouchpointAddress`.
+
+The entity name `CompanyAddress` alone cannot tell us which node describes the address.
+====
+
+[#hierarchy]
+== Entity hierarchy
+
+The `hierarchy` array of `business-entity-hierarchy.json` contains one record per entity.
+The `id` in that record is the identifier used to refer to the entity in the other two
+files. The `name` and `description` explain the entity to a reader of the file.
+The `labelId` gives the key of its translated name.
+
+The record describes the entity's place in the inheritance hierarchy. Where applicable,
+it also indicates where its instances occur in the XML notice, how they are identified
+and how a change notice refers to them.
+
+.The definition of a lot
+[example]
+====
+The following record describes the `Lot` entity.
+
+[source,json]
+----
+{
+  "id": "Lot", // <1>
+  "parentId": "Section", // <2>
+  "name": "Lot",
+  "description": "A lot within a procurement procedure",
+  "labelId": "business-entity|name|Lot",
+  "repeatable": true, // <3>
+  "nodeId": "ND-Lot", // <4>
+  "changeIdentification": { // <5>
+    "identifyInChangeNotice": true,
+    "useInstanceIdentifier": true
+  },
+  "instanceIdentifier": { // <6>
+    "prefix": "LOT", // <7>
+    "schemeName": "Lot", // <8>
+    "identifierFieldId": "BT-137-Lot", // <9>
+    "captionFieldId": "BT-21-Lot" // <10>
+  }
+}
+----
+<1> The entity identifier is `Lot`.
+<2> The direct base entity of `Lot` is `Section`.
+<3> The lot node can occur several times in one notice.
+<4> The node representing a lot is `ND-Lot`.
+<5> A change notice can identify an individual lot by its instance identifier.
+<6> This object describes how each lot is identified.
+<7> The identifier has the prefix `LOT`, as in `LOT-0002`.
+<8> The XML attribute `schemeName` holds the value `Lot`.
+<9> The field `BT-137-Lot` holds the identifier.
+<10> The title field `BT-21-Lot` provides a caption for the lot.
+====
+
+=== Base entity and location in the notice
+
+The `parentId` of a derived entity identifies its immediate base entity. Following
+`parentId` gives the chain of entities from which it inherits properties. The chain
+ends at an entity without a `parentId`.
+
+The `nodeId` identifies the node at which the instances of an entity occur when they
+have a single location in the notice. We call this node the _anchor_ of the entity.
+The parent of the node in the XML structure describes containment. The `parentId` of
+the entity describes inheritance.
+
+Several entities can share an anchor. An entity used in different places can also
+have no anchor. In that case the <<composition,composition>> specifies the node
+for each use of the entity.
+
+On an entity with an anchor, `repeatable` indicates whether its node can repeat.
+An entity without an anchor has `repeatable` set to `false` in the hierarchy. To
+determine whether a particular use of that entity can repeat, consult the
+<<property-repeatability,property definition>> on the containing entity.
+
+.An entity without an anchor
+[example]
+====
+The `LocalLegalBasis` entity has no `nodeId` in the hierarchy. A notice can include
+local legal bases with an identifier and local legal bases without one. The two
+properties of `Notice` are `localLegalBasesWithId` and `localLegalBasesNoId`.
+Both are repeatable. Each has its own node in the composition.
+====
+
+[#instance-identification]
+=== Identifying an instance
+
+Where an entity has an instance identifier, `instanceIdentifier` specifies how it is
+recorded. The `identifierFieldId` identifies the field that holds the value. The optional
+`captionFieldId` identifies a field that helps a reader recognise the instance.
+
+An entity can have its own identifier scheme. The `prefix` forms part of the identifier
+itself and the `schemeName` is recorded in a separate XML attribute. An entity can also
+be identified by reference. In that case `referencedBusinessEntityId` identifies the
+entity whose definition supplies the identifier scheme.
+
+.Identifying the organisation acting as a buyer
+[example]
+====
+The notice describes the Municipality of Riverton in the list of organisations and
+also in its capacity as a buyer. The following extract shows how the two entries
+in the hierarchy are related.
+
+[source,json]
+----
+{
+  "hierarchy": [
+    {
+      "id": "Organisation", // <1>
+      "instanceIdentifier": {
+        "prefix": "ORG",
+        "schemeName": "organization",
+        "identifierFieldId": "OPT-200-Organization-Company", // <2>
+        "captionFieldId": "BT-500-Organization-Company" // <3>
+      }
+    },
+    {
+      "id": "Buyer", // <4>
+      "instanceIdentifier": {
+        "referencedBusinessEntityId": "Organisation", // <5>
+        "identifierFieldId": "OPT-300-Procedure-Buyer", // <6>
+        "captionFieldId": "BT-500-Organization-Company" // <7>
+      }
+    }
+  ]
+}
+----
+<1> The `Organisation` entity defines the identifier scheme with prefix `ORG`.
+<2> The organisation's own identifier is recorded in this field.
+<3> The name of the organisation provides its caption.
+<4> The `Buyer` entity describes the participant in its role as a buyer.
+<5> To find the scheme for the identifier recorded on the buyer, consult the `Organisation` record.
+<6> This field on the buyer holds the reference to the organisation.
+<7> The name of the organisation also provides the caption for the buyer.
+
+If the municipality has the identifier `ORG-0001`, that value appears in both
+`OPT-200-Organization-Company` on the organisation and `OPT-300-Procedure-Buyer`
+on the buyer.
+====
+
+[#references]
+== References between entities
+
+The definition of a reference property specifies the entity to which the property refers.
+To find a particular instance of that entity in a notice we need to know where the reference
+is recorded, which instances it can refer to and which field to read on each of them.
+
+The composition provides two records in the same `properties` array.
+
+* The record with the name of the reference property has `type` equal to `primitive`.
+  Its `fieldId` identifies the field at the source that holds the reference.
+* The second record is called the _lookup_. It has `type` equal to `entity`. For an ordinary
+  reference property, the SDK forms its name by adding `+_lookup_+` before the property name
+  and an underscore after it. Its `nodeId`, where present, specifies where to find the possible
+  targets of this particular reference.
+
+The lookup can supply a node even when the referenced entity has no anchor of its own.
+If the reference permits several kinds of target, the choice of entity determines the
+node to use (see <<multiple-targets,References with several possible targets>>).
+
+.From a lot result to the corresponding lot
+[example]
+====
+The `lotReference` property of `LotResult` has `dataType` equal to `id-ref` and `entityType`
+equal to `Lot`. In the composition, the `result` property of `Notice` contains `lotResults`.
+The following two records occur among the properties of each lot result. Their absolute
+paths have been omitted.
+
+[source,json]
+----
+{
+  "properties": [
+    {
+      "name": "lotReference", // <1>
+      "type": "primitive",
+      "fieldId": "BT-13713-LotResult", // <2>
+      "primitiveType": "id-ref"
+    },
+    {
+      "name": "_lookup_lotReference_", // <3>
+      "type": "entity",
+      "nodeId": "ND-Lot", // <4>
+      "entityType": "Lot"
+    }
+  ]
+}
+----
+<1> The source of the reference is a lot result. The property is `lotReference`.
+<2> The field `BT-13713-LotResult` on that result holds the identifier of the lot concerned.
+<3> The lookup belongs to `lotReference`.
+<4> The target instances occur at the lot node, `ND-Lot`.
+
+Suppose the lot result `RES-0001` refers to `LOT-0002`. We read `LOT-0002` from
+`BT-13713-LotResult`. The lookup tells us to look among the lots. The hierarchy entry
+for `Lot` names `BT-137-Lot` as the identifier field. The matching lot is the one
+whose `BT-137-Lot` holds `LOT-0002`.
+====
+
+=== Where to look for the referenced instance
+
+The same identifier can occur in more than one part of a notice. The place where the
+reference is recorded determines which occurrences can be its target.
+
+. Read the identifier recorded in the source field.
+. Find the target node in the lookup and its `parentId` in
+  xref:fields:xml-structure.adoc[the node definitions]. Starting from the occurrence of
+  the source field, locate the corresponding occurrence of that parent. Only the target
+  nodes within that parent are candidates. If the parent is the root, all occurrences
+  of the target node in the notice are candidates.
+. Find the identifier field on the target. For an entity with its own identifier, the
+  <<instance-identification,hierarchy>> gives this field in `instanceIdentifier.identifierFieldId`.
+  When an instance is identified by its reference to a base entity, use the field on
+  that instance that holds the <<inherited-properties,reference to the base entity>>.
+. Compare the value in that field on each candidate with the identifier at the source.
+  An equal value identifies a matching instance.
+
+.A subcontractor's main contractor
+[example]
+====
+An organisation can participate in more than one tendering party. It can lead one party
+and be an ordinary member of another. A subcontractor's `mainContractors` property refers
+to tenderers in the same tendering party.
+
+. Read the organisation identifier in `OPT-301-Tenderer-MainCont` on the subcontractor.
+. The lookup `+_lookup_mainContractors_+` specifies `ND-Tenderer`. Its parent node is
+  `ND-TenderingParty`. Locate the tendering party containing the subcontractor.
+. Each tenderer records its organisation identifier in `OPT-300-Tenderer`.
+. Compare the subcontractor's reference with this field on each tenderer in that party.
+
+This identifies the tenderer in the party concerned, even when the same organisation
+participates in another party.
+====
+
+[#multiple-targets]
+=== References with several possible targets
+
+When a reference can point to more than one entity, `entityType` gives their common
+base entity. The field definition lists the possible targets in
+`referencedBusinessEntityIds`. The lookup has no `nodeId` or `absoluteXpath` because
+the possible targets occur at different nodes.
+
+.A tender for a lot or a group of lots
+[example]
+====
+The reference in `BT-13714-Tender` can point to either `Lot` or `LotsGroup`. Under
+`result` and `tenders`, the composition gives the following lookup for `lotReference`.
+
+[source,json]
+----
+{
+  "name": "_lookup_lotReference_", // <1>
+  "type": "entity",
+  "entityType": "Section" // <2>
+}
+----
+<1> The name associates the lookup with the `lotReference` property of `Tender`.
+<2> `Section` is the base entity common to lots and groups of lots.
+
+The definition of `BT-13714-Tender` restricts the choice to `Lot` and `LotsGroup`.
+The hierarchy gives a different node and identifier field for each. A reference to a
+lot result, also derived from `Section`, would be invalid here.
+====
+
+In EFX, a xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[type filter]
+selects the kind of target to follow. Reading the stored identifier requires no such choice.
+
+[#inherited-properties]
+== Inherited properties supplied by a reference
+
+In xref:fields:business-entity-model.adoc#polymorphic-composition[polymorphic composition],
+the derived entity and its base entity are described in different parts of the XML notice.
+The SDK uses a reserved reference property called `+_self_+` to connect the two instances.
+Its `entityType` names the immediate base entity. The corresponding lookup,
+`+_lookup_self_+`, locates the instance that supplies the inherited information.
+
+Three entries in the metadata serve different purposes.
+
+[cols="2,3"]
+|===
+| Entry | Meaning
+
+| `inherits` on an inherited property
+| The entity that declares the property.
+
+| `entityType` on `+_self_+`
+| The immediate base entity to which the reference leads.
+
+| `referencedBusinessEntityId` in `instanceIdentifier`
+| Where the instance is identified by reference, the entity that defines the identifier scheme.
+|===
+
+.The name of a buyer
+[example]
+====
+The `Buyer` entity derives from `BuyerOrganisation`, which in turn derives from `Organisation`.
+The following property definition tells us where the name of a buyer is declared.
+
+[source,json]
+----
+{
+  "name": "name", // <1>
+  "entityId": "Buyer", // <2>
+  "businessTermId": "BT-500",
+  "dataType": "text-multilingual",
+  "repeatable": false,
+  "inherits": "Organisation" // <3>
+}
+----
+<1> The property is called `name`.
+<2> The name is available on `Buyer`.
+<3> `Organisation` declares the property.
+
+The hierarchy gives `ND-ContractingParty` as the anchor of `Buyer`. The base entity,
+`BuyerOrganisation`, shares the anchor `ND-Organization` with `Organisation`.
+The composition under `buyers` connects the two locations.
+
+[cols="2,2,3"]
+|===
+| Property | Field or node | Meaning
+
+| `buyerLegalType` | `BT-11-Procedure-Buyer` | The legal type recorded for the buyer.
+| `+_self_+` | `OPT-300-Procedure-Buyer` | The identifier of the organisation acting as the buyer.
+| `+_lookup_self_+` | `ND-Organization` | Where to find that organisation.
+| `name` | `BT-500-Organization-Company` | The name recorded on the organisation.
+|===
+
+If the buyer's reference is `ORG-0001`, find the organisation whose
+`OPT-200-Organization-Company` holds `ORG-0001`. Its `BT-500-Organization-Company`
+gives the buyer's name. Reading all the name fields without following the reference
+would also give the names of other organisations.
+====
+
+The reserved names are used in the metadata. In EFX the author can read the
+xref:efx:language-reference/expressions/entity-notation.adoc#expr-stored-identifier[stored identifier]
+or the inherited property without naming the reserved entries.
+
+[#change-identification]
+== Change identification
+
+The `changeIdentification` object in the hierarchy specifies how a change notice identifies
+the part of an earlier notice that has changed. The `identifyInChangeNotice` flag indicates
+whether the entity can be identified in a change notice. If it is true,
+`useInstanceIdentifier` determines which value to use.
+
+[cols="2,3"]
+|===
+| `useInstanceIdentifier` | Identifier in the change notice
+
+| `true` | The identifier of the particular instance concerned.
+| `false` | The fixed `changeIdentifier` supplied for the entity.
+|===
+
+.A change concerning a lot or the buyers
+[example]
+====
+A change to the lot identified by `LOT-0002` uses that lot's instance identifier.
+A change concerning the buyers uses the fixed value `BUYER`, irrespective of how
+many buyers the notice describes. The organisation identifier of an individual buyer
+would not identify the buyers collectively.
+====
+
+The fixed identifiers are `PROCEDURE` for `Procedure`, `RESULT` for `NoticeResult` and
+`BUYER` for `Buyer`. See xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[Type filter]
+for how EFX follows these references.

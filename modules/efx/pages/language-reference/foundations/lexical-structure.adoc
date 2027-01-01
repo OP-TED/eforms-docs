@@ -4,15 +4,16 @@
 Before EFX text is read, it is divided into its smallest parts, called tokens: keywords, identifiers, literals,
 operators and punctuation. This page gives the rules for writing them: which characters you can use, where spaces and
 line breaks matter, how you write comments, how upper and lower case are used, and what identifiers look like. The
-same rules apply to single expressions, template files and rules files. Where template files follow other rules, the
-entries say so.
+same rules apply to expressions, selectors, template files and rules files. Where template files follow other rules,
+the entries say so.
 
 [[lex-characters-and-encoding]]
 == Characters and encoding
 
-EFX is written with ASCII characters: all its keywords, identifiers, operators and punctuation use them. You can use
-other characters, such as accented or Greek letters, in three places only: inside a text literal, in the text that a
-template displays, and in comments. Template files and rules files are read as UTF-8.
+EFX uses ASCII characters for keywords, names, operators and punctuation. Text literals, comments and the text
+that a template displays can also contain other characters, such as accented or Greek letters. The same applies
+to <<lex-identifiers,delimited identifiers>> and literal parts of a label.
+Template files and rules files are read as UTF-8.
 
 So `+'Πρόσκληση'+` is a valid text literal, but `$café` is not a valid variable name.
 
@@ -39,10 +40,15 @@ xref:efx:language-reference/templates/content.adoc#tpl-escape-sequences-and-char
 Spaces, tabs and line breaks separate tokens. In an expression and in a rules file, they have no other meaning: you
 can write an expression or a rule on one line or over several lines, and indent it as you like.
 
-You need white space only where two tokens would otherwise be read as one. This matters most for the minus sign, because
-identifiers can contain hyphens: `BT-00-Number - 1` subtracts 1 from a field, but `BT-00-Number-1` is an error (see
-<<lex-identifiers>>). For the same reason, you cannot put a space between a prefix, such as `$` or `?`, and the name
-after it: `$total` is a variable, but `$ total` is an error.
+Use white space to separate tokens that would otherwise form one identifier. For example, write
+`BT-00-Number - 1` to subtract one. `BT-00-Number-1` is one identifier (see <<lex-identifiers>>).
+The same applies after a dot. `.value-1` names a property and `.value - 1` subtracts one.
+
+Write a name immediately after a prefix such as `$` or `?`. For example, `$total` is a variable
+and `$ total` is an error. White space after a dot in a path is ignored. In a
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[label block], you can put spaces or tabs
+around the separators. Within a literal asset identifier, the dot is part of the text.
+Write `currency.EUR` without spaces on either side of the dot.
 
 Template files are different, because there the layout of the text has a meaning. The indentation at the start of a
 template line gives the line its place in the hierarchy (see
@@ -57,7 +63,7 @@ WITH ND-Root
   COMPUTE BT-00-Number
     + BT-11-Number
 ----
-A single expression over three lines.
+An expression written on three lines.
 
 [source,efx]
 ----
@@ -75,8 +81,8 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-line-terminator-an
 A comment is a note for human readers. It starts with two slashes, `//`, runs to the end of the line, and does not
 change the meaning of the EFX text.
 
-A comment can stand on a line of its own or follow EFX text on the same line, in single expressions, template files
-and rules files alike. EFX has no comments over several lines, such as `+/* … */+`.
+In all three flavours of EFX, a comment can occupy a line of its own or follow EFX text on the same line.
+EFX has no comments over several lines, such as `+/* … */+`.
 
 Two slashes inside a text literal are part of the text value: `+'a // b'+` contains no comment. In the text of a
 template, two slashes start a comment only after a space or a tab, so you can display web addresses such as
@@ -91,7 +97,7 @@ the line, write the semicolon that ends a template line before the comment, not 
 WITH ND-Root COMPUTE BT-00-Number // the base amount
   + BT-11-Number                  // plus the additional amount
 ----
-Comments inside a single expression.
+Comments within an expression.
 
 [source,efx]
 ----
@@ -126,24 +132,24 @@ defined.
 For identifiers, this means that `$total` and `$Total` are two different variables, and that `bt-00-text` does not
 refer to the field `BT-00-Text`.
 
-For keywords, the case shows what kind of word you are reading. The keywords that form a statement, such as a single
-expression, a declaration, a template line or a rule, are in upper case: `WITH`, `COMPUTE`, `LET`, `DISPLAY`,
-`ASSERT` and so on. They stand out from the expression inside the statement, whose keywords are in lower case: `and`,
-`in`, `if`, `every` and so on. The indicator literals `TRUE`, `FALSE`, `ALWAYS` and `NEVER` are in upper case. You
-write the field properties as one word, with an upper-case letter at the start of each part after the first, such as
+For keywords, the case shows what kind of word you are reading. The keywords that introduce a clause or a statement
+are in upper case. Examples include `WITH`, `COMPUTE`, `LET`, `DISPLAY` and `ASSERT`.
+The keywords of expressions, such as `and`, `in`, `if` and `every`, are in lower case.
+The indicator literals `TRUE`, `FALSE`, `ALWAYS` and `NEVER` are in upper case. You write the field
+properties as one word, with an upper-case letter at the start of each part after the first, such as
 `rawValue`. The appendix
 xref:efx:language-reference/appendices/keywords.adoc[Keywords] gives the case of each keyword.
 
-A word in another case is not a keyword: `with ND-Root compute 1` is not a single expression, and `true` is not an
-indicator. So a statement keyword in lower case is an ordinary word, and you can use it as a name, for example for a
-callable template: `--- TEMPLATE display ---`.
+Changing the case can change the meaning of a word. For example, `IN` introduces a list of notice
+subtypes in a rule, whereas `in` tests membership in an expression. Similarly, `FOR` names the target
+of a rule and `for` starts an iteration. In a rule-set, `WITH EVERY` specifies which occurrences to check.
+In an expression, `every` starts a quantified expression. In an endpoint declaration, `AT` introduces
+the address of a service. In an expression, `at` introduces an index.
 
-Four words exist in both cases, with different meanings: `IN` and `in`, `FOR` and `for`, `EVERY` and `every`, `AT`
-and `at`. In upper case, they belong to a statement: in a rule, `IN` introduces the notice subtypes and `FOR` the
-target of the rule; after `WITH` in a rule-set, `EVERY` applies the rules to every occurrence of a field or node; and
-in an API endpoint declaration, `AT` introduces the address of the service. In lower case, they belong to an
-expression: `in` tests membership, `for` starts an iteration, `every` starts a quantified expression, and `at`
-introduces an index.
+A xref:efx:language-reference/rules/rule-clauses.adoc#rul-semantic-assertion[semantic assertion]
+uses `IS`, `NOT`, `EMPTY`, `PRESENT`, `AND` and `LIKE`. Their lower-case forms occur in expressions.
+For example, `ASSERT IS NOT EMPTY` states a requirement on the target of the rule. In an expression,
+`BT-00-Text is not empty` tests whether the field has at least one occurrence.
 
 *Examples*
 
@@ -151,7 +157,7 @@ introduces an index.
 ----
 WITH ND-Root COMPUTE every number:$n in BT-13-Number satisfies $n > 0
 ----
-The statement keywords `WITH` and `COMPUTE` in upper case, and the keywords of the expression in lower case.
+The keywords `WITH` and `COMPUTE` are in upper case. The keywords of the expression are in lower case.
 
 [source,efx]
 ----
@@ -169,17 +175,18 @@ EFX-1 had no statement keywords. Its other keywords are written as in EFX-2.
 [[lex-keywords]]
 == Keywords
 
-A keyword is a word with a fixed meaning in the language, such as `WITH`, `and` or `count`. The names of the built-in
-functions are keywords too. Because their meaning is fixed, you cannot use keywords as names.
+A keyword has a particular meaning in an expression or statement. For example, `count` calls a
+built-in function, `at` introduces an index and `this` denotes the current occurrence.
 
-There are two exceptions. First, a name after a prefix is always read as a name, even when it is spelled like a
-keyword: so `$date`, `?count` and `+[...indicator]+` are valid. The prefixes are `$` for variables, parameters and
-dictionaries, `?` for functions, `@` for attributes, `+#+` for flags, and `+...+` for codelists. Second, a statement
-keyword in lower case is not a keyword (see
-xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitivity[Case sensitivity]).
+After a prefix or a dot, EFX reads a name. The name can have the spelling of a keyword, as in
+`$date`, `?count`, `+[...indicator]+` or `.identifier`. The prefixes are `$` for variables,
+parameters and dictionaries, `?` for functions, `@` for attributes, `+#+` for flags and `+...+`
+for codelists. EFX also reads a name after `TEMPLATE` in a section header and after `INVOKE`.
+A template called `date` can therefore be called with `INVOKE date();`.
 
-The words of label blocks in templates, such as `field`, `code` and `name`, are keywords only inside a label block (see
-xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]).
+In a xref:efx:language-reference/templates/content.adoc#tpl-label-block[label block], the position
+of a word determines whether it names an asset type, a label type or an asset ID. The inner braces
+of `+#{{BT-00-Code}}+` enclose a reference and follow the expression rules.
 
 `string` is another name for the conversion function `text`. It is kept from EFX-1, where it was the name of that
 function.
@@ -202,8 +209,9 @@ A reference to the codelist called `indicator`.
 
 [NOTE,caption="EFX-1"]
 EFX-2 adds many keywords, for example `WITH`, `COMPUTE`, `LET`, `DISPLAY`, `ASSERT`, `has`, `duplicates`,
-`distinct`, `at` and the names of the new built-in functions. It removes `notice` and the XPath axes, such as
-`preceding` and `ancestor`. The type `measure` is now called `duration`.
+`distinct`, `at` and `of`. The keyword `notice` now names the current notice. EFX-2 removes the
+EFX-1 form `notice(…)` for another notice and the axes such as `preceding` and `ancestor`.
+The type `measure` is now called `duration`.
 
 *See also:* xref:efx:language-reference/appendices/keywords.adoc[Keywords (appendix)],
 xref:efx:language-reference/functions/index.adoc[Built-in functions]
@@ -211,29 +219,47 @@ xref:efx:language-reference/functions/index.adoc[Built-in functions]
 [[lex-identifiers]]
 == Identifiers
 
-An identifier is the name of something in the language: a field, a node, a variable, a function, a codelist, a
-template, a rule, a validation stage or a flag.
+Identifiers name fields, nodes, entity types and properties. They also name variables, functions,
+codelists, templates, rules, validation stages and flags.
 
-Most identifiers are made of a _name_: a word that starts with a letter or an underscore and continues with letters,
-digits and underscores. You can divide a name into parts with single hyphens, as in `text-values`, but a name cannot
-start or end with a hyphen. A prefix shows what the name stands for: `$total` is a variable, `?has-values` a function.
+A _name_ starts with a letter or an underscore. The remaining characters can be letters, digits,
+underscores and hyphens.
+In names, letters are `A` to `Z` and `a` to `z`.
+A single hyphen can separate parts of a name, as in `text-values`.
+Two consecutive hyphens are not allowed. A name cannot end with a hyphen.
+A prefix shows what the name stands for.
+For example, `$total` is a variable and `?has-values` is a function.
 Names that start with two underscores, such as `$__index`, are reserved for the translator, which uses them for the
 variables that it creates itself. You cannot declare them in EFX.
 
-The identifiers of the SDK have fixed forms:
+A _data element_ is a field or a node. The SDK determines which of the two an identifier names.
+The table gives the usual forms in eForms and the other forms that EFX recognises.
 
 [cols="2,4,3"]
 |===
 | Identifier | Form | Examples
 
 | Field
-| a business term identifier, optionally a qualifier in parentheses, and one or more parts, each after a hyphen and
-starting with a letter or an underscore
+| a business term identifier, optionally followed by a lower-case letter or `BT-` and digits in parentheses.
+One or more parts follow, each after a hyphen and starting with a letter or an underscore.
 | `BT-00-Text`, `BT-00(a)-Text`, `BT-195(BT-00)-Text-In-Repeatable-Node`
 
 | Node
 | `ND-` followed by letters and digits
 | `ND-Root`, `ND-RepeatableNode`
+
+| Other data element
+| an upper-case letter followed by letters, digits or underscores, then one or more parts separated by
+hyphens. Each part after a hyphen contains one or more letters, digits or underscores.
+| `Form-123`, `Item_A-2-total`
+
+| Entity type
+| an upper-case letter followed by letters, digits or underscores
+| `Lot`, `BuyerOrganisation`
+
+| Entity property
+| a name after a dot, written as in the SDK
+| `.identifier`, `.lotReference`
 
 | Business term
 | `BT-`, `OPP-`, `OPT-` or `OPA-` followed by digits
@@ -244,23 +270,44 @@ starting with a letter or an underscore
 | `R-AB1-C2D`
 
 | Validation stage
-| letters, digits, underscores and hyphens, starting with a letter or a digit
+| letters, digits, underscores and hyphens. The first character is a letter or digit. The last cannot be a hyphen.
 | `1a`, `4m`
 |===
 
-The parts of a field identifier start with a letter or an underscore. EFX reads the longest name it can, so it reads
-`BT-00-Number-1` as one name. That name is not a field identifier, because its last part, `1`, does not start with a
-letter or an underscore. So `BT-00-Number-1` is an error. To subtract 1, write `BT-00-Number - 1`. You use business term
-identifiers on their own in the label blocks of templates (see
-xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]).
+EFX reads the longest identifier. `BT-00-Number-1` therefore names a single data element. It is
+an error if the SDK defines no such element. A complete business term identifier such as `BT-00`
+or a rule identifier such as `R-AB1-C2D` keeps its own meaning. A longer name such as `BT-00-Text`
+is a data element identifier. Business term identifiers can appear on their own in
+xref:efx:language-reference/templates/content.adoc#tpl-label-block[label blocks].
+
+*Delimited identifiers.* Enclose a field or node identifier in backticks when its spelling would
+otherwise have another meaning or would be invalid. The identifier must contain at least one character
+and fit on one line. Inside the backticks, prefix a backtick or a backslash with a backslash.
+The delimiters do not form part of the name. The SDK must define the resulting identifier.
+
+----
+`item 1`
+`a\`b`
+`a\\b`
+----
+
+The first identifier contains a space. The second contains a backtick and the third a single
+backslash. Delimiters can also enclose an ordinary identifier.
 
 *Examples*
 
 [source,efx]
 ----
+WITH ND-Root SELECT `BT-00-Text`
+----
+
+This selects the same field as `WITH ND-Root SELECT BT-00-Text`.
+
+[source,efx]
+----
 WITH ND-RepeatableNode COMPUTE BT-195(BT-00)-Text-In-Repeatable-Node is present
 ----
-A field identifier with a qualifier.
+A field identifier that includes a business term number in parentheses.
 
 [source,efx]
 ----
@@ -309,7 +356,8 @@ the arguments of a function call; parameter lists
 | predicates (xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]); indexes, `[at n]`
 (xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]); sequences
 (xref:efx:language-reference/expressions/sequences.adoc#expr-sequence-construction[Sequence construction]); codelist
-references `+[...name]+`; dictionary lookups
+references `+[...name]+`, lookups `[of …]` and type filters `[is …]`
+(xref:efx:language-reference/expressions/references.adoc#expr-qualifier[Qualifier])
 
 | `{` `}`
 | after `$`, `+#+` or `@` in templates: an expression block `${…}`, a label block `+#{…}+` or a hyperlink `@{…}`
@@ -318,7 +366,7 @@ references `+[...name]+`; dictionary lookups
 | separates the items of a list: arguments, parameters, sequence items, variables, notice subtypes
 
 | `:`
-| separates a type from a name (`text:$total`); introduces a field property (`BT-00-Text:rawValue`); in a template,
+| separates a type from a name (`text:$total`); introduces a field property (`BT-00-Text:rawValue`) or a stored identifier (`:identifier`); in a template,
 separates the caption from the content
 (xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption])
 
@@ -338,11 +386,19 @@ separates the caption from the content
 | arithmetic (xref:efx:language-reference/expressions/operators.adoc#expr-arithmetic-operators[Arithmetic operators]);
 `-` also starts a negative number or duration and forms ranges of notice subtypes; `+*+` also marks a sequence type
 (`+text*+`), stands for all notice subtypes (`+IN *+`) and starts a
-xref:efx:language-reference/templates/template-lines.adoc#tpl-bulleted-line[bulleted line]; `/` also starts an absolute reference and comes before an
-attribute name (`/@`)
+xref:efx:language-reference/templates/template-lines.adoc#tpl-bulleted-line[bulleted line].
+A leading `/` starts an absolute reference in field notation.
 
 | `.`
-| decimal separator in numbers
+| decimal separator in numbers, step in
+xref:efx:language-reference/expressions/entity-notation.adoc[entity notation] and separator between a codelist
+and a code in a label
+
+| `+->+`
+| xref:efx:language-reference/expressions/references.adoc#expr-navigation[Navigation] between fields
+
+| &#96;
+| encloses a data element identifier (see <<lex-identifiers>>)
 
 | `+...+`
 | codelist reference `+[...name]+`
@@ -357,7 +413,7 @@ attribute name (`/@`)
 | prefix of flags; `+#include+`; in templates, `+#{+`, `+#value+` and the outline markers `+#+` and `+#tag+`
 
 | `@`
-| comes before an attribute name (`/@name`); `@PRE` and `@POST`; `@{` in templates
+| comes before an attribute name (`@name`); `@PRE` and `@POST`; `@{` in templates
 
 | `&`
 | character references in templates

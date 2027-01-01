@@ -35,6 +35,12 @@ If an argument of these functions has no value, the result has no value.
 
 Returns the date on which the expression is evaluated.
 
+.Grammar
+[source,antlr]
+----
+currentDateFunction: CurrentDateFunction '(' ')';
+----
+
 .Syntax
 ----
 current-date() → date
@@ -69,6 +75,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-ti
 
 Returns the time at which the expression is evaluated.
 
+.Grammar
+[source,antlr]
+----
+currentTimeFunction: CurrentTimeFunction '(' ')';
+----
+
 .Syntax
 ----
 current-time() → time
@@ -95,6 +107,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-current-date-ti
 == current-date-time
 
 Returns the date and the time at which the expression is evaluated.
+
+.Grammar
+[source,antlr]
+----
+currentDateTimeFunction: CurrentDateTimeFunction '(' ')';
+----
 
 .Syntax
 ----
@@ -132,6 +150,12 @@ xref:efx:language-reference/expressions/references.adoc#expr-date-time-property[
 == add-duration
 
 Adds a duration to a date or to a date-time.
+
+.Grammar
+[source,antlr]
+----
+addDurationFunction: AddDurationFunction '(' expression ',' expression ')';
+----
 
 .Syntax
 ----
@@ -199,6 +223,12 @@ xref:efx:language-reference/expressions/literals.adoc#expr-duration-literal[Dura
 
 Subtracts a duration from a date or from a date-time.
 
+.Grammar
+[source,antlr]
+----
+subtractDurationFunction: SubtractDurationFunction '(' expression ',' expression ')';
+----
+
 .Syntax
 ----
 subtract-duration(<date>, <duration>) → date
@@ -252,6 +282,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-date-and-duration-ar
 
 Returns the year of a date or a date-time.
 
+.Grammar
+[source,antlr]
+----
+yearFunction: YearFunction '(' expression ')';
+----
+
 .Syntax
 ----
 year(<date>) → number
@@ -288,6 +324,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-years[years]
 
 Returns the month of a date or a date-time, as a number from 1 to 12.
 
+.Grammar
+[source,antlr]
+----
+monthFunction: MonthFunction '(' expression ')';
+----
+
 .Syntax
 ----
 month(<date>) → number
@@ -323,6 +365,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-months[months]
 == day
 
 Returns the day of the month of a date or a date-time, as a number from 1 to 31.
+
+.Grammar
+[source,antlr]
+----
+dayFunction: DayFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -361,6 +409,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-days[days]
 
 Returns the hours of a time or a date-time, as a number from 0 to 23.
 
+.Grammar
+[source,antlr]
+----
+hoursFunction: HoursFunction '(' expression ')';
+----
+
 .Syntax
 ----
 hours(<time>) → number
@@ -396,6 +450,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds
 == minutes
 
 Returns the minutes of a time or a date-time, as a number from 0 to 59.
+
+.Grammar
+[source,antlr]
+----
+minutesFunction: MinutesFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -434,6 +494,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-seconds[seconds
 
 Returns the seconds of a time or a date-time.
 
+.Grammar
+[source,antlr]
+----
+secondsFunction: SecondsFunction '(' expression ')';
+----
+
 .Syntax
 ----
 seconds(<time>) → number
@@ -463,6 +529,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-minutes[minutes
 == years
 
 Returns the number of whole years in a duration.
+
+.Grammar
+[source,antlr]
+----
+yearsFunction: YearsFunction '(' expression ')';
+----
 
 .Syntax
 ----
@@ -500,6 +572,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-year[year]
 
 Returns the total number of months in a duration.
 
+.Grammar
+[source,antlr]
+----
+monthsFunction: MonthsFunction '(' expression ')';
+----
+
 .Syntax
 ----
 months(<duration>) → number
@@ -534,6 +612,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc#fn-month[month]
 == days
 
 Returns the number of whole days in a duration.
+
+.Grammar
+[source,antlr]
+----
+daysFunction: DaysFunction '(' expression ')';
+----
 
 .Syntax
 ----

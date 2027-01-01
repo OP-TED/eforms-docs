@@ -1,37 +1,39 @@
 = EFX Toolkit for Java developers
 
-The EFX Toolkit for Java developers is a library that translates EFX expressions, templates and rules into other
-languages, called target languages. The Publications Office develops the library and uses it in its TED
-applications. It is https://github.com/OP-TED/efx-toolkit-java[available on GitHub] for developers of eForms
-applications in Java. You can use it in your applications, and propose improvements and corrections through pull
-requests.
+The EFX Toolkit translates EFX expressions, selectors, templates and validation rules into code
+that your application can execute. It can also rewrite EFX references and identify the SDK data
+on which an expression or rule depends.
+
+The Publications Office develops the library and uses it in its TED applications. The Java source
+is https://github.com/OP-TED/efx-toolkit-java[available on GitHub].
 
 NOTE: If your application is not written in Java, you can build your own translator with ANTLR 4 and the EFX grammar
 (see xref:efx:efx-grammar.adoc[EFX grammar]).
 
 == Functions of the toolkit
 
-The toolkit does the parts of the translation that are the same for every target language:
+To translate EFX, the toolkit combines the source with the metadata of the chosen SDK version.
+It carries out the following tasks for every target language.
 
-* *Parsing*: it reads expressions, templates and rules with ANTLR 4 and the EFX grammar, and finds their structure.
-* *Type checking*: it applies the type rules of EFX, including the types that only the SDK metadata gives.
-* *Scope management*: it keeps track of the variables that are visible at each place, of the context, and of the
-  values under evaluation.
-* *Symbol resolution*: it finds the metadata of eForms fields and nodes, such as their paths, types and
-  repeatability.
+* *Parsing* identifies the structure of the source using ANTLR 4 and the EFX grammar.
+* *Scope management* keeps track of the names declared in EFX and the current evaluation context.
+* *Symbol resolution* identifies the fields and nodes that a reference selects. In EFX 2 an author
+  can also name an entity and its properties.
+* *Type checking* uses this information to determine whether the values that an expression can
+  supply are suitable for the operation that uses them.
 
 You provide what is specific to your target language by implementing a few interfaces.
 
 == EFX translators
 
-The toolkit provides three translators, one for each flavour of EFX:
+Choose a translator according to the kind of EFX source your application processes.
 
 [cols="1,2,2"]
 |===
 |Translator |Purpose |Output
 
 |`EfxExpressionTranslator`
-|Translates single EFX expressions
+|Translates EFX expressions and selectors
 |A target scripting language, for example XPath
 
 |`EfxTemplateTranslator`
@@ -49,12 +51,20 @@ the same way, and add what is specific to their flavour.
 To choose the right translator for your application, see
 xref:efx-toolkit:which-translator.adoc[Choosing a translator].
 
+== Working with EFX source
+
+You can also use the toolkit to work on the EFX itself. In EFX 2 you can
+xref:efx-toolkit:rewriting-references.adoc[rewrite references] in field or entity notation.
+This is useful when adapting existing expressions, templates or rules to the business entity model.
+To find out which fields, nodes and codelists an expression or rule depends on, use the
+xref:efx-toolkit:dependencies.adoc[dependency extractors].
+
 == Core interfaces
 
 Every translator needs implementations of these two interfaces:
 
 `SymbolResolver`::
-Finds the metadata of the symbols of the eForms SDK: fields, nodes and codelists. The toolkit provides
+Supplies the definitions of fields, nodes, codelists and business entities. The toolkit provides
 `SdkSymbolResolver`, which reads the metadata directly from the eForms SDK. Most applications can reuse it without
 changes.
 
@@ -76,5 +86,8 @@ toolkit provides `SchematronGenerator`, which writes Schematron.
 [horizontal]
 Getting started:: xref:efx-toolkit:getting-started.adoc[Getting started]
 Choosing a translator:: xref:efx-toolkit:which-translator.adoc[Choosing a translator]
-Implementing a generator:: the Implementation guide, starting with xref:efx-toolkit:expression-model.adoc[The expression and markup model]
-Architecture:: xref:efx-toolkit:type-resolution.adoc[Type system internals], xref:efx-toolkit:call-stack-architecture.adoc[Call stack architecture], xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture]
+Implementing a generator:: the Implementation guide, starting with
+xref:efx-toolkit:expression-model.adoc[The expression and markup model]
+Architecture:: xref:efx-toolkit:type-resolution.adoc[Type system internals],
+xref:efx-toolkit:call-stack-architecture.adoc[Call stack architecture],
+xref:efx-toolkit:symbol-resolver.adoc[Symbol resolver architecture]

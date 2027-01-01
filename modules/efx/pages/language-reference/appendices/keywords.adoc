@@ -6,14 +6,16 @@ You write the keywords of statements in upper case, and the keywords of expressi
 case, see xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitivity[Case sensitivity]. For
 the role of keywords, see xref:efx:language-reference/foundations/lexical-structure.adoc#lex-keywords[Keywords].
 
-A name written after a prefix, such as a variable `$date` or a codelist `+[...text]+`, can be the same as a keyword.
+A name after a prefix or a dot can have the same spelling as a keyword. Examples include `$date`,
+`+[...text]+` and `.identifier`. The same applies to a callable template name after `TEMPLATE` or `INVOKE`.
 The names of built-in functions are also reserved. You find them in
 xref:efx:language-reference/functions/index.adoc#fn-alphabetical-list[Alphabetical list of functions].
 
 [[app-keywords-statements]]
 == Keywords of statements
 
-You write these keywords in upper case. In lower case, they are ordinary words.
+Write the keywords of statements in upper case. Some of these words have a different meaning in lower case
+(see xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitivity[Case sensitivity]).
 
 [cols="2,5"]
 |===
@@ -27,8 +29,8 @@ xref:efx:language-reference/templates/sections.adoc#tpl-template-section[Templat
 xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
 
 | `WITH`
-| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression],
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector],
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[EFX expression],
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[EFX selector],
 xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration],
 xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]
 
@@ -36,10 +38,10 @@ xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]
 | xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]
 
 | `COMPUTE`
-| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[Single expression]
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-single-expression[EFX expression]
 
 | `SELECT`
-| xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[Selector]
+| xref:efx:language-reference/expressions/expression-forms.adoc#expr-selector[EFX selector]
 
 | `DISPLAY`
 | xref:efx:language-reference/templates/template-lines.adoc#tpl-display[`DISPLAY`]
@@ -90,7 +92,7 @@ xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declara
 | `IS`, `NOT`, `EMPTY`, `PRESENT`, `REPEATED`, `MODIFIED`, `ADDED`, `REMOVED`, `VIA`, `OCCURS`, `LENGTH`, `VALUE`,
 `BETWEEN`, `AND`, `LIKE`
 | xref:efx:language-reference/rules/rule-clauses.adoc#rul-semantic-assertion[Semantic assertion]. In lower case, `not`,
-`and` and `like` are operators of expressions, and `is` is part of conditions such as `is present`.
+`and` and `like` occur in expressions, as do `is`, `empty` and `present`.
 
 | `FOR`
 | xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]
@@ -177,13 +179,30 @@ xref:efx:language-reference/functions/indicator.adoc#fn-empty[`empty`]
 | `every`, `some`, `satisfies`
 | xref:efx:language-reference/expressions/sequences.adoc#expr-quantified-expression[Quantified expression]
 
+| `notice`
+| xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-notice[Current notice]
+
+| `this`
+| xref:efx:language-reference/expressions/entity-notation.adoc#expr-current-context[Current occurrence]
+
+| `identifier`
+| xref:efx:language-reference/expressions/entity-notation.adoc#expr-stored-identifier[Stored identifier] after a colon
+
+| `is` in square brackets
+| xref:efx:language-reference/expressions/entity-notation.adoc#expr-type-filter[Type filter]
+
+| `of`
+| xref:efx:language-reference/expressions/entity-notation.adoc#expr-identity-lookup[Lookup by identifier] and
+xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[dictionary lookup]
+
 | `at`
 | xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]
 
 | `text`, `number`, `indicator`, `date`, `time`, `duration`
-| the data types (see xref:efx:language-reference/foundations/data-types.adoc[Data types]), in declarations, iterators
-and parameters; also the names of the xref:efx:language-reference/functions/conversion.adoc[conversion functions]
-(`string` is another name for the function `text`)
+| xref:efx:language-reference/foundations/data-types.adoc[Data types] in declarations, iterators and parameters.
+All except `duration` also name xref:efx:language-reference/functions/conversion.adoc[conversion functions].
+The two duration conversions are `day-time-duration` and `year-month-duration`. The function `text` also accepts
+the name `string`.
 
 | `date-time`
 | the data type xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time], in declarations,
@@ -210,9 +229,9 @@ xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include 
 `isWithheld`, `isWithholdable`, `isDisclosed`, `isMasked`, `preferredLanguage`, `preferredLanguageText`, `dateTime`
 | xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]
 
-| asset types `business-term`, `field`, `node`, `group`, `view`, `notice`, `codelist`, `code`, `indicator`,
-`auxiliary`, `rule`, `expression`, `interval`, `pattern`; label types `name`, `when-true`, `when-false`,
-`description`, `hint`, `text`, `template`
+| asset types `business-term`, `business-entity`, `field`, `node`, `group`, `view`, `notice`, `codelist`, `code`,
+`indicator`, `auxiliary`, `rule`, `expression`, `interval`, `pattern`; label types `name`, `when-true`,
+`when-false`, `description`, `hint`, `text`, `template`
 | xref:efx:language-reference/templates/content.adoc#tpl-label-block[Label block]
 
 | `short`, `medium`, `long`, `no-unit`, `no-formatting`

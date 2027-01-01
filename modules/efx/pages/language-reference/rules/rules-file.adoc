@@ -15,6 +15,12 @@ xref:efx:language-reference/rules/validation-stages.adoc#rul-validation-stage[Va
 A rules file is a text file of EFX validation rules, grouped in validation stages. It defines how to validate
 notices.
 
+.Grammar
+[source,antlr]
+----
+rulesFile: apiEndpointDeclaration* ruleFileDeclaration* validationStage* EOF;
+----
+
 .Syntax
 ----
 <api-endpoint-declaration> …
@@ -22,17 +28,14 @@ notices.
 <validation-stage> …
 ----
 
-Before the translator reads a rules file, it replaces each include directive with the content of the file that the
-directive names (see xref:efx:language-reference/rules/rules-file.adoc#rul-include-directive[Include directive]). The
-syntax and the order on this page apply to the text that results from these replacements. So an included file can
-hold any part of a rules file, as long as the result is valid.
-
-Each line of the syntax stands for any number of parts of the same kind. The parts must come in this order: API
-endpoint declarations, then dynamic function declarations and global variables, then validation stages.
+Before reading a rules file, the translator replaces each include directive with the content of the
+file that the directive names (see <<rul-include-directive,Include directive>>).
+The grammar and syntax above show the order of the parts after inclusion. An included file can supply
+any part of a rules file, as long as the result is valid.
 
 <api-endpoint-declaration>:: optional. Declarations that name the external services used by dynamic functions (see
 xref:efx:language-reference/rules/declarations.adoc#rul-api-endpoint-declaration[API endpoint declaration]).
-<global-declaration>:: optional. Dynamic function declarations and global variables, in any order (see
+<global-declaration>:: optional. You can declare dynamic functions and global variables in any order (see
 xref:efx:language-reference/rules/declarations.adoc#rul-dynamic-function-declaration[Dynamic function declaration]
 and xref:efx:language-reference/rules/declarations.adoc#rul-global-variable[Global variable]).
 <validation-stage>:: one or more validation stages (see
@@ -61,8 +64,8 @@ directive must be on a line of its own. In the SDK, rules files have the extensi
 
 *Restrictions*
 
-* A rules file must contain at least one validation stage, either directly or through an include directive. A file
-  that another rules file only includes can contain declarations only, without a validation stage.
+* The grammar permits a file with declarations only. Such a file can be included in another file.
+  The translator requires at least one validation stage in the complete rules file after inclusion.
 * Declarations cannot appear between validation stages. Inside a validation stage, the only declarations allowed are
   stage variables, at its start (see
   xref:efx:language-reference/rules/validation-stages.adoc#rul-stage-variable[Stage variable]).
@@ -82,7 +85,7 @@ WITH ND-Root
   ASSERT BT-00-Text is present
     AS ERROR R-K7P-M2Q
     FOR BT-00-Text
-    IN *
+    IN *;
 
 ---- STAGE 2a ----
 
@@ -90,7 +93,7 @@ WITH ND-Root
   ASSERT BT-00-Number <= $max-number
     AS WARNING R-X3F-N8W
     FOR BT-00-Number
-    IN 1-5, E1
+    IN 1-5, E1;
 ----
 A rules file with a global variable and two validation stages. Stage 1a checks that a field is present. Stage 2a
 checks the value of another field, for some notice subtypes only.
@@ -108,7 +111,7 @@ WITH ND-Root
   ASSERT BT-00-Code in $accepted-codes
     AS ERROR R-Y2N-G7S
     FOR BT-00-Code
-    IN *
+    IN *;
 
 ---- STAGE 5 ----
 
@@ -116,7 +119,7 @@ WITH ND-Root
   ASSERT ?is-known-organisation(BT-00-Identifier)
     AS ERROR R-D4K-P9M
     FOR BT-00-Identifier
-    IN *
+    IN *;
 ----
 A rules file that uses all kinds of declarations: an API endpoint, a dynamic function that calls it, and a global
 variable.
@@ -139,6 +142,12 @@ EFX-1 expressions only in the field metadata, as the conditions and assertions o
 An include directive inserts the content of another file into a rules file. You use it to divide a large set of
 rules into several files, for example one file for each validation stage, and to share declarations between rules
 files.
+
+.Grammar
+[source,antlr]
+----
+includeDirective: IncludeDirective IncludePath;
+----
 
 .Syntax
 ----
@@ -184,7 +193,7 @@ WITH ND-Root
   ASSERT BT-00-Text is present
     AS ERROR R-K7P-M2Q
     FOR BT-00-Text
-    IN *
+    IN *;
 
 #include "stages/stage-2a.efx"   // stage 2a is kept in its own file
 ----

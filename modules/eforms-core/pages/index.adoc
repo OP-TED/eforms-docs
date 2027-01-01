@@ -1,52 +1,45 @@
 = eForms Core Library for Java developers
 
-The eForms Core Library is a Java library for the tasks that every eForms application has to perform as soon as it
-works with real notices. This page explains why these tasks are needed, shows how the library performs them, and
-shows how an application prepares to display a notice. The other pages of this guide give the details.
+The eForms Core Library helps Java applications read a notice and use the SDK version with which it was
+prepared. This guide explains how to obtain the files of that version, read its metadata and select the
+components that process the notice.
 
 If eForms and the eForms SDK are new to you, read
 xref:guide:understanding-the-sdk.adoc[Understanding the SDK] first.
 
 == What the library is for
 
-An eForms notice is an XML document that describes a public procurement procedure. Its content is defined by the
-eForms SDK: the fields that a notice can contain, the codelists of their values, the notice subtypes, the validation
-rules and the templates that display a notice. Your application needs these files to create, check or display a
-notice.
+An eForms notice is an XML document that describes a public procurement procedure. The SDK defines the
+fields that a notice can contain, the codelists of their values, the notice subtypes, the validation rules
+and the templates for displaying the notice. Applications use these files to create, check or display notices.
 
-The SDK is not a fixed set of files. The Publications Office publishes new versions regularly, and TED accepts each
-version for at least twelve months (see xref:eforms-common::active-versions/index.adoc[Active SDK versions]). So
-several versions are in use at the same time. Each notice states the version that it was made with, in its element
-`cbc:CustomizationID`, and it must be read with that version. As a result, your application:
+Several xref:eforms-common::active-versions/index.adoc[versions of the SDK] can be in use at the same time.
+Each notice states which version it uses in the element `cbc:CustomizationID`. An application that processes
+notices of different versions therefore needs to keep the files of those versions side by side and select the
+right ones for each notice. The code that reads them may also differ between major versions.
 
-* needs the files of several SDK versions side by side, including versions published after your application;
-* must find out which version each notice uses, before it does anything else with the notice;
-* must read the metadata of the right version: the fields, nodes and codelists of one version differ from those of
-the next;
-* must sometimes run different code for different versions. Between SDK 1 and SDK 2 the files and the EFX language
-changed, so part of the code of an application differs between the two.
-
-Every eForms application has to do these tasks. The library does them once, so that you do not have to. The
-Publications Office develops it and uses it in its own applications: the xref:efx-toolkit:index.adoc[EFX Toolkit]
-and the Notice Viewer are built on it.
+The Publications Office develops the library and uses it in the xref:efx-toolkit:index.adoc[EFX Toolkit]
+and the Notice Viewer.
 
 == The parts of the library
-
-For each of these tasks, the library has a part that does it:
 
 Finding out the SDK version of a notice::
 `NoticeDocument` reads the SDK version, the notice subtype and the languages from the XML of a notice. See
 xref:{page-component-version}@eforms:eforms-core:notices-and-xpath.adoc[Notices, XPath and other tools].
 
-Having the files of each SDK version::
+Obtaining the files of each SDK version::
 `SdkDownloader` downloads a version of the SDK when your application needs it, into a folder of its own, and
 `SdkResourceLoader` gives you the path to any of its files. See
 xref:{page-component-version}@eforms:eforms-core:sdk-files.adoc[Downloading and loading SDKs].
 
 Reading the metadata of a version::
-The repositories read the fields, nodes, data types, codelists and notice subtypes of a version into Java objects.
-They give the same objects for SDK 1 and SDK 2, although the files differ. See
+The repositories give you the fields, nodes, data types, codelists and notice subtypes as Java objects.
+You use the same methods for SDK 1 and SDK 2. See
 xref:{page-component-version}@eforms:eforms-core:sdk-metadata.adoc[Reading the SDK metadata].
+
+Finding the fields and nodes that describe a business entity::
+For SDK 2, you can also start with a business entity and follow its properties to the corresponding fields
+and nodes. See xref:{page-component-version}@eforms:eforms-core:business-entities.adoc[Reading business entities].
 
 Running the right code for each major version::
 You write one class for each major version and mark it with the annotation `@SdkComponent`. A factory then creates
@@ -55,57 +48,70 @@ xref:{page-component-version}@eforms:eforms-core:components.adoc[Components for 
 
 == Preparing to display a notice
 
-The example below prepares what an application needs to display a notice: the files and the metadata of its SDK
-version, and the code written for its major version. It uses the four parts in the order in which an application needs
-them:
+To prepare to display a notice, first read its SDK version. Use the same `SdkVersion` for the download,
+the repositories and the choice of generator. The downloader and the repositories also share the same root
+folder, with one subfolder per SDK version.
+
+The application supplies the HTML generator and its factory. The remaining classes in the example
+come from Java and the Core Library.
+
+[source,java]
+----
+import java.nio.file.Path;
+import eu.europa.ted.eforms.NoticeDocument;
+import eu.europa.ted.eforms.sdk.SdkVersion;
+import eu.europa.ted.eforms.sdk.repository.SdkFieldRepository;
+import eu.europa.ted.eforms.sdk.repository.SdkNodeRepository;
+import eu.europa.ted.eforms.sdk.repository.SdkRepositoryFactory;
+import eu.europa.ted.eforms.sdk.resource.SdkDownloader;
+----
 
 [source,java]
 ----
 // 1. Find out which SDK version the notice uses, for example "1.16" or "2.0".
 NoticeDocument notice = new NoticeDocument(Path.of("notice.xml"));
-String sdkVersion = notice.getEformsSdkVersion();
+SdkVersion sdkVersion = new SdkVersion(notice.getEformsSdkVersion());
 
 // 2. Make sure that the files of this version are on disk.
 Path sdkRoot = Path.of("eforms-sdk");
 SdkDownloader.downloadSdk(sdkVersion, sdkRoot);
-Path sdkPath = SdkResourceLoader.getResourceAsPath(sdkVersion, null, sdkRoot);
 
 // 3. Read the fields and nodes of this version.
-SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkPath);
-SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkPath, nodes);
+SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkRoot);
+SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkRoot, nodes);
 
 // 4. Create the generator written for the major version of the notice.
 HtmlGenerator generator = HtmlGeneratorFactory.getHtmlGenerator(sdkVersion, "en");
 ----
 
-`HtmlGenerator` and `HtmlGeneratorFactory` stand for code of your own application: an interface, one implementation
-for each major version, and a factory (see
-xref:{page-component-version}@eforms:eforms-core:components.adoc[Components for each SDK version]). The same code
-handles a notice of SDK 1.16 and a notice of SDK 2.0: the first time, the library downloads each version, and from
-then on each notice is read with its own version.
-
-Your application then uses the XML of the notice, the metadata and the generator to display the notice. The library
-does not display notices itself: it gives your application what it needs to do so.
+The application can now pass the XML of the notice and its metadata to the generator. See
+xref:{page-component-version}@eforms:eforms-core:components.adoc[Components for each SDK version] for the
+implementations of `HtmlGenerator` and the factory that selects one of them.
 
 == Versions
 
-Version 2 of the library goes with SDK 2. It is still a pre-release: the final version 2.0.0 will come with the
-final release of SDK 2.0.0. Version 2 requires Java 21 or later.
-
-Version 2 reads the files of both major versions of the SDK, 1 and 2: it has its own classes for each of them. Version
-1.10.0 is the last release of version 1, which receives no more updates.
+Version 2 of the library requires Java 21 or later. It reads SDK 1 and SDK 2. The business entity repository
+requires an SDK 2 distribution containing the three business entity files. Version 1.10.0 was the last
+release of the version 1 series.
 
 == Adding the library to your project
 
-The library is published on Maven Central. Add the dependency to the `pom.xml` file of your project, with the version
-that you need, for example the pre-release `2.0.0-alpha.1`:
+Add the following dependency to your `pom.xml`. Set the Maven property `eforms-core.version` to the version
+of the *library* that you use. The application selects the version of the *SDK* when it runs.
+
+[NOTE]
+====
+This guide covers the development version of the library following `2.0.0-alpha.2`. To run the examples that
+use the new business entity API before its release, build and install `2.0.0-SNAPSHOT` locally with
+`mvn install` from the library project. Published releases are available from Maven Central.
+====
 
 [source,xml]
 ----
 <dependency>
   <groupId>eu.europa.ted.eforms</groupId>
   <artifactId>eforms-core-java</artifactId>
-  <version>2.0.0-alpha.1</version>
+  <version>${eforms-core.version}</version>
 </dependency>
 ----
 

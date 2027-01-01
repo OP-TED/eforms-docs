@@ -14,6 +14,12 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-conversion[Type co
 
 Converts a number, an indicator, a date, a time, a date-time or a duration to a text value.
 
+.Grammar
+[source,antlr]
+----
+textConversionFunction: Text '(' expression ')';
+----
+
 .Syntax
 ----
 text(<number>) → text
@@ -80,7 +86,7 @@ string(count(BT-13-Text))
 ----
 Uses the name `string`. The result is the number of values of the repeatable field `BT-13-Text`, as text.
 
-.From the SDK (`validation/rules.efx`)
+.An equivalent expression for a rule in `validation/rules.efx`
 [source,efx]
 ----
 WITH BT-52-Lot
@@ -104,6 +110,12 @@ xref:efx:language-reference/functions/text.adoc#fn-concat[concat]
 == number
 
 Converts a text value or an indicator to a number.
+
+.Grammar
+[source,antlr]
+----
+numberConversionFunction: Number '(' expression ')';
+----
 
 .Syntax
 ----
@@ -159,6 +171,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-number[Number]
 
 Converts a number to an indicator.
 
+.Grammar
+[source,antlr]
+----
+indicatorConversionFunction: Indicator '(' expression ')';
+----
+
 .Syntax
 ----
 indicator(<number>) → indicator
@@ -197,6 +215,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator
 == date
 
 Converts a text value to a date.
+
+.Grammar
+[source,antlr]
+----
+dateConversionFunction: Date '(' expression ')';
+----
 
 .Syntax
 ----
@@ -241,6 +265,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-date[Date]
 
 Converts a text value to a time.
 
+.Grammar
+[source,antlr]
+----
+timeConversionFunction: Time '(' expression ')';
+----
+
 .Syntax
 ----
 time(<text>) → time
@@ -278,6 +308,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-time[Time]
 == date-time
 
 Converts a text value to a date-time.
+
+.Grammar
+[source,antlr]
+----
+dateTimeConversionFunction: DateTime '(' expression ')';
+----
 
 .Syntax
 ----
@@ -323,6 +359,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-date-time[Date-time
 
 Converts a text value to a duration in days, hours, minutes and seconds.
 
+.Grammar
+[source,antlr]
+----
+dayTimeDurationConversionFunction: DayTimeDurationFunction '(' expression ')';
+----
+
 .Syntax
 ----
 day-time-duration(<text>) → duration
@@ -361,6 +403,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-duration[Duration]
 == year-month-duration
 
 Converts a text value to a duration in years and months.
+
+.Grammar
+[source,antlr]
+----
+yearMonthDurationConversionFunction: YearMonthDurationFunction '(' expression ')';
+----
 
 .Syntax
 ----

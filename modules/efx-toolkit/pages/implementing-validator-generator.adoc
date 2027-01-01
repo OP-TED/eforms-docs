@@ -77,10 +77,11 @@ A rule is an `AssertRule` or a `ReportRule`. Both have the same properties:
 
 `getId()`, `getSeverity()`:: The rule identifier, and `ERROR`, `WARNING` or `INFO` (see
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]).
-`getSubject()`:: The `FOR` target of the rule, where a finding is reported.
+`getSubject()`:: The `FOR` target of the rule, where a finding is reported. Use `element()` on
+the returned context for the target identifier and its kind, field or node.
 `getNoticeSubtypeRange()`:: The notice subtypes of the `IN` clause. `asList()` returns them, and `isUniversal()`
 says whether the clause was `IN *`.
-`getScope()`:: `PRE` or `POST` from the `SCOPE` clause, or `ANY` when the rule has none (see
+`getScope()`:: `PRE` or `POST` from `SCOPE @PRE` or `SCOPE @POST`, or `ANY` when the rule has none (see
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-scope-clause[`SCOPE` clause]).
 `getFlag()`:: The flag of the rule, or `null`.
 `getNature()`:: `DYNAMIC` for a rule that calls a dynamic function itself, in its test, and `STATIC` otherwise. A
@@ -189,6 +190,25 @@ do.
 `findReferencedDynamicVariables()` finds the variables by their names in the translated test (see
 xref:efx-toolkit:expression-model.adoc#_variables_in_the_scripts_of_rules[Variables in the scripts of rules]). With a
 script generator that writes variables in another way than XPath, find them in another way.
+
+== Reporting a finding on a reference
+
+The `WITH` clause selects the occurrences to check. The `FOR` clause names the SDK field or
+node on which to report a finding. When the rule uses an expression, it can test data at a
+different location from the subject. For a semantic assertion, the toolkit uses the subject
+to construct the test, following references as necessary.
+
+[example]
+====
+In a `Buyer` context, `ASSERT IS NOT EMPTY` with `FOR .name` checks the name of the
+organisation acting as that buyer. The test follows the buyer's organisation reference.
+The subject of the finding is the name field, `BT-500-Organization-Company`. Reading every
+organisation name from the notice root would also include organisations unrelated to this buyer.
+====
+
+Use the translated test from the validation model when generating the check.
+For the fields and nodes that can affect the result, see
+xref:efx-toolkit:dependencies.adoc[Finding dependencies].
 
 == Semantic assertions
 

@@ -13,13 +13,20 @@ A rule states a condition that the notice must meet, or a situation that the val
 the information needed to report a problem: its severity, the identifier of the rule, the field or node concerned,
 and the notice subtypes to which the rule applies.
 
+.Grammar
+[source,antlr]
+----
+rule: indentation? test asClause forClause inClause scopeClause? ';';
+----
+
 .Syntax
 ----
 <test> AS <severity> <rule-identifier> FOR <target> IN <notice-subtypes>;
 <test> AS <severity> <rule-identifier> FOR <target> IN <notice-subtypes> SCOPE <scope>;
 ----
 
-<test>:: what the rule checks, in one of the following forms:
+<test>:: what the rule checks. In each of the forms below, a
+<<rul-semantic-assertion,semantic assertion>> can take the place of the condition after `ASSERT`.
 * `ASSERT <condition>` or `REPORT <condition>` (see
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-assert-clause[`ASSERT` clause] and
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-report-clause[`REPORT` clause]);
@@ -33,7 +40,7 @@ xref:efx:language-reference/rules/rule-clauses.adoc#rul-as-clause[`AS` clause]).
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]).
 <notice-subtypes>:: the notice subtypes to which the rule applies (see
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-in-clause[`IN` clause]).
-<scope>:: optional. The kind of validation to which the rule is limited, and a flag (see
+<scope>:: optional. A scope annotation, a flag or both (see
 xref:efx:language-reference/rules/rule-clauses.adoc#rul-scope-clause[`SCOPE` clause]).
 
 The validation evaluates a rule for each occurrence that the context of its rule-set matches, in the notices whose
@@ -101,6 +108,12 @@ xref:efx:language-reference/rules/rules-file.adoc#rul-rules-file[Rules file]
 
 The `WHEN` clause makes a rule conditional: the rule applies only to the occurrences for which the precondition of
 the `WHEN` clause is true.
+
+.Grammar
+[source,antlr]
+----
+whenClause: WHEN expression;
+----
 
 .Syntax
 ----
@@ -181,6 +194,12 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-displa
 The `ASSERT` clause states a condition that the notice must meet. The rule records a finding when the condition is
 false.
 
+.Grammar
+[source,antlr]
+----
+assertClause: ASSERT (expression | behaviour);
+----
+
 .Syntax
 ----
 ASSERT <condition>
@@ -237,6 +256,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator
 A semantic assertion states, in a few fixed words, what the rule requires of the field or node that it validates,
 such as "it is mandatory" or "its value has at most 100 characters". You write it after `ASSERT`, in the place of a
 condition.
+
+.Grammar
+[source,antlr]
+----
+semanticAssertion: ASSERT behaviour;
+----
 
 .Syntax
 ----
@@ -429,6 +454,12 @@ xref:efx:language-reference/rules/rule-clauses.adoc#rul-for-clause[`FOR` clause]
 The `REPORT` clause states a situation that the validation must report. The rule records a finding when the
 condition is true.
 
+.Grammar
+[source,antlr]
+----
+reportClause: REPORT expression;
+----
+
 .Syntax
 ----
 REPORT <condition>
@@ -489,6 +520,12 @@ xref:efx:language-reference/functions/indicator.adoc#fn-not[not]
 
 `OTHERWISE` starts a fallback rule: the last rule of a rule-set whose other rules all have a `WHEN` clause. The
 fallback rule applies to the occurrences for which none of the preconditions of the rule-set is true.
+
+.Grammar
+[source,antlr]
+----
+fallbackTest: OTHERWISE_ASSERT (expression | behaviour) | OTHERWISE_REPORT expression;
+----
 
 .Syntax
 ----
@@ -569,6 +606,12 @@ xref:efx:language-reference/rules/rule-sets.adoc#rul-rule-set[Rule-set]
 
 The `AS` clause gives the severity of the findings of a rule and the identifier of the rule.
 
+.Grammar
+[source,antlr]
+----
+asClause: AS severity ruleId;
+----
+
 .Syntax
 ----
 AS ERROR <rule-identifier>
@@ -638,20 +681,51 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-identifiers[I
 
 The `FOR` clause names the field or node that a rule validates: the target of the rule.
 
-.Syntax
+.Grammar
+[source,antlr]
 ----
-FOR <field-identifier>
-FOR <node-identifier>
+forClause: FOR mention;
 ----
 
-<field-identifier>:: the identifier of a field, for example `BT-00-Number`.
-<node-identifier>:: the identifier of a node, for example `ND-RepeatableNode`.
+.Syntax
+----
+FOR <mention>
+----
+
+<mention>:: the xref:efx:language-reference/expressions/references.adoc#expr-mention[mention]
+of a field or a node in either notation. For example, in the context of a lot,
+`FOR BT-137-Lot`, `FOR Lot.identifier` and `FOR .identifier` name the same field.
 
 Each finding of a rule refers to its target. Applications use the target to show the message next to the matching
 input field, or group of fields, of a notice form.
 
-The target does not change where the validation evaluates the rule: the context of the rule-set decides that. The
-target is usually the field or node that the condition is about, but it can be any field or node.
+The target tells the application where to report a finding. The `WITH` clause sets the
+context in which the rule runs. An explicit condition, including a condition after `VIA`,
+reads the references it contains. A <<rul-semantic-assertion,semantic assertion>> without
+`VIA` also reads the subject named by `FOR`, exactly as if the subject appeared in the test.
+
+For example, consider the following two rules separately.
+
+[source,efx]
+----
+WITH Lot
+  ASSERT NOT REPEATED AS ERROR R-X1Y-W2Z FOR .identifier IN 1;
+----
+
+[source,efx]
+----
+WITH Lot
+  ASSERT NOT REPEATED AS ERROR R-X1Y-W2Z FOR notice.lots.identifier IN 1;
+----
+
+Both run once per lot. The first checks `count(.identifier) < 2` on the current lot.
+The second checks `count(notice.lots.identifier) < 2` across the notice on every pass.
+With two lots that each have one identifier, the first passes twice and the second fails
+twice. To perform the notice-wide check only once, use `WITH notice`.
+
+A subject such as `BuyerOrganisation.name` selects only the names of organisations acting
+as buyers. A subject such as `TenderingParty.tenderers` in a `WITH Tenderer` rule selects
+the tenderers of the enclosing party.
 
 The target also links each rule to the data that it depends on. For each rule, the translator records the fields and
 nodes to which the rule refers, with its target. A notice editor uses this information to check the rules concerned
@@ -663,9 +737,8 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]
 
 *Restrictions*
 
-* The target is only a field identifier or a node identifier. It cannot have a predicate, be an absolute reference
-  or use a context override.
-* The target must be a field or node defined in the SDK.
+* The target must identify a field or node in the SDK. It cannot have a qualifier, start with
+  a slash or variable, or contain an arrow. Put the selection in `WITH` or in the expression.
 
 *Examples*
 
@@ -694,6 +767,24 @@ WITH BT-13-Text
 ----
 A rule whose target is also its context.
 
+[source,efx]
+----
+WITH notice.buyers
+  ASSERT IS NOT EMPTY
+    AS ERROR R-BUY-001
+    FOR .name
+    IN *;
+----
+
+The rule checks the name of the organisation identified by each buyer. `FOR .name` names
+the organisation name field for the finding. The behaviour reads it by the same path as
+`ASSERT .name is present`. A name belonging to an unrelated organisation cannot satisfy the rule.
+
+The target of a reference and the field that stores it are different definitions. In the context
+of `LotResult`, `FOR .lotReference` identifies the lot node. `FOR .lotReference:identifier` identifies
+the field `BT-13713-LotResult`. When a reference can have several target types, put the type filter
+in the selection. To report a finding on the stored field, use `:identifier` in `FOR`.
+
 *See also:* xref:efx:language-reference/rules/rule-clauses.adoc#rul-rule[Rule],
 xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause],
 xref:efx:language-reference/foundations/notice-data.adoc#data-field[Field],
@@ -703,6 +794,12 @@ xref:efx:language-reference/foundations/notice-data.adoc#data-node[Node]
 == `IN` clause
 
 The `IN` clause lists the notice subtypes to which a rule applies.
+
+.Grammar
+[source,antlr]
+----
+inClause: IN ('*' | ANY | noticeTypeRange (',' noticeTypeRange)*);
+----
 
 .Syntax
 ----
@@ -782,7 +879,14 @@ xref:efx:language-reference/rules/rule-clauses.adoc#rul-when-clause[`WHEN` claus
 [[rul-scope-clause]]
 == `SCOPE` clause
 
-The `SCOPE` clause limits a rule to one kind of validation. It can also add a flag that classifies the rule.
+The `SCOPE` clause can limit a rule to one kind of validation, add a flag that classifies the rule,
+or do both.
+
+.Grammar
+[source,antlr]
+----
+scopeClause: SCOPE (scopeAnnotation flag? | flag scopeAnnotation?);
+----
 
 .Syntax
 ----
@@ -846,11 +950,11 @@ WITH ND-Root
 The validation checks the first rule only while the user fills in the notice, and the other two only when it
 validates the complete notice. The findings of the third rule carry the flag `lawfulness`.
 
-.From the SDK (`validation/rules.efx`)
+.From the SDK (`validation/rules.efx`, other rules in the rule-set omitted)
 [source,efx]
 ----
 WITH BT-105-Procedure
-  ASSERT BT-105-Procedure in [...procedure-type-10]
+  ASSERT IN [...procedure-type-10]
     AS ERROR R-K2X-XTF
     FOR BT-105-Procedure
     IN 10

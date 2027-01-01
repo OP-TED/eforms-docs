@@ -1,0 +1,371 @@
+= Reading business entities
+
+A business entity tells you which properties you can use to describe a participant, object or event
+in a procurement procedure. To find the field that records a property's value, you also need to know
+where the property occurs in the notice. For example, a lot and a part both have a procurement scope
+with a title, but the SDK assigns a different field to each title.
+
+The `SdkBusinessEntityRepository` gives you both the property declarations and their uses in the
+composition of a notice. It describes the information a notice can contain. To read a value in a
+particular notice, your application uses the field's XPath to select it in the XML.
+
+For the concepts used here, see
+xref:{page-component-version}@eforms:fields:business-entity-model.adoc[Business entities].
+For the three SDK files that define the model, see
+xref:{page-component-version}@eforms:fields:business-entities.adoc[Business entity metadata].
+
+== Loading the model
+
+Use `SdkRepositoryFactory` to load the nodes and fields of an SDK 2 version first. When you
+load the business entities, pass the same version and root folder, followed by the field and node
+repositories. The factory uses them to link the properties to the corresponding fields and nodes.
+
+[source,java]
+----
+SdkVersion sdkVersion = new SdkVersion("2.0");
+Path sdkRoot = Path.of("eforms-sdk");
+
+SdkNodeRepository nodes = SdkRepositoryFactory.getSdkNodeRepository(sdkVersion, sdkRoot);
+SdkFieldRepository fields = SdkRepositoryFactory.getSdkFieldRepository(sdkVersion, sdkRoot, nodes);
+SdkBusinessEntityRepository entities =
+    SdkRepositoryFactory.getSdkBusinessEntityRepository(sdkVersion, sdkRoot, fields, nodes);
+----
+
+The example uses `SdkVersion` from `eu.europa.ted.eforms.sdk` and the factory and repositories from
+`eu.europa.ted.eforms.sdk.repository`. The classes that describe the entities and properties below
+are in `eu.europa.ted.eforms.sdk.entity`.
+
+If you already have the folder of one SDK, pass it to `getSdkBusinessEntityRepositoryFromFolder`
+in place of the root folder. For JSON in memory, use `getSdkBusinessEntityRepositoryFromJson`.
+After the version, pass three Jackson 3 `JsonNode` objects in the order hierarchy, properties,
+composition, followed by the field and node repositories. See
+xref:{page-component-version}@eforms:eforms-core:sdk-metadata.adoc[Reading the SDK metadata].
+
+The repository factory throws `InstantiationException` if the SDK version does not support business
+entities, as is the case for SDK 1, or if it cannot load the model. For example, loading fails if
+the SDK names an unknown field or node, or supplies a lookup without its reference property.
+When the metadata omits the identifier altogether, the corresponding method returns `null`.
+
+== Which properties does an entity have?
+
+`getBusinessEntities()` returns the entity definitions by SDK identifier. Each `SdkBusinessEntity`
+gives you its name, description and label identifier. `getNotice()` returns the definition of the
+`Notice` entity, which represents the document as a whole.
+
+Use `getProperties()` to list the declarations on an entity, including those it inherits.
+A property remains available here even if the composition makes no use of it.
+`getProperty(name)` returns one declaration, or `null` if the entity has no such property.
+A declaration has no path, field or node because it applies wherever the entity is used.
+
+When a property is inherited, the entity that declared it may be several levels above the derived
+entity. `getBaseEntity()` gives the immediate base entity. `getDeclaringEntity()` on the property
+takes you directly to the entity that declared it.
+
+[example]
+====
+`LotProcurementScope` inherits its title from `ProcurementScope` through `PartProcurementScope`.
+
+[source,java]
+----
+SdkBusinessEntity scope = entities.getBusinessEntities().get("LotProcurementScope");
+SdkBusinessEntityProperty title = scope.getProperty("title");
+
+scope.getBaseEntity().getId();       // "PartProcurementScope"
+title.getDeclaringEntity().getId();  // "ProcurementScope"
+title.getBusinessTermId();           // "BT-21"
+title.getPath();                     // null
+----
+====
+
+`isRepeatable()` on a property tells you whether it can have several values within one instance
+of the entity. This is independent of how often the entity itself occurs in a notice.
+
+[example]
+====
+A notice can describe several lots. Each lot has a single identifier.
+
+[source,java]
+----
+SdkBusinessEntity lot = entities.getBusinessEntities().get("Lot");
+entities.getNotice().getProperty("lots").isRepeatable(); // true
+lot.getProperty("identifier").isRepeatable();            // false
+----
+====
+
+== Which field or node supplies a property?
+
+To find out where the SDK records a value, follow a path through the composition.
+`getNoticeComposition()` returns the top-level properties of `Notice` by name, in SDK order.
+Each property is an `SdkBusinessEntityProperty`. Its public nested classes describe how to read it.
+
+* `Primitive.getField()` gives the field that supplies a primitive value at this path.
+* `EntityValued.getEntityType()` gives the related entity's definition. `getNode()` gives
+the node, if specified. Both kinds of entity-valued property share these methods.
+** `ContainedEntity.getProperties()` lists the properties nested at this path.
+** `ReferencedEntity.getReferenceField()` gives the field holding the identifier of an entity
+described elsewhere in the notice. `ReferencedSupertype` specialises this reference for
+the base entity that supplies inherited properties.
+
+If you know the path, pass the successive property names to `getNoticeProperty` as separate strings
+or as a `List<String>`. Start with the first property of `Notice`. Omit the root name and the dots
+used in entity notation. An empty or unknown path returns `null`.
+
+The examples use casts for known paths. For a path supplied by a user, check the result with
+`instanceof` before accessing the methods of a particular property class.
+
+[example]
+====
+The procurement scopes of a lot and a part inherit the same declaration for the title.
+The path determines which title field to use.
+
+[source,java]
+----
+var lotTitle = (SdkBusinessEntityProperty.Primitive) entities.getNoticeProperty(
+    "lots", "procurementScope", "title");
+var partTitle = (SdkBusinessEntityProperty.Primitive) entities.getNoticeProperty(
+    "parts", "procurementScope", "title");
+
+lotTitle.getField().getId();            // "BT-21-Lot"
+partTitle.getField().getId();           // "BT-21-Part"
+lotTitle.getPath();                     // [lots, procurementScope, title]
+lotTitle.getEnclosingProperty().getNode().getId(); // "ND-LotProcurementScope"
+----
+====
+
+`getEnclosingProperty()` gives the `ContainedEntity` one step back along the composition path.
+It returns `null` for a top-level property or a declaration. On a reference property it takes
+you back to the property containing the reference.
+
+=== Entities used at several nodes
+
+An entity definition can have an anchor node, available through `SdkBusinessEntity.getNode()`.
+The anchor is the node that represents instances of the entity in the XML. Where the entity has an
+anchor, `SdkBusinessEntity.isRepeatable()` tells you whether that node can repeat.
+
+Some entities occur at several nodes and have no single anchor. In that case,
+`SdkBusinessEntity.getNode()` returns `null`. Use `getNode()` and `isRepeatable()` on the
+property at the path you are interested in.
+
+[example]
+====
+The SDK uses the `Address` entity for both the address of a business and that of an ultimate
+beneficial owner. The two addresses occur at different nodes.
+
+[source,java]
+----
+var address = entities.getBusinessEntities().get("Address");
+var businessAddress = (SdkBusinessEntityProperty.ContainedEntity) entities.getNoticeProperty(
+    "businessParty", "address");
+var ownerAddress = (SdkBusinessEntityProperty.ContainedEntity) entities.getNoticeProperty(
+    "ubos", "address");
+
+address.getNode();                 // null
+businessAddress.getNode().getId(); // "ND-BusinessAddress"
+ownerAddress.getNode().getId();    // "ND-UBOAddress"
+----
+====
+
+=== The data type at a particular path
+
+For a `Primitive` property, `getDeclaredDataType()` gives the type in the declaration.
+`getDataType()` gives the type of the field at this path, which can be more specific.
+Without a field it returns the declared type. If the declaration also omits the type, it returns `null`.
+
+[example]
+====
+The SDK declares the vehicle count as a number. The field that records it requires an integer.
+
+[source,java]
+----
+var count = (SdkBusinessEntityProperty.Primitive) entities.getNoticeProperty(
+    "result", "lotResults", "vehicleProcurementDetails", "statistics", "count");
+
+count.getDeclaredDataType(); // "number"
+count.getDataType();         // "integer"
+count.getField().getId();    // "OPT-156-LotResult"
+----
+====
+
+== Where does a reference lead?
+
+An application follows a reference by matching an identifier recorded at the source with the
+identifier of an instance described elsewhere. The SDK supplies a lookup that identifies the
+target entity and, where possible, the node at which its instances occur. The library combines
+the reference and its lookup in a single `SdkBusinessEntityProperty.ReferencedEntity`.
+
+* `getReferenceField()` gives the field that records the identifier at the source.
+* `getEntityType()` gives the target entity specified by the lookup. `getDeclaredEntityType()` gives
+the entity named in the reference declaration, if any.
+* `getNode()` gives the target node if the SDK specifies one.
+
+To follow the reference, pass the target entity's SDK identifier to
+`SdkBusinessEntityRepository.getTargetIdentifierField`. It returns the `SdkField` to read on
+each candidate instance. Select the instance whose field value matches the value recorded at
+the source. If the entity has no node of its own, use the node supplied by the lookup
+to locate the candidates. The method returns `null` for an unknown entity or one with
+no matching field.
+
+[example]
+====
+A lot result refers to a lot. To identify the lot in a notice, compare the value of the reference
+field on the result with the identifier of each lot. The repository gives you the definitions of
+both fields and the node at which to look for the lots.
+
+[source,java]
+----
+var reference = (SdkBusinessEntityProperty.ReferencedEntity) entities.getNoticeProperty(
+    "result", "lotResults", "lotReference");
+
+var target = reference.getEntityType();
+var matchField = entities.getTargetIdentifierField(target.getId());
+
+reference.getReferenceField().getId(); // "BT-13713-LotResult"
+reference.getNode().getId();           // "ND-Lot"
+matchField.getId();                    // "BT-137-Lot"
+----
+====
+
+To inspect the identifier declared on the entity itself, use `getInstanceIdentifier()`.
+It returns `null` if the entity declares none. The repository can still find a matching field
+if the entity inherits its identifier or records a reference to its base entity.
+
+An identifier declaration gives the `identifierField()` and can also give a `captionField()`
+to help the reader recognise the instance. For a lot, the caption is its title. For an entity
+identified by reference, `referencedBusinessEntity()` gives the entity that supplies the
+identifier scheme.
+
+[example]
+====
+A subcontractor identifies a main contractor by recording an organisation identifier.
+Look among the tenderers in the same tendering party. Each tenderer records its own
+reference to an organisation. Compare these two locally recorded values.
+
+[source,java]
+----
+var mainContractors = (SdkBusinessEntityProperty.ReferencedEntity) entities.getNoticeProperty(
+    "result", "tenderingParties", "subContractors", "mainContractors");
+var tenderer = mainContractors.getEntityType();
+
+mainContractors.getReferenceField().getId();                 // "OPT-301-Tenderer-MainCont"
+mainContractors.getNode().getId();                           // "ND-Tenderer"
+tenderer.getInstanceIdentifier();                            // null
+entities.getTargetIdentifierField(tenderer.getId()).getId(); // "OPT-300-Tenderer"
+----
+
+The last field belongs to the tenderer's `+_self_+` property. It identifies the tenderer
+within that party even though `Tenderer` declares no instance identifier of its own.
+====
+
+A reference has no nested properties at the source. To inspect the target's declarations, use
+`getEntityType().getProperties()`. If a property has data type `id-ref` but no corresponding
+lookup in its declaration, the library represents it as a `Primitive` property.
+
+=== References with several possible targets
+
+A reference can have several possible targets. In that case the SDK can give their common base
+entity without specifying a single target node. The reference field still identifies the possible
+entities through `getReferencedBusinessEntityIds()`. Ask for the matching field of each
+concrete entity you want to consider.
+
+[example]
+====
+A tender can refer to a lot or a group of lots. Both derive from `Section`.
+
+[source,java]
+----
+var tenderLot = (SdkBusinessEntityProperty.ReferencedEntity) entities.getNoticeProperty(
+    "result", "tenders", "lotReference");
+
+tenderLot.getEntityType().getId();                             // "Section"
+tenderLot.getNode();                                           // null
+tenderLot.getReferenceField().getReferencedBusinessEntityIds(); // [LotsGroup, Lot]
+entities.getTargetIdentifierField("LotsGroup").getId();        // "BT-137-LotsGroup"
+entities.getTargetIdentifierField("Lot").getId();              // "BT-137-Lot"
+----
+====
+
+=== When a reference supplies inherited properties
+
+In polymorphic composition, a derived entity refers to the instance of its base entity that supplies
+its inherited properties. The library represents this reference as a `ReferencedSupertype`
+under the reserved name `+_self_+`. You can read the inherited properties directly on the derived entity.
+
+[example]
+====
+A buyer is an organisation acting in the role of buyer. The buyer's reference identifies the organisation
+whose name to read.
+
+[source,java]
+----
+var organisation = (SdkBusinessEntityProperty.ReferencedSupertype) entities.getNoticeProperty(
+    "buyers", "_self_");
+var buyerName = (SdkBusinessEntityProperty.Primitive) entities.getNoticeProperty("buyers", "name");
+
+organisation.getReferenceField().getId(); // "OPT-300-Procedure-Buyer"
+organisation.getEntityType().getId();     // "BuyerOrganisation"
+organisation.getNode().getId();           // "ND-Organization"
+buyerName.getField().getId();             // "BT-500-Organization-Company"
+----
+====
+
+== Identifying a change to an earlier notice
+
+A change notice can identify a particular instance or refer to a section of the earlier notice
+as a whole. `SdkBusinessEntity.getChangeIdentification()` returns the corresponding instructions,
+or `null` if the SDK supplies none.
+
+First check `identifyInChangeNotice()`. If it is true, `useInstanceIdentifier()` determines
+whether to use the instance identifier (`true`) or the fixed value returned by `changeIdentifier()`
+(`false`). For instance, `BUYER` identifies the buyers collectively, even though
+`getTargetIdentifierField("Buyer")` gives the field that identifies an individual buyer.
+For the SDK metadata, see
+xref:{page-component-version}@eforms:fields:business-entities.adoc#change-identification[Change identification].
+
+== Which properties use a given field or node?
+
+The same field or node can occur at several paths. `getPropertiesForField` includes both primitive
+properties and references whose identifiers are stored in that field. `getPropertiesForNode` includes
+both structural properties and references to that node. Each method returns the matches in composition
+order, or an empty list if there are none.
+
+[example]
+====
+The field on a lot result leads to its reference to a lot. Searching by the lot node also
+finds the property that contains the lots. To keep only paths where the lots are described,
+select the contained entities.
+
+[source,java]
+----
+var resultReferences = entities.getPropertiesForField("BT-13713-LotResult");
+resultReferences.getFirst().getPath(); // [result, lotResults, lotReference]
+
+var lotPaths = entities.getPropertiesForNode("ND-Lot").stream()
+    .filter(SdkBusinessEntityProperty.ContainedEntity.class::isInstance)
+    .map(SdkBusinessEntityProperty::getPath)
+    .toList(); // [[lots]]
+----
+====
+
+The root node belongs to `Notice` itself. Use `entities.getNotice().getNode()` to obtain it.
+
+== Reading the original SDK records
+
+If you need to inspect the entries as the SDK supplies them, the records in
+`eu.europa.ted.eforms.sdk.json.businessentity` preserve the order of the lists, including duplicate
+entries and separate lookups. The three top-level records are `BusinessEntityHierarchy`,
+`BusinessEntityProperties` and `NoticeComposition`. Unknown JSON keys are ignored.
+
+If you already have these records, you can build the entity definitions and the composition
+separately. The first call links the definitions to their base entities, identifiers and property
+declarations. The second matches the properties to fields and nodes at each path. The variables
+`hierarchy`, `properties` and `composition` below hold the three top-level records respectively.
+
+[source,java]
+----
+var definitions = SdkEntityFactory.getSdkBusinessEntities(
+    sdkVersion, hierarchy.hierarchy(), properties.properties(), fields, nodes);
+var topLevel = SdkEntityFactory.getSdkNoticeComposition(
+    sdkVersion, composition, definitions, fields, nodes);
+----
+
+Both methods take `SdkVersion` first. They throw `IllegalArgumentException` for an unsupported version.

@@ -1,15 +1,16 @@
 = EFX Language Reference
 :page-toclevels: 1
 
-The eForms Expression Language (EFX) is the language of the eForms SDK for three tasks: computing values from the data
-of a notice, validating notices, and displaying them. This reference describes the language construct by construct:
-what each construct is for, how you write it, what it does, and which restrictions apply.
+An EFX expression says what to read from a notice and what to do with it. For example, to check that
+a notice contains at least two lots, first identify the lots, then count them and compare the count
+with two. In EFX you can write the whole condition as `count(Lot) >= 2`.
 
-The reference is for everyone who reads or writes EFX: the authors and reviewers of validation rules and view
-templates, the developers of eForms applications, and anyone who wants to understand an EFX expression of the SDK. You
-do not need to know XPath or any programming language to use it.
+The same condition can determine whether a rule reports a problem or whether a template displays
+a heading. What changes is the use of the answer. The meaning of the expression stays the same.
 
-This reference describes EFX-2, the version of the language that comes with eForms SDK 2.
+This reference describes EFX-2, the version of the eForms Expression Language supplied with eForms SDK 2.
+It is for anyone who writes or reviews expressions, rules or templates. You can follow the examples
+without knowing XPath or a programming language.
 
 [[intro-flavours]]
 == The three flavours of EFX
@@ -17,9 +18,10 @@ This reference describes EFX-2, the version of the language that comes with eFor
 EFX comes in three flavours, each with its own purpose:
 
 EFX Expressions::
-An expression computes a value from the data of a notice: a text value, a number, a date, or whether a condition is met.
-You use expressions on their own, for example in the field metadata of the SDK to state when a field is mandatory,
-and inside the other two flavours.
+An expression computes a value or a sequence of values. A selector identifies occurrences of fields,
+nodes or attributes. Both have a xref:efx:language-reference/foundations/context.adoc[context] in the notice.
+You can, for example, use an expression in the field metadata of the SDK to state when a field is mandatory.
+You can also use expressions in templates and rules.
 
 EFX Templates::
 A template file describes how a notice is displayed: which information is shown, in which order and hierarchy, and
@@ -36,12 +38,15 @@ foundations: how you refer to the data of a notice, the context from which an ex
 == How this reference is organised
 
 xref:efx:language-reference/foundations/lexical-structure.adoc[Foundations]::
-What the three flavours share: how EFX text is written, how the data of a notice is organised, the context, the data
-types and type checking.
+How EFX text is written, how you refer to the data of a notice as fields, nodes and
+xref:efx:language-reference/foundations/business-entities.adoc[business entities], the context, data types
+and type checking.
 
 xref:efx:language-reference/expressions/expression-forms.adoc[Expressions]::
-The constructs of EFX Expressions: the forms of an expression, literals, references to the data of a notice,
-variables, operators, conditional expressions, sequences and iteration, function calls, and regular expressions.
+EFX expressions and selectors, literals, references in
+xref:efx:language-reference/expressions/references.adoc#expr-field-notation[field notation] and
+xref:efx:language-reference/expressions/entity-notation.adoc[entity notation], variables, operators,
+conditional expressions, sequences, iteration, function calls and regular expressions.
 
 xref:efx:language-reference/functions/index.adoc[Built-in functions]::
 All the functions of the language, in groups, with an alphabetical list.
@@ -66,29 +71,60 @@ xref:efx:language-reference/appendices/index-of-terms.adoc[Index].
 [[intro-entries]]
 == How to read an entry
 
-Each construct, operator and function has its own entry, and all entries have the same structure:
+Each construct, operator and function has its own entry. An entry normally contains the following parts.
 
-* a sentence that says what the construct is and what it is for;
-* *Syntax*: the forms in which you write the construct (see <<intro-notation>>);
-* the meaning of each part of the syntax;
-* a description of what the construct does: its context, its types, how it is evaluated and what it gives;
-* *Restrictions*: what is not allowed;
-* *Examples*. When the context of an example does not matter, the example shows the expression on its own. When it
-  matters, the example shows a complete expression with its context: `WITH <context> COMPUTE <expression>`;
-* a note labelled *EFX-1*, when the construct differs from EFX-1;
-* *See also*: related entries.
+* A short description of the construct and its purpose.
+* *Grammar* shows how the parts of the construct fit together (see <<intro-notation>>).
+* *Syntax* shows how to write the construct. The explanation of each part follows the syntax.
+* A description of the context, the data types, how EFX evaluates the construct and what it gives.
+* *Restrictions* explain which forms or combinations are invalid.
+* *Examples* show the expression on its own when the context does not matter. When it matters, the
+  example gives the context too, as in `WITH <context> COMPUTE <expression>`.
+* A note labelled *EFX-1* explains any differences from EFX-1.
+* *See also* lists related entries.
 
 [[intro-notation]]
 == Syntax notation
 
-A syntax block shows how you write a construct:
+The *Grammar* block shows the part of the EFX grammar that defines the construct. The *Syntax* block
+shows how you write it. You can read the syntax and the explanation that follows it without knowing ANTLR.
+
+The grammar uses the notation of xref:efx:efx-grammar.adoc[ANTLR 4]. The name before the colon
+identifies the construct. For example, the entry for a
+xref:efx:language-reference/expressions/conditional.adoc#expr-conditional-expression[conditional expression]
+gives the following rule.
+
+[source,antlr]
+----
+conditionalExpression: If expression Then expression Else expression;
+----
+
+A name beginning with a capital letter denotes a token. Here `If`, `Then` and `Else` stand for the
+keywords `if`, `then` and `else`. A lower-case initial denotes a rule. Here `expression` occurs
+three times, once for the condition and once for each possible result.
+
+* In a parser rule, single quotes enclose characters that you write as they appear between the quotes.
+  For example, `'('` stands for an opening parenthesis.
+* A vertical bar separates alternatives. Parentheses group parts of a rule.
+* `?` makes the preceding part optional. `+*+` means zero or more occurrences and `{plus}` means one or more.
+* `EOF` marks the end of the input.
+* A semicolon ends the grammar rule. A semicolon that belongs to the EFX text appears as `';'`.
+
+For ease of reading, an entry can give a name to one alternative of a larger rule, combine related
+rules or show only the form under discussion. For example, `conditionalExpression` is the alternative
+of `expression` that begins with `If`. Some names stand for a group of parts explained in the syntax,
+such as the signature of a function. The complete rules are in the SDK.
+The grammar of a construct describes its form. The accompanying text explains which values,
+types and references are valid in that form.
+
+The *Syntax* block uses the following conventions.
 
 * Keywords, symbols and punctuation appear exactly as you write them in EFX, for example `WITH`, `COMPUTE`, `${` and
   `;`.
 * A name between angle brackets, such as `<expression>`, stands for a part that is explained below the syntax block or
   in another entry.
-* When a part is optional, or when there are alternatives, each form appears on a line of its own. Square brackets and
-  parentheses always belong to EFX itself.
+* Alternative forms normally appear on separate lines. The descriptions below the syntax say which parts are optional.
+  Square brackets and parentheses belong to EFX itself.
 * The ellipsis `…` means that you can repeat the part before it. It is a single character, not the three dots `+...+`
   that EFX uses in codelist references.
 
@@ -99,11 +135,27 @@ xref:efx:language-reference/foundations/lexical-structure.adoc#lex-case-sensitiv
 [[intro-example-fields]]
 == Fields and nodes used in the examples
 
-The examples use a small set of fields and nodes made for illustration, not real eForms fields. Their identifiers
-include the data type of the field, so you can see the type of every value in an example at once. The EFX Toolkit uses
-the same fields for its own tests, and every example in this reference has been checked with the toolkit.
+The examples of entity notation and navigation use the names of actual eForms entities and
+fields. For example, `Lot.identifier` and `BT-137-Lot` name the same field. In the examples
+about lot results, picture a notice with two lots.
 
-The nodes form the following hierarchy. A repeatable node can occur more than once in a notice.
+[cols="1,1,1"]
+|===
+| Lot | Identifier | Title
+
+| First | `LOT-0001` | School furniture
+| Second | `LOT-0002` | Laboratory equipment
+|===
+
+Suppose the first result concerns `LOT-0002`. Its reference to the lot lets us read the title
+“Laboratory equipment” from the second lot. See
+xref:fields:business-entity-model.adoc#referential-composition[Referential composition] and
+xref:efx:language-reference/foundations/business-entities.adoc#data-referential-composition[Following a reference].
+
+Other examples use a small set of illustrative fields and nodes. You can recognise the fields
+by the data type in their identifiers. For example, `BT-00-Number` is a number field.
+
+The illustrative nodes form the following hierarchy. A repeatable node can occur more than once in its parent.
 
 ----
 ND-Root
@@ -120,7 +172,8 @@ ND-Root
     └── ND-RepeatableInRepeatableNode2    (repeatable)
 ----
 
-Field identifiers have the form `BT-<n>-<type>`. The number shows where the field is, and so whether a reference to
+In the illustrative data, field identifiers have the form `BT-<n>-<type>`.
+The number shows where the field is, and so whether a reference to
 it from the root gives a single value (scalar) or a sequence of values. The fields `BT-00-<type>-In-Repeatable-Node`
 are the exception. The end of their identifier gives their node:
 

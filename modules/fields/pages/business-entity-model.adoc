@@ -1,0 +1,390 @@
+= Business entities
+:page-toclevels: 2
+
+A notice announcing the results of a procurement procedure describes, among other things,
+the buyer, the lots into which the procedure was divided and the tenders submitted for each lot.
+Much of the information conveyed by the notice concerns the relationships between these entities.
+
+In the SDK, however, the xref:fields:index.adoc[fields] in which this information is recorded
+are defined in a flat list. Their identifiers generally derive from the codes assigned to
+business terms in the eForms Regulation. The structure provided by the
+xref:fields:xml-structure.adoc[nodes] reflects the physical arrangement of the fields in the
+XML document, rather than their conceptual relationships and organisation in the public
+procurement domain.
+
+Neither the field identifiers nor the XML structure provide a vocabulary for referring to the
+information in the terms customary in public procurement. We refer, for example, to the title
+of a lot or the value of a tender. The _business entity model_ introduces this missing vocabulary
+into the SDK by representing the concepts of public procurement as entities, their properties
+and the relationships between them.
+
+[#entity-definition]
+== What is a business entity?
+
+A _business entity_, or _entity_ for short, defines what information we can give about
+a particular kind of participant, object or event in a procurement.
+
+[#entity-properties]
+An entity is described by its _properties_. Each property names a characteristic of the
+entity or a relationship to another entity.
+
+.An organisation and its properties
+[example]
+====
+The `Organisation` entity describes what we can say about an organisation involved in
+a procurement procedure. Two of its properties are `name` and `address`.
+====
+
+[#type-inheritance]
+=== Base and derived entities
+
+A _derived entity_ is a more specific form of another entity.
+The entity from which it is derived is called its _base entity_.
+A derived entity can in turn be the base entity for another entity.
+Together, these relationships form an _entity hierarchy_.
+
+Within this hierarchy, each derived entity inherits all the properties of its base entity.
+_Inheritance_ allows us to define the properties common to several entities once, in their
+base entity. Each derived entity may also define additional properties of its own.
+
+.Properties of a buyer organisation
+[example]
+====
+`BuyerOrganisation` is derived from `Organisation`. It inherits the properties `name`
+and `address` from `Organisation`. It also defines a property of its own, `isGroupLead`,
+which indicates whether the organisation leads a group of buyers.
+====
+
+=== What a property can tell us
+
+The _type_ of a property tells us what kind of information it provides.
+
+* A property of a xref:fields:forward-format.adoc#data-types[primitive data type] gives
+  a value recorded in a field.
+* A property can also have another entity as its type. In this case, it gives us access
+  to the properties of that entity.
+
+.The type of the name and address properties
+[example]
+====
+The `name` property of `Organisation` gives a text value. The `address` property of
+`Organisation` has `CompanyAddress` as its type. The address has properties of its own,
+including the town and the post code.
+====
+
+=== Overriding an inherited property
+
+A derived entity can give an inherited property a more specific definition. We call this
+_overriding_ the property. The property retains its name, but its type can be more specific
+than the type defined in the base entity.
+
+.Appeal terms for a lot
+[example]
+====
+The `TenderingTerms` entity has a property called `appealTerms` that describes the terms
+for lodging an appeal. For a lot, these terms can also include a description of the time
+limit for requesting a review.
+
+[cols="2,1,2"]
+|===
+| Entity | Property | Type of the property
+
+| `TenderingTerms` | `appealTerms` | `AppealTerms`
+| `LotTenderingTerms` | `appealTerms` | `LotAppealTerms`
+|===
+
+* `LotAppealTerms` inherits the properties of `AppealTerms` and *adds* the property
+  `reviewDeadlineDescription`.
+* `LotTenderingTerms` derives from `TenderingTerms` and *overrides* the property
+  `appealTerms` by giving it the more specific type `LotAppealTerms`.
+====
+
+[#entity-types]
+=== Entities and their instances
+
+An entity defines what can be said about a particular kind of participant, object or
+event. Each individual participant, object or event of that kind described in a notice
+is an _instance_ of the entity.
+
+All instances of an entity have the same properties. The values of these properties
+can differ from one instance to another. A property is _repeatable_ if it can have
+several values for the same instance.
+
+.Two lots in a notice
+[example]
+====
+A municipality divides the purchase of equipment for its schools into two lots, one for
+school furniture and one for laboratory equipment. The notice describes two instances
+of `Lot`. Both are values of the `lots` property of the same notice. This property is
+therefore repeatable.
+====
+
+[NOTE,caption="Note for developers"]
+====
+The distinction between an entity and an instance is analogous to that between a class
+and an object. A base entity and a derived entity correspond to a superclass and a subclass
+in Java, or to a base class and a derived class in C# and C++.
+====
+
+[#entity-composition]
+== How entities form a notice
+
+The entity hierarchy describes how business entities are related by inheritance.
+To describe a notice as a whole, however, we must also specify how instances of these
+entities can be combined, through their properties, to form a complete notice.
+
+To combine two entities in this way, we define a property of one entity whose type is
+the other entity. We call the way in which entities are combined through such properties
+_composition_.
+
+The `Notice` entity represents the document as a whole. It is the _root entity_ of the
+composition. For each notice there is exactly one instance of `Notice`. In the eForms
+Expression Language (EFX) we refer to this instance as `notice`, with a lower-case `n`.
+
+Starting from `notice`, we can follow its properties to the other instances described in
+the document and then follow the properties of each of those instances in turn.
+The aim of the model is to make every instance and every field in a notice accessible
+in this way.
+
+There are two main forms of composition, _structural_ and _referential_. Both express
+a relationship between two entities by means of a property. The distinction lies in how
+the XML notice records the information about the related instances.
+
+[#structural-composition]
+=== Structural composition
+
+In structural composition, one entity contains another. The property that expresses this
+relationship belongs to the _containing entity_ and has the _contained entity_ as its type.
+
+In the XML notice, the element representing an instance of the containing entity encloses
+the information describing the corresponding instance of the contained entity. We call the
+immediately enclosing instance its _structural parent_.
+
+The position of each instance in the XML document establishes which instance contains it.
+No identifier is needed to establish this relationship.
+
+.The procurement scope of each lot
+[example]
+====
+A municipality is buying equipment for its schools in two lots. Each lot has its own
+_procurement scope_, which describes what the buyer intends to purchase.
+
+The `lots` property of `Notice` has `Lot` as its type. The `procurementScope` property
+of `Lot` has `LotProcurementScope` as its type. The title and description are properties
+of `LotProcurementScope`.
+
+----
+notice
+├── First lot
+│   └── Procurement scope
+│       ├── Title: School furniture
+│       └── Description: Supply of desks and chairs for six schools
+└── Second lot
+    └── Procurement scope
+        ├── Title: Laboratory equipment
+        └── Description: Supply of microscopes for two schools
+----
+
+There are two instances of `Lot` and two instances of `LotProcurementScope`. The scope
+describing the purchase of microscopes belongs to the second lot because it is contained
+in the XML element for that lot. Neither procurement scope needs an identifier of its own.
+====
+
+[#referential-composition]
+=== Referential composition
+
+In referential composition, one entity refers to another rather than containing it structurally.
+The property that expresses this relationship belongs to the _referring entity_ and gives
+access to an instance of the _referenced entity_. We call it a _reference property_.
+
+The instance that holds the reference is its _source_. The instance identified by the
+reference is its _target_. The XML element representing the source contains a field that
+holds the identifier of the target. The target itself is described elsewhere in the notice.
+
+A reference property therefore has both a primitive data type and an entity type. The
+primitive data type, `id-ref`, tells us that the field holds the identifier of an instance
+described elsewhere. The entity type tells us what kind of entity the property refers to.
+See xref:fields:business-entities.adoc#properties[Property definitions] for how the SDK
+records both types.
+
+.The lot to which a result refers
+[example]
+====
+A notice announcing the results of a procurement procedure describes the lots and their
+results in separate parts of the XML document. The results can appear in a different
+order from the lots. The position of a result therefore cannot tell us which lot it concerns.
+
+The `lotReference` property of `LotResult` establishes this relationship.
+
+[cols="2,1,3"]
+|===
+| Type of `lotReference` | Value | Meaning
+
+| Primitive data type | `id-ref` | The field in the lot result holds the identifier of a lot.
+| Entity type | `Lot` | Following the reference gives access to the properties of that lot.
+|===
+
+The referring entity is `LotResult` and the referenced entity is `Lot`. Several results
+can refer to the same lot without repeating its title and description.
+====
+
+[#polymorphic-composition]
+==== Polymorphic composition
+
+_Polymorphic composition_ is a special case of referential composition. The reference
+connects an instance of a derived entity to the instance of its base entity that supplies
+the values of the inherited properties.
+
+Inheritance determines which properties are available on the derived entity. Polymorphic
+composition determines how to obtain their values when the notice records them on the
+corresponding instance of the base entity.
+
+.The name and legal type of a buyer
+[example]
+====
+The Municipality of Riverton is a local authority acting as a buyer. The `Buyer` entity
+derives from `BuyerOrganisation`, which in turn derives from `Organisation`. It inherits
+the `name` property of `Organisation` and defines `buyerLegalType` itself.
+
+[cols="1,2,2"]
+|===
+| Part of the notice | Information recorded there | Example
+
+| Organisations | Organisation identifier and name | `ORG-0001`, Municipality of Riverton
+| Buyers | Reference to the organisation and legal type of the buyer | `ORG-0001`, Local authority (`la`)
+|===
+
+We can read the legal type directly from the buyer. To obtain the buyer's name, we follow
+the reference to `ORG-0001` and read “Municipality of Riverton” from the organisation.
+====
+
+[#instance-identifier]
+== Identifiers and references
+
+Not all business entities require an identifier. In structural composition, containment
+alone establishes the relationship between two instances. In referential composition,
+however, the notice must distinguish the instance to which a reference points from the
+other possible targets. The value that identifies that instance is called an
+_instance identifier_.
+
+A _field identifier_ names a field in the SDK. An instance identifier is a value recorded
+in the notice. The same field can hold a different instance identifier in each occurrence
+of the entity it describes.
+
+.Field and instance identifiers
+[example]
+====
+A municipality is purchasing school furniture and laboratory equipment in two lots.
+Each lot has its own identifier.
+
+[cols="2,2,2"]
+|===
+| Title of the lot | Identifier of the field | Value of the field
+
+| School furniture | `BT-137-Lot` | `LOT-0001`
+| Laboratory equipment | `BT-137-Lot` | `LOT-0002`
+|===
+
+The field identifier `BT-137-Lot` is the same for both lots. The values of the field
+distinguish the lots from one another. Even if both lots had the same title, `LOT-0002`
+would still identify the lot for laboratory equipment.
+====
+
+=== Following a reference
+
+A reference property allows us to move from one part of a notice to another. We can
+read the identifier recorded at the source of the reference or _follow the reference_
+to the instance it identifies. From there, we can continue through the properties of
+the referenced entity.
+
+.From a lot result to the title of a lot
+[example]
+====
+A notice describes two lots, `LOT-0001` for school furniture and `LOT-0002` for
+laboratory equipment. The first lot result concerns `LOT-0002`.
+
+The `lotReference` property of the result gives us the identifier `LOT-0002`.
+By following the reference to that lot, we can read the title “Laboratory equipment”
+from its procurement scope.
+====
+
+[#naming-properties]
+== Referring to the information in a notice
+
+The relationships between entities give us a way to refer to information in the terms
+we use in public procurement. We can start with the notice and name each property in turn
+until we reach the information we want. We call this sequence of steps a _path_.
+
+In EFX, we write such a path by separating the names of successive properties with dots.
+This is called xref:efx:language-reference/expressions/entity-notation.adoc[entity notation].
+
+.Paths from the notice to its lots and their titles
+[example]
+====
+A notice describes a procedure divided into lots. Each lot has an identifier and a
+procurement scope. The scope includes the title of the lot.
+
+[cols="2,2,3"]
+|===
+| Information | Field identifier | Entity notation
+
+| Identifier of the procedure | `BT-04-notice` | `notice.procedureIdentifier`
+| Identifier of each lot | `BT-137-Lot` | `notice.lots.identifier`
+| Title of each lot | `BT-21-Lot` | `notice.lots.procurementScope.title`
+|===
+
+The first path names a property of the notice itself. The second takes us to each lot
+and gives its identifier. The third follows the structure of each lot to its procurement
+scope and gives its title.
+====
+
+A path can follow a reference as well as a relationship expressed by containment.
+The property following a reference belongs to the referenced entity.
+
+.The titles of the lots for which results are given
+[example]
+====
+A notice describes two lots, “School furniture” and “Laboratory equipment”. It gives a
+result only for the lot entitled “Laboratory equipment”.
+
+The path `notice.lots.procurementScope.title` selects both titles. To obtain only the
+titles of lots for which a result is given, we start from the results of the procedure.
+The `result` property of `Notice` gives access to an instance of `NoticeResult`.
+Its `lotResults` property gives access to the individual results. From each result,
+`lotReference` leads to the lot concerned.
+
+----
+notice.result.lotResults.lotReference.procurementScope.title
+----
+
+The final steps, `procurementScope.title`, read the title of the lot identified by the
+result. This path therefore selects only “Laboratory equipment”.
+====
+
+An inherited property is named in the same way as a property defined directly on an
+entity. The model specifies how to obtain its value from the corresponding instance
+of the base entity.
+
+.An inherited property of a buyer
+[example]
+====
+The Municipality of Riverton is the sole buyer in a notice. The `Buyer` entity
+defines `buyerLegalType` and inherits `name` from `Organisation`.
+
+The path `notice.buyers.buyerLegalType` gives the legal type recorded for the buyer.
+The path `notice.buyers.name` gives “Municipality of Riverton”, the name recorded
+for the organisation acting as the buyer.
+====
+
+The author of an expression can thus name the information required without specifying
+how the XML document records each relationship. The business entity metadata supplied
+with the SDK connects the names in these paths to the fields and nodes of the XML notice.
+
+== Further reading
+
+xref:fields:business-entities.adoc[Business entity metadata]::
+How the SDK defines the properties of each entity and relates them to fields and nodes.
+
+xref:efx:language-reference/foundations/business-entities.adoc[Business entities in EFX]::
+How to write expressions that select the lots, follow the reference from a result to a lot
+and read the name of the buyer.

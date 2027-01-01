@@ -21,8 +21,10 @@ It finds them as follows:
   xref:efx:language-reference/foundations/data-types.adoc#type-field-types-and-their-efx-data-types[Field types and their EFX data types]).
   Whether it gives a single value or a sequence depends on the repeatability of the field from the context (see
   xref:efx:language-reference/foundations/notice-data.adoc#data-repeatability[Repeatability]).
-* An attribute reference and a
-  xref:efx:language-reference/expressions/references.adoc#expr-raw-value[raw value] are always text values.
+* A path in entity notation has the type of the field or node it selects. A type filter determines
+  which properties are available in the rest of the path.
+* An attribute without a field of its own gives a text value. A
+  xref:efx:language-reference/expressions/references.adoc#expr-raw-value[raw value] is always a text value.
 * A variable, a parameter or a function declared in the file has the type written in its declaration, such as `number`
   or `+text*+`. A dynamic function always gives an indicator.
 * A context variable that holds a field has the data type of the field. A context variable that holds a node has no
@@ -110,6 +112,12 @@ xref:efx:language-reference/expressions/operators.adoc#expr-comparison-operators
 
 A type conversion changes a value of one data type into a value of another. Because EFX never converts a value by
 itself, you always write a conversion as a call of a conversion function, named after the type that it returns.
+
+.Grammar
+[source,antlr]
+----
+typeConversion: conversionFunction '(' expression ')';
+----
 
 .Syntax
 ----

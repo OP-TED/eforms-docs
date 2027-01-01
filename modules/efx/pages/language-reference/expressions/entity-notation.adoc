@@ -1,0 +1,524 @@
+= Entity notation
+:page-toclevels: 1
+
+In xref:efx:language-reference/expressions/references.adoc#expr-field-notation[field notation],
+`BT-137-Lot` names the field that holds a lot identifier. In _entity notation_, `Lot.identifier`
+expresses the same request in terms of the subject and the information you want about it.
+The xref:fields:business-entity-model.adoc[business entity model] defines the subjects of the notice
+and their relationships. For an introduction to using these names in expressions, see
+xref:efx:language-reference/foundations/business-entities.adoc[Business entities in EFX].
+Both notations work in expressions, templates and rules.
+
+A path is a series of steps from one subject to another. Suppose there are two lots, `LOT-0001`
+and `LOT-0002`, and the first lot result concerns `LOT-0002`. Starting at the notice, we can reach
+the second lot by its position, by its identifier or through the result.
+
+[cols="2,3"]
+|===
+| Path | How it selects the lot
+
+| `notice.lots[at 2]` | Take the second lot in document order.
+| `notice.lots[of 'LOT-0002']` | Find the lot with this identifier.
+| `notice.result.lotResults[at 1].lotReference` | Follow the reference held by the first result.
+|===
+
+All three paths select the same lot in this notice. If the order of the lots changes, only the
+first path can select a different lot. If the result is corrected to refer to another lot, only
+the last path follows the correction. Choose the path that expresses the relationship you mean.
+
+[[expr-entity-reference]]
+== Entity reference
+
+A reference in entity notation selects occurrences of an entity or of one of its properties.
+A qualifier can restrict the selection before the next step in the path.
+
+.Grammar
+[source,antlr]
+----
+entityReference: unqualifiedReferenceInEntityNotation (qualifier+ memberPath)*;
+----
+
+.Syntax
+----
+notice
+<entity-name>
+this
+<context-variable>
+<start>.<property>
+.<property>
+<start>.<property>.<property>
+----
+
+<start>:: the current notice, an <<expr-entity-name,entity name>>, the
+<<expr-current-context,current occurrence>> or a
+xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[context variable].
+<property>:: the name of a property of the entity reached so far. Names are case-sensitive.
+
+Read the path from left to right. A property name starts with a lower-case letter, as in `.identifier`.
+At the start of a relative path, a name with an upper-case initial, such as `.Lot`, identifies an
+<<expr-enclosing-entity,enclosing entity>>.
+
+You can continue from one property to another as long as each gives an entity. Once the path
+reaches a field, you can read its value, an attribute or a
+xref:efx:language-reference/expressions/references.adoc#expr-field-property[field property].
+
+To select occurrences before reading the next property, put a
+xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifier] immediately after
+the part it applies to. Its position matters.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice COMPUTE notice.lots[at 1].procurementScope.title
+----
+All the language versions of the title of the first lot, if it has a title.
+
+[source,efx]
+----
+WITH notice COMPUTE notice.lots.procurementScope.title[at 1]
+----
+The first title value among all the lots. If the first lot has no title, this can be a title of a later lot.
+
+[source,efx]
+----
+WITH ND-Lot COMPUTE .identifier
+----
+The context is written in field notation and the expression in entity notation. Each reference uses one
+notation. A predicate contains an expression of its own, so `Lot[BT-137-Lot == 'LOT-0001'].identifier`
+is valid. `ND-Lot[at 1].identifier` is an error. Write `Lot[at 1].identifier`.
+
+[NOTE,caption="EFX-1"]
+Entity notation is new in EFX-2. Field notation is available in both versions.
+
+[[expr-current-notice]]
+== Current notice
+
+The keyword `notice` starts a reference at the root of the notice, whatever the context.
+
+.Grammar
+[source,antlr]
+----
+noticeReference: currentNotice memberPath?;
+----
+
+.Syntax
+----
+notice
+notice.<property>
+----
+
+<property>:: a property of the notice, optionally followed by more steps.
+
+The name `Notice` identifies the entity type at the root. `Notice.lots` and `notice.lots` select the
+same lots. The lower-case spelling makes it clear that the path starts at the current notice.
+
+*Examples*
+
+[source,efx]
+----
+WITH Lot COMPUTE count(notice.lots)
+----
+For each lot, EFX counts all the lots in the notice. With two lots, the result is `(2, 2)`.
+In field notation the expression is `count(/ND-Lot)`.
+
+[source,efx]
+----
+WITH Lot COMPUTE notice.procedureIdentifier
+----
+The procedure identifier belongs to the notice. It is the field `BT-04-notice`.
+
+[[expr-entity-name]]
+== Entity name
+
+An entity name at the start of a reference selects instances of that type from the current context.
+
+.Grammar
+[source,antlr]
+----
+namedEntityReference: entityName memberPath?;
+----
+
+.Syntax
+----
+<entity-name>
+<entity-name>.<property>
+----
+
+<entity-name>:: the name of a type with an
+xref:efx:language-reference/foundations/business-entities.adoc#data-anchor[anchor], for example `Lot`.
+<property>:: a property of that type, including an inherited property.
+
+The name works like a relative reference to the anchor node. A subtype that shares its anchor with
+another type selects only the occurrences of the named subtype (see <<expr-type-filter,Type filter>>).
+You can reach an entity without an anchor through a property of another entity.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice COMPUTE count(Lot)
+----
+EFX counts the lots once for the whole notice. With two lots, the result is `2`.
+
+[source,efx]
+----
+WITH Lot COMPUTE count(Lot)
+----
+EFX evaluates `count(Lot)` once for each lot. Each time, `Lot` refers to the current lot.
+With two lots, the result is `(1, 1)`. Use `count(notice.lots)` to count all the lots
+from each lot's context.
+
+[source,efx]
+----
+WITH notice SELECT Buyer.address
+----
+The addresses of the buyers. `CompanyAddress` alone would be an error because it has no anchor.
+
+[[expr-current-context]]
+== Current occurrence
+
+The keyword `this` refers to the current occurrence of a field or node.
+
+.Grammar
+[source,antlr]
+----
+relativeReference: currentContext memberPath? | variableReference? memberPath;
+----
+
+.Syntax
+----
+this
+this.<property>
+.<property>
+<context-variable>.<property>
+----
+
+<property>:: a property of the current entity or of the entity held by the variable.
+<context-variable>:: a variable that holds a field or node occurrence.
+
+A leading dot stands for `this.`. A dot on its own is an error. In a predicate, `this` refers
+to the occurrence being tested.
+With no enclosing context, a leading dot in a `WITH` clause starts from the notice.
+To keep access to a particular occurrence when the context changes, give it a name with a context variable.
+
+*Examples*
+
+[source,efx]
+----
+WITH Lot COMPUTE .identifier
+----
+The identifier of each lot in turn. `this.identifier` gives the same values.
+
+[source,efx]
+----
+WITH Lot.identifier COMPUTE this
+----
+The context is the identifier field itself, so `this` gives its value.
+
+[source,efx]
+----
+WITH notice COMPUTE for context:$lot in Lot return $lot.identifier
+----
+The variable holds each lot in turn. The iteration leaves the surrounding context unchanged.
+Here `$lot.identifier` reads the identifier of that lot. `.identifier` would read the notice identifier.
+
+*See also:* xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context changes]
+
+[[expr-enclosing-entity]]
+== Enclosing entity
+
+At the start of a relative path, an entity name after a dot refers to the entity that contains
+the current occurrence.
+
+.Grammar
+[source,antlr]
+----
+enclosingEntity: currentContext? '.' Identifier memberPath?;
+----
+
+.Syntax
+----
+this.<owner>.<property>
+.<owner>.<property>
+this.<owner>.<owner>.<property>
+----
+
+<owner>:: the type of the immediately enclosing entity. Each further owner name goes up one level.
+<property>:: the property to read from the entity reached.
+
+From a field, name its owner before reading another property. From an entity, name the entity that
+immediately contains it. Following a reference to a different entity does not make the referring
+entity its container.
+
+*Examples*
+
+[source,efx]
+----
+WITH Lot.procurementScope.title COMPUTE this.LotProcurementScope.Lot.identifier
+----
+The title belongs to a procurement scope, which belongs to a lot. The path names both owners in order.
+`this.Lot.identifier` would skip the procurement scope.
+
+[source,efx]
+----
+WITH notice.buyers DISPLAY Buyer;
+    WITH .address DISPLAY ${.Buyer.buyerLegalType};
+----
+The nested line reads the legal type of the buyer whose address it displays. It keeps that buyer as
+the enclosing occurrence even when the address comes from the buyer's organisation.
+
+[[expr-reference-property]]
+== Reference to another entity
+
+A reference property uses an identifier stored in the notice to select an instance of another entity.
+
+.Grammar
+[source,antlr]
+----
+referenceProperty: '.' Identifier ('[' Is entityName ']')?;
+----
+
+.Syntax
+----
+<entity>.<reference>
+<entity>.<reference>.<property>
+<entity>.<reference>[is <type>].<property>
+----
+
+<entity>:: the entity that holds the reference. Omit it for the current entity.
+<reference>:: the name of the reference property.
+<type>:: the target type to select, required when the reference has several possible targets.
+<property>:: a property of the target.
+
+Which occurrences can match depends on the relationship. For example, a subcontractor's main
+contractors are tenderers in the same tendering party. The same organisation can be a tenderer in
+another party. The reference cannot select the tenderer in that other party, even if the
+organisation identifier is the same.
+
+Following a reference changes the subject of the path. In `.lotReference.procurementScope.title` the
+procurement scope belongs to the lot. To read the identifier recorded on the result itself, use
+<<expr-stored-identifier,`:identifier`>>.
+
+If no target matches, the reference selects no occurrence. If several references reach the same
+occurrence, a single path selects it once, in document order. Two distinct occurrences with the same
+value still count separately. To read a value once for each referring occurrence, use an
+xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[iteration].
+
+*Examples*
+
+[source,efx]
+----
+WITH LotResult COMPUTE .lotReference.identifier
+----
+The identifier of the lot to which this result refers. The path goes to the lot and reads its identifier.
+
+[source,efx]
+----
+WITH SubContractor COMPUTE .mainContractors.isLeader
+----
+The leader indicator of each main contractor of this subcontractor.
+
+*See also:* <<expr-stored-identifier,Stored identifier>>, <<expr-type-filter,Type filter>>,
+xref:efx:language-reference/expressions/references.adoc#expr-navigation[Navigation]
+
+[[expr-stored-identifier]]
+== Stored identifier
+
+Use `:identifier` to read the identifier where the reference is stored, even if its target is absent.
+
+.Grammar
+[source,antlr]
+----
+entityReferenceProperty: ':' IdentifierProperty;
+----
+
+.Syntax
+----
+<reference-property>:identifier
+this:identifier
+:identifier
+----
+
+<reference-property>:: a path ending in a reference to another entity.
+
+Compare `.lotReference:identifier` with `.lotReference.identifier`. The colon reads the stored
+value on the result. The dot follows the reference and reads the identifier on the lot. The two
+expressions can give the same text value for different reasons.
+
+The result of `:identifier` has the type and repeatability of the field that holds the reference.
+To read the identifier stored in the first lot result, write `LotResult[at 1].lotReference:identifier`.
+To take the first stored identifier among all lot results, write `LotResult.lotReference:identifier[at 1]`.
+A qualifier after `:identifier` applies to the stored field.
+
+*Examples*
+
+[source,efx]
+----
+WITH LotResult COMPUTE .lotReference:identifier
+----
+The value of `BT-13713-LotResult`. If this field contains `LOT-0002` but the lot is missing, the expression
+still gives `LOT-0002`. In the same context, `.lotReference.identifier` gives no value.
+
+[source,efx]
+----
+WITH Buyer COMPUTE :identifier
+----
+Here `:identifier` is short for `this:identifier`. It gives the organisation identifier stored for the
+buyer. The inherited property `.identifier` reads the identifier on the organisation itself.
+
+*Restrictions*
+
+* Use `this:identifier` only when the current entity holds the reference that supplies its
+  inherited properties. A lot has its own identifier. Read it with `.identifier`.
+* In field notation, read the field that holds the identifier directly. `BT-13713-LotResult:identifier`
+  is an error.
+
+[[expr-identity-lookup]]
+== Lookup by identifier
+
+A lookup keeps occurrences that match an identifier.
+
+.Grammar
+[source,antlr]
+----
+identityLookup: '[' Of expression ']';
+----
+
+.Syntax
+----
+<entity-reference>[of <key>]
+<reference-field>[of <key>]
+----
+
+<entity-reference>:: a reference to an entity with an instance identifier.
+<reference-field>:: a field that stores a reference to another entity.
+<key>:: an expression that gives a single text value, read in the surrounding context.
+
+A lookup preserves the kind of occurrence that you select. On an entity, it keeps the instances
+whose identifier matches the key. On a reference field, it keeps the occurrences of that field
+whose stored value matches the key. The matches stay in their original order. If the same value
+occurs twice, both occurrences remain. If there are no matches, the result is empty.
+
+EFX reads the key once in the current context, just as it reads the position in `[at …]`.
+A xref:efx:language-reference/expressions/references.adoc#expr-predicate[predicate] evaluates
+its condition in the context of each candidate.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice SELECT Lot[of 'LOT-0001']
+----
+The lot identified by `LOT-0001`. In field notation the selection is `ND-Lot[of 'LOT-0001']`.
+The field `BT-137-Lot` holds the lot's own identifier.
+
+[source,efx]
+----
+WITH LotResult COMPUTE Lot[of .lotReference:identifier].procurementScope.title
+----
+Each lot result in turn supplies the identifier. EFX looks for a lot with that identifier
+and reads its title. You can also follow the reference directly with
+`.lotReference.procurementScope.title`.
+
+[source,efx]
+----
+WITH notice COMPUTE LotResult.lotReference:identifier[of 'LOT-0002']
+----
+If two lot results refer to `LOT-0002`, the expression gives `LOT-0002` twice.
+The equivalent field notation is `BT-13713-LotResult[of 'LOT-0002']`.
+You can read both stored values even when the lot itself is missing.
+
+[source,efx]
+----
+WITH notice COMPUTE LotResult[.lotReference:identifier == 'LOT-0002'].identifier
+----
+To find the lot results themselves, apply the predicate to `LotResult`. The condition reads
+the reference stored on each lot result. The final `.identifier` gives each matching lot
+result's own identifier.
+
+*See also:* xref:efx:language-reference/templates/declarations.adoc#tpl-dictionary-lookup[Dictionary lookup]
+
+[[expr-type-filter]]
+== Type filter
+
+A type filter selects occurrences of one entity type and makes its properties available to the rest of the path.
+
+.Grammar
+[source,antlr]
+----
+typeFilter: '[' Is entityName ']';
+----
+
+.Syntax
+----
+<reference>[is <type>]
+----
+
+<reference>:: a reference to the occurrences to filter.
+<type>:: an entity type permitted at this point in the path.
+
+An organisation can have several roles. A type filter keeps the organisations of the specified entity type.
+Starting with the name of the anchored subtype applies the same filter before any further qualifier.
+The filter tests the occurrences already selected. It does not move from the organisation to
+a separate buyer occurrence. For example, `Organisation[is BuyerOrganisation]` selects organisations,
+whereas `Buyer` selects the buyers that refer to them.
+
+A reference property can also have several possible target types. For example, a tender can concern
+a lot or a group of lots. Knowing the common supertype, `Section`, does not tell EFX which kind of
+section to look for. Put the type filter immediately after the reference property, before any other
+qualifier or property of the target. You can always read the stored identifier without following
+the reference.
+
+*Examples*
+
+[source,efx]
+----
+WITH notice COMPUTE count(Organisation[is BuyerOrganisation])
+----
+This counts organisations that are buyers. `count(BuyerOrganisation)` gives the same result.
+`BuyerOrganisation[at 1]` selects the first of those organisations. `Organisation[at 1][is BuyerOrganisation]`
+selects the first organisation only if it is a buyer.
+
+[source,efx]
+----
+WITH EconomicOperator COMPUTE count(BuyerOrganisation)
+----
+For each economic operator this gives `1` if that organisation is also a buyer and `0` otherwise.
+Both entity types refer to the same organisation node. In this context `this` already has the type
+`EconomicOperator`. You cannot narrow that type to `BuyerOrganisation`. Use the entity type name
+`BuyerOrganisation` to test whether the organisation is also a buyer.
+
+[source,efx]
+----
+WITH notice COMPUTE count(BuyerOrganisation[.isGroupLead]) < 2
+----
+At most one buyer organisation leads the group.
+
+[source,efx]
+----
+WITH Tender SELECT .lotReference[is Lot].identifier
+----
+
+[source,efx]
+----
+WITH Tender SELECT .lotReference[is LotsGroup].identifier
+----
+Only the selection matching the kind of target gives an identifier.
+`.lotReference.identifier` is an error in this context. To read the stored identifier in either case,
+use `.lotReference:identifier`.
+
+[source,efx]
+----
+WITH Lot SELECT .tenderingTerms.documentProviderParty[is Touchpoint].name
+----
+This selects the name field of a touchpoint. Use `[is Organisation]` for an organisation. The field determines
+which targets are possible. A different subtype of `Section`, such as `Lot`, is an error here.
+
+[source,efx]
+----
+WITH ChangedSection SELECT .internalReference[is Buyer][.isGroupLead]
+----
+When the stored change identifier is `BUYER`, the first filter selects all buyers. The predicate
+then keeps the group lead. For `PROCEDURE` use `[is Procedure]` and for `RESULT` use `[is NoticeResult]`
+(see xref:fields:business-entities.adoc#change-identification[Change identification]).

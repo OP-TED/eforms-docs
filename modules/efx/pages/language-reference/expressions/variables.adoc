@@ -1,9 +1,9 @@
 = Variables
 :page-toclevels: 1
 
-A variable gives a name to a value. EFX computes the value once, and you can then use it as often as you need. Every
-variable has a data type, which you write in its declaration, and receives its value when you declare it. Besides
-ordinary variables, EFX has three other kinds of variable:
+An ordinary variable gives a name to a value. EFX computes the value when it evaluates the declaration.
+You can then use the value as often as you need. You specify the type of the variable in the declaration.
+EFX also has three other kinds of variable.
 
 * context variables, which name a place in the notice;
 * dynamic variables, which hold the result of a call to an external service;
@@ -16,6 +16,12 @@ The last entry on this page explains where you can use each variable.
 // EFX-42: variables before the context of a WITH clause are evaluated from the root of the notice; confirm.
 
 A variable declaration creates a variable of a given type and gives it its value.
+
+.Grammar
+[source,antlr]
+----
+variableDeclaration: LET variableInitializer ';';
+----
 
 .Syntax
 ----
@@ -52,8 +58,8 @@ separated by commas (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration] and
 xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause]).
 
-A single expression cannot declare variables. It receives values through parameters instead (see
-xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters of a single expression]).
+In `WITH … COMPUTE` and `WITH … SELECT`, you can declare parameters after the context (see
+xref:efx:language-reference/expressions/expression-forms.adoc#expr-parameters-of-a-single-expression[Parameters]).
 
 You can put spaces around the colon and the equals sign.
 
@@ -125,6 +131,12 @@ EFX-1 had no variable declarations: the only variables were iterator variables a
 A context variable gives a name to the context of a template line or a rule-set. With this name, you can still read
 fields from that context after the context has changed.
 
+.Grammar
+[source,antlr]
+----
+contextVariableInitializer: Context ':' '$' Identifier '=' qualifiedReference;
+----
+
 .Syntax
 ----
 WITH context:$<variable-name> = <node-context>
@@ -133,9 +145,9 @@ WITH <variable-list>, context:$<variable-name> = <node-context>, <variable-list>
 ----
 
 <variable-name>:: the name of the variable.
-<node-context>:: a node reference. It can start with a slash and have predicates and an
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[index].
-<field-context>:: a field reference. It can start with a slash and have predicates and an index.
+<node-context>, <field-context>:: a node or field reference in either notation. It can include
+qualifiers and start from a context variable already in scope.
+
 <variable-list>:: optional. Ordinary variable declarations, written before or after the context (see
 <<expr-variable-declaration>>).
 
@@ -146,14 +158,15 @@ the template line and the rules, see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-context-declaration[Context declaration] and
 xref:efx:language-reference/rules/rule-sets.adoc#rul-with-clause[`WITH` clause].
 
-You use a context variable before `::` in a
-xref:efx:language-reference/expressions/references.adoc#expr-context-override[context override]: `$name::field`
-reads the field from the occurrence that the variable holds. You need this where the context is no longer the one
-that the variable names: in nested template lines, inside iterations and inside predicates. You can also use the
-variable in the variables declared after it in the same `WITH` clause.
+The variable keeps the occurrence when the context changes. In field notation, use the
+xref:efx:language-reference/expressions/references.adoc#expr-context-override[context override]
+`$lot::BT-137-Lot` to read a field of the lot. In entity notation, write `$lot.identifier`.
+You can also select the occurrence again with `WITH $lot` or give it another name with
+`WITH context:$copy = $lot`.
 
-You can also use a context variable that holds a field as a value. It gives the value of that occurrence of the
-field, with the data type of the field. A context variable that holds a node has no value.
+A context variable holding a field gives its value where a value is required. It can also supply
+the field for an attribute, a linked field or an instance property. A variable of type `text`
+holds only a value. Even when its value comes from a field, it cannot establish a context.
 
 You can also declare context variables in iterations, with `context:$name in …` (see <<expr-iterator-variable>>).
 
@@ -161,7 +174,7 @@ You can also declare context variables in iterations, with `context:$name in …
 
 * A `WITH` clause has at most one context, so it declares at most one context variable. The context variable is the
   context itself, so you cannot declare it among the variables before or after the context.
-* You cannot declare a context variable with `LET`, and a single expression cannot declare one.
+* You cannot declare a context variable with `LET` or in `WITH … COMPUTE` or `WITH … SELECT`.
 
 *Examples*
 
@@ -198,6 +211,12 @@ xref:efx:language-reference/foundations/context.adoc#ctx-context-changes[Context
 
 A dynamic variable holds the result of a call to a dynamic function, that is, a function that an external service
 evaluates when the notice is validated.
+
+.Grammar
+[source,antlr]
+----
+dynamicVariableInitializer: Dynamic ':' '$' Identifier '=' declaredFunctionInvocation;
+----
 
 .Syntax
 ----
@@ -273,6 +292,12 @@ xref:efx:language-reference/expressions/function-calls.adoc#expr-dynamic-functio
 An iterator variable takes each item of a sequence in turn. You use it in an iteration or in a quantified expression,
 that is, an expression that tests whether some or every item of a sequence meets a condition.
 
+.Grammar
+[source,antlr]
+----
+iteratorExpression: valueIterator | contextIterator;
+----
+
 .Syntax
 ----
 <type>:$<variable-name> in <sequence>
@@ -284,8 +309,8 @@ context:$<variable-name> in <field-context>
 <variable-name>:: the name of the variable.
 <sequence>:: an expression that gives a sequence of the given type. You can also write a single value, which counts
 as a sequence of one value.
-<node-context>, <field-context>:: a node or field reference. It can start with a slash and have predicates and an
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[index].
+<node-context>, <field-context>:: a node or field reference in either notation. It can have
+qualifiers or start from an enclosing context variable.
 
 You declare an iterator variable in the list of iterators of `for … return` (see
 xref:efx:language-reference/expressions/sequences.adoc#expr-iteration[Iteration]), or of `some … satisfies` and
@@ -294,11 +319,9 @@ xref:efx:language-reference/expressions/sequences.adoc#expr-quantified-expressio
 computes the expression after `return` or `satisfies` once for each item, with the variable holding that item. You
 separate several iterators with commas, and each iterator can use the variables of the iterators before it.
 
-An iterator variable of type `context` holds each occurrence of a node or field in turn. You use it before `::` in a
-xref:efx:language-reference/expressions/references.adoc#expr-context-override[context override], to read fields
-from that occurrence. An iteration does not change the context: without `$name::`, EFX reads a reference in the
-`return` or `satisfies` expression from the context of the whole expression. You can also use an iterator variable
-of type `context` that holds a field as a value, with the data type of the field.
+An iterator variable of type `context` holds each occurrence in turn. Use it as the start of a
+reference, for example `$lot::BT-137-Lot` or `$lot.identifier`. The iteration does not change the
+surrounding context. A context variable holding a field can also supply its value.
 
 You can use the variable only inside the iteration or quantified expression that declares it (see
 <<expr-scope-of-variables>>).
@@ -307,7 +330,7 @@ You can use the variable only inside the iteration or quantified expression that
 
 * The type must match the type of the items of the sequence.
 * An iterator variable holds one item, so you cannot give it a sequence type such as `+text*+`.
-* You cannot put a context override before the node or field of a `context` iterator.
+* A `context` iterator needs a reference. A variable holding a text value cannot supply it.
 * You cannot use a name that is already visible (see <<expr-scope-of-variables>>).
 
 *Examples*
@@ -372,8 +395,8 @@ templates, and all the template lines, including those of the header, summary an
 | as an iterator variable
 | the later iterators of the same list and the expression after `return` or `satisfies`
 
-| as a parameter of a single expression, user-defined function or callable template
-| that expression, the body of the function or the content of the template
+| as a parameter of an expression, selector, user-defined function or callable template
+| that expression or selector, the body of the function or the content of the template
 |===
 
 You can refer to a variable only after its declaration. In a list of declarations, such as the variables of a `WITH`
@@ -415,7 +438,7 @@ LET number:$max = 100;
 ---- STAGE 1a ----
 LET number:$min = 0;
 WITH ND-RepeatableNode, number:$n = BT-00-Number-In-Repeatable-Node
-  ASSERT $n >= $min AS ERROR R-AB1-C2D FOR BT-00-Number-In-Repeatable-Node IN *
+  ASSERT $n >= $min AS ERROR R-AB1-C2D FOR BT-00-Number-In-Repeatable-Node IN *;
   ASSERT $n <= $max AS ERROR R-AB1-C2E FOR BT-00-Number-In-Repeatable-Node IN *;
 WITH ND-RepeatableInRepeatableNode, number:$n = count(BT-23-Text)
   ASSERT $n <= $max AS ERROR R-AB1-C2F FOR BT-23-Text IN *;

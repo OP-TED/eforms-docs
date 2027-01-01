@@ -2,7 +2,7 @@
 :page-toclevels: 1
 
 Template lines describe what to display for a notice, and how to structure the information displayed. Each
-template line declares a context, and the content to display for each occurrence that the context matches in the
+template line has a context and specifies what to display for each occurrence that the context matches in the
 notice. With indentation, you nest template lines under other template lines. A template line together with the
 template lines nested under it forms a template block.
 
@@ -14,6 +14,12 @@ xref:efx:language-reference/templates/content.adoc[Template content].
 == Template line
 
 A template line displays content once for each occurrence that its context matches in the notice.
+
+.Grammar
+[source,antlr]
+----
+templateLine: headingLine | bulletedLine | normalLine | invokingLine;
+----
 
 .Syntax
 ----
@@ -51,8 +57,8 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-display[`DISPLAY`]
 <conditional-display>:: `WHEN` clauses and an optional `OTHERWISE` clause (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-conditional-display[Conditional display]). The first
 clause can be `WHEN MASKED`.
-<field>:: the identifier of a field that can be withheld from publication, with an optional predicate or index. The line
-checks whether the field is masked (see
+<field>:: a reference to a field that can be withheld from publication. The line checks the selected
+occurrences for masking (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields]).
 <template-invocation>:: `INVOKE` and the name of a callable template with its arguments, or `WHEN` clauses that each
 invoke a callable template (see
@@ -91,7 +97,7 @@ Displays the name of the field and its value, once for each `BT-00-Text` in the 
 ----
 DISPLAY #{auxiliary|text|notice-information};
 ----
-A template line without context, displayed once.
+The line omits `WITH`. Its context is the root of the notice, so it is displayed once.
 
 [source,efx]
 ----
@@ -99,13 +105,13 @@ WITH ND-SubNode DISPLAY #{name};
 	WITH BT-01-SubNode-Text DISPLAY #{name}: $value;
 	DISPLAY ${count(BT-00-Repeatable-Text)} texts in the notice;
 ----
-A template block: a template line with two nested template lines. The last one has no context of its own, so EFX
-displays it once for each `ND-SubNode`.
+The last line has no `WITH` clause. EFX counts all the occurrences of `BT-00-Repeatable-Text`
+in the notice and displays the same count for each occurrence of `ND-SubNode`.
 
 [NOTE,caption="EFX-1"]
 EFX-1 template lines had the form `{<context>} <template>`, without semicolon. In EFX-2, you write
-`WITH <context> DISPLAY <template>;` instead, and EFX-2 does not accept the EFX-1 form. Template lines without
-context, conditional display and `INVOKE` are new in EFX-2.
+`WITH <context> DISPLAY <template>;` instead, and EFX-2 does not accept the EFX-1 form. Template lines without a
+context declaration, conditional display and `INVOKE` are new in EFX-2.
 
 *See also:* xref:efx:language-reference/templates/template-file.adoc#tpl-template-file[Template file]
 
@@ -114,6 +120,12 @@ context, conditional display and `INVOKE` are new in EFX-2.
 
 Indentation nests template lines under other template lines. A template line and the template lines nested under
 it form a template block, so the template lines form a hierarchy.
+
+.Grammar
+[source,antlr]
+----
+indentation: Tabs | Spaces;
+----
 
 .Syntax
 ----
@@ -186,6 +198,12 @@ A heading is a template line that starts a part of the displayed notice, such as
 authority". A template line is a heading when it starts with an outline marker: a number, `?`, `+#+`, or `+#+`
 followed by a tag. A template line that displays content without a marker is a normal line, or a bulleted line when
 it starts with a bullet (see xref:efx:language-reference/templates/template-lines.adoc#tpl-bulleted-line[Bulleted line]).
+
+.Grammar
+[source,antlr]
+----
+headingLine: indentation? outlineMarker (WITH contextDeclarationBlock)? headingDisplay ';';
+----
 
 .Syntax
 ----
@@ -292,7 +310,7 @@ Two headings with the same tag, under different headings. Their addresses, `1_a`
 .From the SDK (`view-templates/16.efx`)
 [source,efx]
 ----
-1 WITH OPT-300-Procedure-Buyer DISPLAY #{auxiliary|text|buyer}; // 1 Buyer
+1 WITH ND-Root[OPT-300-Procedure-Buyer is present] DISPLAY #{auxiliary|text|buyer;${count(OPT-300-Procedure-Buyer)}}; // 1 Buyer
 	1 WITH ND-ContractingParty DISPLAY #{auxiliary|text|buyer}; // 1.1 Buyer
 ----
 The comments show the numbers that result. The example leaves out the template lines nested under these two
@@ -311,6 +329,12 @@ xref:efx:language-reference/templates/sections.adoc#tpl-navigation-section[Navig
 
 A bulleted line is a template line that the application displays with a bullet in front of it. A template line is a
 bulleted line when it starts with a bullet: `+*+`.
+
+.Grammar
+[source,antlr]
+----
+bulletedLine: indentation? Bullet (WITH contextDeclarationBlock)? normalDisplay ';';
+----
 
 .Syntax
 ----
@@ -389,6 +413,12 @@ xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]
 The context declaration, after `WITH`, gives the occurrences in the notice for which a template line is displayed.
 It can also declare variables for the template line and the template lines nested under it.
 
+.Grammar
+[source,antlr]
+----
+templateContext: WITH (variableList ',')? contextDeclaration (',' variableList)?;
+----
+
 .Syntax
 ----
 WITH <context>
@@ -397,13 +427,10 @@ WITH <variable-initialiser>, <variable-initialiser>, …, <context>
 WITH <variable-initialiser>, …, <context>, <variable-initialiser>, …
 ----
 
-<context>:: one of:
-* a xref:efx:language-reference/expressions/references.adoc#expr-field-reference[field reference] or a
-  xref:efx:language-reference/expressions/references.adoc#expr-node-reference[node reference], optionally with
-  predicates and an xref:efx:language-reference/expressions/sequences.adoc#expr-index[index], or an
-  xref:efx:language-reference/expressions/references.adoc#expr-absolute-reference[absolute reference];
-* a xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[context variable]:
-  `context:$<variable-name> = <field-or-node-reference>`.
+<context>:: a reference to a field or node in either notation. It can include
+xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifiers].
+A xref:efx:language-reference/expressions/variables.adoc#expr-context-variable[context variable]
+can supply the occurrence or name it in a declaration such as `context:$lot = Lot`.
 <variable-initialiser>:: optional, any number: `<type>:$<variable-name> = <expression>` (see
 xref:efx:language-reference/expressions/variables.adoc#expr-variable-declaration[Variable declaration]).
 
@@ -421,12 +448,13 @@ You can use the variables of a template line in that template line and in all th
 but not in the other template lines (see
 xref:efx:language-reference/expressions/variables.adoc#expr-scope-of-variables[Scope of variables]).
 
-A context variable declares the context and gives it a name at the same time. You can then use the name with a
-xref:efx:language-reference/expressions/references.adoc#expr-context-override[context override] in nested template
-lines.
+To return to a named occurrence in a nested line, use the context variable after `WITH`.
+To read from it, write a path such as `$lot.identifier` or use the
+xref:efx:language-reference/expressions/references.adoc#expr-context-override[context override]
+`$lot::BT-137-Lot`. A value variable, such as a text variable, cannot establish a context.
 
-To give a template line the root of the notice as its context, write `ND-Root`, or leave out the context declaration
-(see xref:efx:language-reference/templates/template-lines.adoc#tpl-template-line[Template line]).
+At the top level, `WITH .lots` starts from the notice. In a nested line it starts from the enclosing
+context. Use `WITH notice` to refer to the root explicitly.
 
 *Restrictions*
 
@@ -435,9 +463,17 @@ To give a template line the root of the notice as its context, write `ND-Root`, 
 * A variable cannot have the name of a global variable, or the name of a variable of a parent template line.
 * You cannot use dynamic variables (`dynamic:`) in a template file.
 * The context is a field or a node. A slash alone is not a context: `WITH / DISPLAY …` is an error. For the root of
-  the notice, write `ND-Root`.
+  the notice, write `ND-Root` or `notice`.
 
 *Examples*
+
+[source,efx]
+----
+WITH context:$lot = Lot DISPLAY ${.identifier};
+    WITH $lot DISPLAY ${$lot.procurementScope.title:preferredLanguageText};
+----
+The second line selects the lot held by `$lot`. Its content reads the title in the preferred language.
+To give the occurrence another name at the same time, write `WITH context:$copy = $lot`.
 
 [source,efx]
 ----
@@ -482,6 +518,12 @@ xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate
 == `DISPLAY`
 
 `DISPLAY` introduces the content that a template line displays.
+
+.Grammar
+[source,antlr]
+----
+display: DISPLAY (normalTemplate | headingTemplate);
+----
 
 .Syntax
 ----
@@ -530,6 +572,12 @@ In EFX-1, the template followed the context declaration directly, without a keyw
 A caption is the part of a template that names what the rest of the template displays, such as the name of a field
 before its value. You write it before a colon: in `+#{name}: $value+`, the caption is `+#{name}+`, and the content
 is `$value`.
+
+.Grammar
+[source,antlr]
+----
+normalTemplate: templateFragment (':' templateFragment?)?;
+----
 
 .Syntax
 ----
@@ -625,6 +673,12 @@ xref:efx:language-reference/templates/content.adoc#tpl-text[Text]
 A conditional display chooses the content of a template line according to conditions, which EFX evaluates for each
 occurrence of the context.
 
+.Grammar
+[source,antlr]
+----
+conditionalDisplay: chooseNormalTemplate | chooseHeadingTemplate | chooseInvokeTemplate;
+----
+
 .Syntax
 ----
 WHEN <condition> DISPLAY <template> … OTHERWISE DISPLAY <template>
@@ -701,15 +755,11 @@ WITH BT-00-Number
 ----
 Clauses that invoke callable templates.
 
-.From the SDK (`view-templates/1.efx`)
 [source,efx]
 ----
-		WITH BT-16-Organization-Company WHEN BT-16-Organization-Company:isMasked DISPLAY #{name}: #{auxiliary|text|undisclosed} OTHERWISE DISPLAY #{name}: $value; // Organization Part Name
+WITH Tender WHEN .value is present DISPLAY #{name|.value}: ${.value};
 ----
-A template line nested two levels deep in its file. It displays text that stands in for the value of the field when
-that value is masked (see xref:efx:language-reference/expressions/references.adoc#expr-field-property[Field property]).
-To display the non-disclosure information of the field instead, see
-xref:efx:language-reference/templates/template-lines.adoc#tpl-undisclosed-fields[Undisclosed fields].
+The line displays the tender value only when the tender has one.
 
 [NOTE,caption="EFX-1"]
 Conditional display is new in EFX-2.
@@ -723,6 +773,12 @@ A template line can check whether fields that can be withheld from publication a
 line displays a caption followed by the non-disclosure information of these fields, instead of the content of its
 template.
 
+.Grammar
+[source,antlr]
+----
+maskedDisplay: unlessMaskedTemplate | whenMaskedTemplate;
+----
+
 .Syntax
 ----
 UNLESS MASKED <field>, … DISPLAY <caption>: <content>
@@ -731,10 +787,8 @@ WHEN MASKED <field>, … DISPLAY <masked-caption> WHEN <condition> DISPLAY <temp
 WHEN MASKED <field>, … DISPLAY <masked-caption> OTHERWISE DISPLAY <template>
 ----
 
-<field>:: the identifier of a field that can be withheld from publication, optionally followed by a predicate (see
-xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate]) or an index (see
-xref:efx:language-reference/expressions/sequences.adoc#expr-index[Index]). The predicate or the index selects the
-occurrences of the field that the line checks. You can name several fields, separated by commas.
+<field>:: a reference in either notation to a field that can be withheld. Qualifiers select the
+occurrences the line checks. Separate several references with commas.
 <caption>, <content>:: the two parts of the template, separated by its first colon (see
 xref:efx:language-reference/templates/template-lines.adoc#tpl-caption[Caption]).
 <masked-caption>:: optional: the caption to display when a field is masked. It can contain the same blocks as any
@@ -756,8 +810,8 @@ followed by the non-disclosure information of the fields, in the order in which 
 application that displays the notice decides what this information shows, for example the justification and the
 publication date.
 
-A predicate or an index after a field selects the occurrences of the field that the line checks. EFX checks only these
-occurrences, in the same way as for an expression block that displays the field (see
+The line checks each field after applying its qualifiers in order. It uses the same selection as
+an expression block that displays the field (see
 xref:efx:language-reference/templates/undisclosed-fields.adoc#tpl-undisclosed-one-field[A line that displays one
 field]). Select the same occurrences that the content of the line uses. If you select fewer, a masked value in an
 occurrence that you did not select can reach the result. `WHEN MASKED F[…]` means the same as `WHEN F[…]:isMasked`,
@@ -778,10 +832,8 @@ of the header section. Their template has no caption, so the caption of `WHEN MA
 *Restrictions*
 
 * Each field must be one that can be withheld from publication.
-* A field takes at most one predicate or one index.
-* A field cannot start with a slash, follow a context override (see
-  xref:efx:language-reference/expressions/references.adoc#expr-context-override[Context override]), or have a
-  property, such as `:publicationDate`.
+* A field reference can be absolute, start from a context variable or include several qualifiers.
+  A node or a calculated value cannot supply the field.
 * `UNLESS MASKED` displays a single template: it cannot be followed by a `WHEN` or an `OTHERWISE` clause. It cannot be
   used in a heading, or in the parts `+#HEADING+` and `+#SUBHEADING+` of the header section, because their template
   has no caption.
@@ -831,6 +883,13 @@ WITH ND-Root UNLESS MASKED BT-00-Number-In-Repeatable-Node[BT-00-Indicator-In-Re
 Only the numbers whose indicator is true are checked. A masked number whose indicator is false does not change what
 the line displays.
 
+[source,efx]
+----
+WITH notice UNLESS MASKED Tender.value[at 1] DISPLAY #{name|Tender.value}: ${Tender.value[at 1]};
+----
+The line checks the first tender value for masking. The same selection supplies the amount to display.
+The label uses a mention, so it has no index.
+
 [NOTE,caption="EFX-1"]
 `UNLESS MASKED` and `WHEN MASKED` are new in EFX-2. The SDK 1 view templates used two template lines whose contexts
 compared the field with its masking value: one displayed the value, and the other a fixed text.
@@ -843,6 +902,13 @@ xref:efx:language-reference/expressions/references.adoc#expr-linked-field-proper
 == Template invocation
 
 `INVOKE` displays a callable template, with arguments that give the values of its parameters.
+Separate `INVOKE` from the template name with a space.
+
+.Grammar
+[source,antlr]
+----
+invokeTemplate: INVOKE Identifier '(' argumentList? ')';
+----
 
 .Syntax
 ----
@@ -943,6 +1009,12 @@ Template invocation is new in EFX-2.
 
 A semicolon ends a template line. Inside template text, a backslash at the end of a line of the file continues the
 text on the next line.
+
+.Grammar
+[source,antlr]
+----
+LineJoining: '\\' (TAB | SPACE)* EOL+ (TAB | SPACE)*;
+----
 
 .Syntax
 ----

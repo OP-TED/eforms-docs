@@ -14,17 +14,24 @@ application needs. It also shows which parts you write yourself, and which parts
 | `EfxTemplateTranslator`
 | The template files of the SDK, in `view-templates`
 
-| Validate notices
+| Generate the files for validating notices
 | `EfxRulesTranslator`
 | The rules files of the SDK, in `validation`
 
-| Evaluate single expressions, for example the conditions under which a field is mandatory or forbidden in a form
+| Generate a calculation or select occurrences of a field or node
 | `EfxExpressionTranslator`
-| The expressions of the SDK, such as those in `fields/fields.json`
+| Expressions and selectors, including conditions in `fields/fwd/fields.json` for SDK 2
 |===
 
 You can use several translators in the same application. `EfxTemplateTranslator` and `EfxRulesTranslator` both
-extend `EfxExpressionTranslator`, so each of them also translates single expressions.
+extend `EfxExpressionTranslator`, so each can also translate expressions. SDK 1 provides translators
+for expressions and templates. SDK 2 also supports rules, selectors, rewriting and dependency extraction.
+
+If your application needs EFX source in another notation, use
+xref:efx-toolkit:rewriting-references.adoc[the rewrite methods] of the corresponding translator.
+If you only need to know which data an expression or rule uses,
+xref:efx-toolkit:dependencies.adoc[extract its dependencies]. The extractors require a symbol resolver
+and an error listener. They use no generators.
 
 Your application usually translates once, when it imports a new version of the SDK, and stores the result. It can
 also translate each time that it processes a notice, but this takes longer.
@@ -43,13 +50,13 @@ xref:efx-toolkit:wiring-and-running.adoc[Assembling and running a translator]):
 | `EfxRulesTranslator` | ✓ | ✓ | | ✓
 |===
 
-`SymbolResolver`:: Gives the metadata of the fields, nodes and codelists of the SDK: their paths, types and
-repeatability (see xref:efx-toolkit:using-symbol-resolver.adoc[Using the symbol resolver]).
+`SymbolResolver`:: Provides the definitions of fields, nodes, codelists, business entities and properties
+(see xref:efx-toolkit:using-symbol-resolver.adoc[Using the symbol resolver]).
 `ScriptGenerator`:: Writes the expressions in your target language, such as XPath or JavaScript (see
 xref:efx-toolkit:implementing-script-generator.adoc[Implementing ScriptGenerator]).
 `MarkupGenerator`:: Writes the output of template files in your target markup language, such as XSLT (see
 xref:efx-toolkit:implementing-markup-generator.adoc[Implementing MarkupGenerator]).
-`ValidatorGenerator`:: Writes the validation files of rules files, such as Schematron (see
+`ValidatorGenerator`:: Generates validation files, for example in Schematron (see
 xref:efx-toolkit:implementing-validator-generator.adoc[Implementing ValidatorGenerator]).
 
 The factory also gives the translator an ANTLR error listener, which decides what happens when the translator finds

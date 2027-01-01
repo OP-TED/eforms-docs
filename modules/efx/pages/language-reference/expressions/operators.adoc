@@ -20,6 +20,12 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type chec
 
 The arithmetic operators compute a number from two numbers.
 
+.Grammar
+[source,antlr]
+----
+arithmeticExpression: expression ('+' | '-' | '*' | '/' | '%') expression;
+----
+
 .Syntax
 ----
 <number> + <number>
@@ -111,6 +117,12 @@ xref:efx:language-reference/functions/numeric.adoc[Numeric functions]
 The operators `-`, `{plus}` and `{asterisk}` also compute with dates, date-times and durations. With them, you can
 compute the time between two dates or two date-times, move a date or a date-time by a duration, add or subtract two
 durations, and multiply a duration.
+
+.Grammar
+[source,antlr]
+----
+dateOrDurationArithmetic: expression ('+' | '-' | '*') expression;
+----
 
 .Syntax
 ----
@@ -242,6 +254,12 @@ xref:efx:language-reference/functions/date-time-duration.adoc[Date, time and dur
 
 A comparison compares two values of the same type and gives an indicator: `TRUE` or `FALSE`.
 
+.Grammar
+[source,antlr]
+----
+comparisonExpression: expression Comparison expression;
+----
+
 .Syntax
 ----
 <value> == <value>
@@ -350,6 +368,12 @@ xref:efx:language-reference/foundations/typing.adoc#type-type-checking[Type chec
 
 The logical operators `and` and `or` combine two conditions into one.
 
+.Grammar
+[source,antlr]
+----
+logicalExpression: expression (And | Or) expression;
+----
+
 .Syntax
 ----
 <condition> and <condition>
@@ -412,6 +436,12 @@ xref:efx:language-reference/foundations/data-types.adoc#type-indicator[Indicator
 == Membership (`in`, `not in`)
 
 The operator `in` tests whether a value is one of the values of a sequence.
+
+.Grammar
+[source,antlr]
+----
+membershipCondition: expression Not? In expression;
+----
 
 .Syntax
 ----
@@ -483,6 +513,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-index-of[index-of]
 
 The operator `like` tests whether a text value matches a pattern written as a regular expression.
 
+.Grammar
+[source,antlr]
+----
+likePatternCondition: expression Not? Like StringLiteral;
+----
+
 .Syntax
 ----
 <text> like <pattern>
@@ -550,14 +586,20 @@ xref:efx:language-reference/functions/indicator.adoc#fn-contains[contains]
 
 The operator `is present` tests whether a field, a node or an attribute occurs in the notice.
 
+.Grammar
+[source,antlr]
+----
+presenceCondition: expression Is Not? Present;
+----
+
 .Syntax
 ----
 <reference> is present
 <reference> is not present
 ----
 
-<reference>:: a field reference, a node reference, an attribute reference or a context variable. A reference can
-start with a slash, have predicates and an index, or follow a context override (see
+<reference>:: a field reference, a node reference, an attribute reference or a context variable. A reference in either
+notation can have qualifiers (see
 xref:efx:language-reference/expressions/references.adoc#expr-field-reference[Field reference],
 xref:efx:language-reference/expressions/references.adoc#expr-node-reference[Node reference] and
 xref:efx:language-reference/expressions/references.adoc#expr-attribute-reference[Attribute reference]).
@@ -610,6 +652,12 @@ xref:efx:language-reference/expressions/references.adoc#expr-predicate[Predicate
 
 The operator `is empty` tests whether a sequence has no values.
 
+.Grammar
+[source,antlr]
+----
+emptinessCondition: expression Is Not? Empty;
+----
+
 .Syntax
 ----
 <sequence> is empty
@@ -660,6 +708,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-count[count]
 == Uniqueness (`is unique in`)
 
 The operator `is unique in` tests whether a value occurs exactly once in a sequence.
+
+.Grammar
+[source,antlr]
+----
+uniqueValueCondition: expression Is Not? Unique In expression;
+----
 
 .Syntax
 ----
@@ -736,6 +790,12 @@ xref:efx:language-reference/expressions/references.adoc#expr-absolute-reference[
 
 The operator `has duplicates` tests whether a value occurs more than once in a sequence.
 
+.Grammar
+[source,antlr]
+----
+duplicatesCondition: expression Has No? Duplicates;
+----
+
 .Syntax
 ----
 <sequence> has duplicates
@@ -783,6 +843,12 @@ xref:efx:language-reference/functions/sequence.adoc#fn-get-duplicates[get-duplic
 Parentheses group the parts of an expression. When there are no parentheses, the precedence of the operators decides
 how EFX groups the parts.
 
+.Grammar
+[source,antlr]
+----
+parenthesizedExpression: '(' expression ')';
+----
+
 .Syntax
 ----
 ( <expression> )
@@ -794,17 +860,19 @@ An expression in parentheses has the same value and the same type as the express
 expression inside apply as a whole, before the operators around it.
 
 Without parentheses, operators apply in the order of the following table, from the highest precedence to the lowest.
-Operators on the same row have the same precedence.
+The operators on a row have the same precedence, with one exception. Row 4 lists the conditions
+in order of decreasing precedence. Each condition and its negative form have the same precedence.
 
 [cols="1,4,2"]
 |===
 | Level | Operators | Grouping
 
 | 1
-| Parentheses `( … )`; function calls; and what follows a reference or another expression: predicates `[ … ]`,
-indexes `[at …]`, attributes `/@…`, context overrides `::` and the properties `:rawValue`, `:preferredLanguage`,
-`:preferredLanguageText` and `:dateTime`
-| from left to right
+| parentheses `( … )`, function calls, references (including `.`, `::`, `+->+` and `@`), properties and
+xref:efx:language-reference/expressions/references.adoc#expr-qualifier[qualifiers]
+(`[at …]`, `[of …]`, `[is …]` and predicates)
+| successive qualifiers apply from left to right. A qualifier after the last field of a
+xref:efx:language-reference/expressions/references.adoc#expr-navigation[navigation] applies to the whole result.
 
 | 2
 | `{asterisk}` `/` `%`
@@ -844,7 +912,7 @@ This order has three consequences:
 
 * A comparison takes the result of a condition on either side. For example, EFX reads
   `BT-00-Indicator == BT-00-Text in ['a', 'b']` as `BT-00-Indicator == (BT-00-Text in ['a', 'b'])`.
-* EFX reads operators of the same level from the left. For example, it reads `TRUE == FALSE == FALSE` as
+* EFX reads operators of equal precedence from the left. For example, it reads `TRUE == FALSE == FALSE` as
   `(TRUE == FALSE) == FALSE`, which is `TRUE`.
 * The last part of a conditional expression, an iteration or a quantified expression extends as far as possible to
   the right. In `if BT-00-Number > 0 then 1 else 2 == 3`, the comparison `2 == 3` is the value after `else`. In
